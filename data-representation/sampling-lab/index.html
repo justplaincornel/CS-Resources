@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sampling Lab · Computer Science with Mr Cornel</title>
+<meta name="description" content="See how sampling rate and bit depth turn a sound wave into numbers, hear the result, and work out file sizes.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity h2{font-size:18px;margin:0 0 8px}
+.activity .row{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.activity .ctrl{flex:1 1 260px}
+.activity .ctrl label{display:block;font-weight:600}
+.activity .ctrl output{font-weight:700;color:var(--acc)}
+.activity input[type=range]{width:100%}
+.activity canvas{width:100%;height:260px;display:block;background:var(--bg);border-radius:8px}
+.activity .legend{font-size:14px;color:var(--mut);margin-top:6px}
+.activity .legend b.w{color:#7a869a}
+.activity .legend b.s{color:var(--acc2)}
+.activity .calc{white-space:pre;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;background:var(--bg);border-radius:8px;padding:10px;line-height:1.8;overflow-x:auto}
+.activity .calc .ans{font-weight:700;color:var(--acc)}
+.activity input[type=number]{font:inherit;width:90px;padding:4px 6px;border:1px solid var(--line);border-radius:6px}
+.activity .tried{font-size:14px;color:var(--mut)}
+.activity .tried.done{color:var(--ok);font-weight:600}
+.activity .q{font-size:17px;font-weight:600;margin:6px 0 10px}
+.activity .opts{display:grid;gap:8px}
+.activity .opts button{text-align:left;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;color:var(--ink)}
+.activity .opts button:hover{border-color:var(--acc)}
+.activity .opts button.right{border-color:var(--ok);background:#e8f5ee}
+.activity .opts button.wrong{border-color:var(--bad);background:#fbeaea}
+.activity .fb{margin-top:10px;min-height:1.4em}
+.activity .prog{color:var(--mut);font-size:14px}
+.activity .note{font-size:14px;color:var(--mut)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/" aria-current="page">Data representation</a></li>
+        <li><a href="../../computer-systems/">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../data-representation/">Data representation</a></p>
+<h1>Sampling Lab</h1>
+<p class="lead">Sound is a wave, but a computer can only store numbers. I made this lab so you can see how a wave is measured many times a second, and hear what the stored copy sounds like.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>On <b>Explore</b>, change the sampling rate, then the bit depth. Watch the orange dots and steps follow the grey wave.</li>
+      <li>Press <b>Hear the stored copy</b>, then <b>Hear the original</b>, and compare them.</li>
+      <li>Try at least three different settings.</li>
+      <li>Open <b>Predict mode</b> and work out how big each sound file is.</li>
+      <li>Aim for 4 out of 5.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Sampling Lab">
+<div class="tabs" role="tablist">
+  <button role="tab" id="t-ex" aria-selected="true" aria-controls="p-ex">Explore</button>
+  <button role="tab" id="t-pr" aria-selected="false" aria-controls="p-pr">Predict mode</button>
+</div>
+
+<section id="p-ex" role="tabpanel" aria-labelledby="t-ex">
+  <div class="card">
+    <div class="row">
+      <div class="ctrl">
+        <label for="rate">Sampling rate: <output id="rateOut"></output></label>
+        <input id="rate" type="range" min="0" max="8" step="1" value="4" aria-describedby="rateHelp">
+        <div id="rateHelp" class="note">How often the wave is measured each second.</div>
+      </div>
+      <div class="ctrl">
+        <label for="depth">Bit depth: <output id="depthOut"></output></label>
+        <input id="depth" type="range" min="1" max="16" step="1" value="3" aria-describedby="depthHelp">
+        <div id="depthHelp" class="note">How precisely each measurement is stored.</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <canvas id="cv" width="900" height="260" aria-label="Sound wave and stored copy"></canvas>
+    <div class="legend"><b class="w">Grey line</b> = the real wave · <b class="s">Orange dots and steps</b> = the stored copy (one dot = one sample) · Light lines = the levels the bit depth allows. <span id="lvlNote"></span></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn go" id="playCopy">▶ Hear the stored copy</button>
+      <button class="btn" id="playOrig">▶ Hear the original</button>
+      <span id="tried" class="tried">Settings tried: 1 of 3</span>
+    </div>
+    <div class="note" id="audioNote"></div>
+  </div>
+  <div class="card">
+    <h2>How big is the file?</h2>
+    <div class="row"><label for="secs">Length of the sound (seconds):</label> <input id="secs" type="number" min="1" max="600" value="4"> <span class="note">One channel (mono).</span></div>
+    <div class="calc" id="calc" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="p-pr" role="tabpanel" aria-labelledby="t-pr" class="hidden">
+  <div class="card">
+    <div class="prog" id="prog"></div>
+    <div class="q" id="qText"></div>
+    <div class="opts" id="opts"></div>
+    <div class="fb" id="fb" aria-live="polite"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn go hidden" id="next">Next question →</button>
+      <button class="btn hidden" id="again">Try 5 new questions</button>
+    </div>
+  </div>
+  <p class="note">Mono sounds only. 1 byte = 8 bits. 1 KB = 1,000 bytes.</p>
+</section>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Data representation</a></p>
+<script>
+// ~ unda e desenata din aceleasi esantioane pe care le auzi
+(function(){
+"use strict";
+var RATES=[2000,4000,8000,11025,16000,22050,32000,44100,48000];
+var $=function(id){return document.getElementById(id);};
+function fmt(n){return n.toLocaleString("en-US");}
+function fmtKB(n){var r=Math.round(n*100)/100;return r.toLocaleString("en-US",{maximumFractionDigits:2});}
+
+
+var tabs=[["t-ex","p-ex"],["t-pr","p-pr"]];
+tabs.forEach(function(t,i){
+  $(t[0]).addEventListener("click",function(){select(i);});
+  $(t[0]).addEventListener("keydown",function(e){
+    if(e.key==="ArrowRight"||e.key==="ArrowLeft"){var j=(i+(e.key==="ArrowRight"?1:-1)+tabs.length)%tabs.length;select(j);$(tabs[j][0]).focus();}
+  });
+});
+function select(i){tabs.forEach(function(t,j){$(t[0]).setAttribute("aria-selected",i===j);$(t[1]).classList.toggle("hidden",i!==j);});if(i===1&&!quiz)startQuiz();}
+
+
+var cv=$("cv"),ctx=cv.getContext("2d");
+var WINDOW=0.002; 
+function wave(t){return 0.62*Math.sin(2*Math.PI*700*t)+0.3*Math.sin(2*Math.PI*1900*t+0.6);}
+function quant(v,bits){var L=Math.pow(2,bits);var step=2/(L-1);var q=Math.round((v+1)/step)*step-1;return Math.max(-1,Math.min(1,q));}
+function resize(){var w=cv.clientWidth||900;cv.width=Math.round(w*(window.devicePixelRatio||1));cv.height=Math.round(260*(window.devicePixelRatio||1));draw();}
+function draw(){
+  var rate=RATES[+$("rate").value],bits=+$("depth").value;
+  var W=cv.width,H=cv.height,pad=H*0.08;
+  function X(t){return t/WINDOW*W;} function Y(v){return H/2-v*(H/2-pad);}
+  ctx.clearRect(0,0,W,H);
+  var L=Math.pow(2,bits);
+  ctx.strokeStyle="rgba(31,95,191,0.18)";ctx.lineWidth=1;
+  if(L<=64){for(var k=0;k<L;k++){var v=-1+k*2/(L-1);ctx.beginPath();ctx.moveTo(0,Y(v));ctx.lineTo(W,Y(v));ctx.stroke();}
+    $("lvlNote").textContent=bits+" bit"+(bits>1?"s":"")+" = "+fmt(L)+" levels.";}
+  else{$("lvlNote").textContent=bits+" bits = "+fmt(L)+" levels (too many lines to draw – the steps are almost smooth).";}
+  ctx.strokeStyle="#9aa4b5";ctx.lineWidth=2*(window.devicePixelRatio||1);ctx.beginPath();
+  for(var px=0;px<=W;px+=2){var t=px/W*WINDOW;var y=Y(wave(t));if(px===0)ctx.moveTo(px,y);else ctx.lineTo(px,y);}ctx.stroke();
+  var n=Math.floor(WINDOW*rate);var dt=1/rate;
+  ctx.strokeStyle="#e07a1f";ctx.lineWidth=2.5*(window.devicePixelRatio||1);ctx.beginPath();
+  for(var i=0;i<=n;i++){var t0=i*dt,t1=Math.min((i+1)*dt,WINDOW);var q=quant(wave(t0),bits);
+    if(i===0)ctx.moveTo(X(t0),Y(q));else ctx.lineTo(X(t0),Y(q));ctx.lineTo(X(t1),Y(q));}
+  ctx.stroke();
+  ctx.fillStyle="#e07a1f";var r=Math.max(2.5,Math.min(6,W/(n+1)/5));
+  for(i=0;i<=n;i++){var tt=i*dt;if(tt>WINDOW)break;ctx.beginPath();ctx.arc(X(tt),Y(quant(wave(tt),bits)),r,0,7);ctx.fill();}
+}
+
+var tried={};
+function update(){
+  var rate=RATES[+$("rate").value],bits=+$("depth").value;
+  $("rateOut").textContent=fmt(rate)+" Hz ("+fmt(rate)+" samples a second)";
+  $("depthOut").textContent=bits+" bit"+(bits>1?"s":"");
+  tried[rate+"/"+bits]=1;var c=Object.keys(tried).length;
+  $("tried").textContent=c>=3?"Settings tried: "+c+" ✓":"Settings tried: "+c+" of 3";
+  $("tried").classList.toggle("done",c>=3);
+  draw();calc();
+}
+function calc(){
+  var rate=RATES[+$("rate").value],bits=+$("depth").value;
+  var s=Math.max(0,Math.round(+$("secs").value||0));
+  var b=rate*bits*s,B=b/8,KB=B/1000;
+  $("calc").innerHTML="bits  = sampling rate × bit depth × seconds<br>"+
+   "      = "+fmt(rate)+" × "+bits+" × "+fmt(s)+" = <span class=ans>"+fmt(b)+" bits</span><br>"+
+   "bytes = bits ÷ 8 = "+fmt(b)+" ÷ 8 = <span class=ans>"+fmt(B)+" bytes</span><br>"+
+   "KB    = bytes ÷ 1,000 = "+fmt(B)+" ÷ 1,000 = <span class=ans>"+fmtKB(KB)+" KB</span>";
+}
+["rate","depth"].forEach(function(id){$(id).addEventListener("input",update);});
+$("secs").addEventListener("input",calc);
+window.addEventListener("resize",resize);
+
+
+var AC=null,src=null;
+function melody(t){ 
+  var notes=[523.25,659.25,783.99,1046.5,987.77,783.99,659.25,880];var d=0.3;var i=Math.floor(t/d);if(i>=notes.length)return 0;
+  var lt=t-i*d,f=notes[i],env=Math.min(1,lt/0.01)*Math.exp(-lt*4.5);
+  return env*(0.55*Math.sin(2*Math.PI*f*t)+0.25*Math.sin(2*Math.PI*2*f*t)+0.12*Math.sin(2*Math.PI*3*f*t)+0.08*Math.sin(2*Math.PI*5*f*t));
+}
+function play(copy){
+  try{
+    var C=window.AudioContext||window.webkitAudioContext;if(!C){$("audioNote").textContent="Sound is not available in this browser.";return;}
+    if(!AC)AC=new C();if(AC.state==="suspended")AC.resume();
+    if(src){try{src.stop();}catch(e){}}
+    var sr=AC.sampleRate,dur=2.5,N=Math.floor(sr*dur),buf=AC.createBuffer(1,N,sr),d=buf.getChannelData(0);
+    var rate=RATES[+$("rate").value],bits=+$("depth").value;
+    for(var i=0;i<N;i++){var t=i/sr,v;
+      if(copy){var ts=Math.floor(t*rate)/rate;v=quant(melody(ts)*0.95,bits);}else v=melody(t)*0.95;
+      d[i]=v*0.35;}
+    src=AC.createBufferSource();src.buffer=buf;src.connect(AC.destination);src.start();
+    $("audioNote").textContent=copy?"Playing the stored copy: "+fmt(rate)+" Hz, "+bits+"-bit.":"Playing the original.";
+  }catch(e){$("audioNote").textContent="Sound could not play here. Try headphones or another browser.";}
+}
+$("playCopy").addEventListener("click",function(){play(true);});
+$("playOrig").addEventListener("click",function(){play(false);});
+
+
+var BANNED={"8000/8/10":1,"8000/16/10":1,"44100/16/10":1,"44100/16/180":1};
+function rnd(a){return a[Math.floor(Math.random()*a.length)];}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+var GEN={
+  moreNumbers:function(){
+    var a=rnd([11025,16000,22050,32000,48000]),b=rnd([4000,6000,12000,24000]);while(b===a)b=rnd([4000,6000,12000,24000]);
+    var s=rnd([2,3,5,6]);
+    var right=a>b?"A":"B";
+    return {q:"Copy A uses "+fmt(a)+" Hz. Copy B uses "+fmt(b)+" Hz. Both are "+s+" seconds long and use the same bit depth. Which copy needs more numbers?",
+      o:[["Copy A",right==="A"],["Copy B",right==="B"],["They need the same amount",false]],
+      why:"A higher sampling rate takes more samples each second, so it needs more numbers: copy "+right+" ("+fmt(Math.max(a,b))+" samples a second)."};
+  },
+  doubleDepth:function(){
+    var d=rnd([4,6,8,12]);
+    return {q:"A sound is stored at "+d+"-bit. You double the bit depth to "+(2*d)+"-bit and keep everything else the same. What happens to the file size?",
+      o:[["It doubles",true],["It stays the same",false],["It halves",false],["It becomes 4 times bigger",false]],
+      why:"Size = rate × depth × seconds. Depth is ×2, so the size is ×2."};
+  },
+  doubleRate:function(){
+    var r=rnd([11025,16000,22050,24000]);
+    return {q:"You change the sampling rate from "+fmt(r)+" Hz to "+fmt(2*r)+" Hz. The bit depth and length stay the same. What happens to the file size?",
+      o:[["It doubles",true],["It stays the same",false],["It halves",false],["Only the sound gets louder",false]],
+      why:"Twice as many samples each second means twice as many bits."};
+  },
+  halfTime:function(){
+    var s=rnd([12,16,20,30]);
+    return {q:"A "+s+"-second sound is cut to "+(s/2)+" seconds. Rate and depth stay the same. What happens to the file size?",
+      o:[["It halves",true],["It doubles",false],["It stays the same",false]],
+      why:"Half the seconds means half the samples, so half the bits."};
+  },
+  rateMeans:function(){
+    return {q:"What does the sampling rate tell you?",
+      o:[["How many samples are taken each second",true],["How many bits store each sample",false],["How loud the sound is",false],["How long the sound is",false]],
+      why:"Sampling rate = how OFTEN we measure: samples per second (Hz)."};
+  },
+  depthMeans:function(){
+    return {q:"What does the bit depth tell you?",
+      o:[["How many bits store each sample (how precisely)",true],["How many samples are taken each second",false],["How loud the sound is",false],["How many seconds are stored",false]],
+      why:"Bit depth = how PRECISELY each sample is stored."};
+  },
+  lowRate:function(){
+    return {q:"A recording uses a very low sampling rate. What do you hear?",
+      o:[["High sounds (like s, t or cymbals) sound muffled or disappear",true],["The sound gets louder",false],["The sound gets longer",false],["Nothing changes",false]],
+      why:"Too few samples each second cannot follow the fast wiggles of high sounds."};
+  },
+  calc:function(){
+    var r,d,s,key;
+    do{r=rnd([4000,11025,16000,22050,32000,48000]);d=rnd([4,8,16]);s=rnd([2,4,5,6,8]);key=r+"/"+d+"/"+s;}while(BANNED[key]);
+    var bits=r*d*s,KB=bits/8/1000;
+    var right=fmtKB(KB)+" KB";
+    var wrong=[fmtKB(bits/1000)+" KB",fmtKB(KB*8/1)+" KB",fmtKB(bits/8/1024)+" KB",fmtKB(KB/2)+" KB"];
+    var seen={};seen[right]=1;var o=[[right,true]];
+    shuffle(wrong).forEach(function(w){if(!seen[w]&&o.length<4){seen[w]=1;o.push([w,false]);}});
+    return {q:"Work it out: a mono sound at "+fmt(r)+" Hz, "+d+"-bit, "+s+" seconds long. How big is it in KB?",
+      o:o, why:fmt(r)+" × "+d+" × "+s+" = "+fmt(bits)+" bits ÷ 8 = "+fmt(bits/8)+" bytes ÷ 1,000 = "+right+"."};
+  }
+};
+var quiz=null;
+function startQuiz(){
+  var pool=shuffle(["moreNumbers","doubleDepth","doubleRate","halfTime","rateMeans","depthMeans","lowRate"]).slice(0,4);
+  pool.splice(Math.floor(Math.random()*5),0,"calc");
+  quiz={qs:pool.map(function(k){var g=GEN[k]();if(k!=="calc")g.o=shuffle(g.o);else g.o=shuffle(g.o);return g;}),i:0,score:0};
+  $("again").classList.add("hidden");show();
+}
+function show(){
+  var q=quiz.qs[quiz.i];
+  $("prog").textContent="Question "+(quiz.i+1)+" of 5 · Score so far: "+quiz.score;
+  $("qText").textContent=q.q;$("fb").textContent="";$("fb").className="fb";$("next").classList.add("hidden");
+  var box=$("opts");box.innerHTML="";
+  q.o.forEach(function(o){var b=document.createElement("button");b.textContent=o[0];b.addEventListener("click",function(){answer(b,o[1]);});box.appendChild(b);});
+  var first=box.querySelector("button");if(first&&document.activeElement&&document.activeElement.id==="next")first.focus();
+}
+function answer(btn,ok){
+  var q=quiz.qs[quiz.i];
+  Array.prototype.forEach.call($("opts").children,function(b,j){b.disabled=true;if(q.o[j][1])b.classList.add("right");});
+  if(ok){quiz.score++;$("fb").textContent="✓ Correct. "+q.why;$("fb").className="fb ok";}
+  else{btn.classList.add("wrong");$("fb").textContent="✗ Not this one. "+q.why;$("fb").className="fb no";}
+  $("prog").textContent="Question "+(quiz.i+1)+" of 5 · Score so far: "+quiz.score;
+  if(quiz.i<4){$("next").classList.remove("hidden");$("next").focus();}
+  else{var msg=quiz.score>=4?" Well done – that is the target (4 out of 5).":" The target is 4 out of 5. Try 5 new questions.";
+    $("fb").textContent+=" · Final score: "+quiz.score+" out of 5."+msg;$("again").classList.remove("hidden");$("again").focus();}
+}
+$("next").addEventListener("click",function(){quiz.i++;show();var f=$("opts").querySelector("button");if(f)f.focus();});
+$("again").addEventListener("click",function(){startQuiz();var f=$("opts").querySelector("button");if(f)f.focus();});
+
+update();resize();
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

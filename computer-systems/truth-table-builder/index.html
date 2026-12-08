@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Truth Table Builder · Computer Science with Mr Cornel</title>
+<meta name="description" content="Fill in truth tables for AND, OR and NOT, and compare two logic expressions to see if they always give the same answer.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.activity .pick{display:flex;gap:8px;flex-wrap:wrap}
+.activity .pick label{border:2px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;font:600 15px ui-monospace,Menlo,Consolas,monospace}
+.activity .pick input{margin-right:6px}
+.activity .pick label.sel{border-color:var(--acc);background:#eef4ff}
+.activity table{border-collapse:collapse;margin-top:10px;font:16px ui-monospace,Menlo,Consolas,monospace}
+.activity th,.activity td{border:1px solid var(--line);padding:6px 14px;text-align:center}
+.activity th{background:var(--bg)}
+.activity th.out{background:#eef4ff}
+.activity tr.ok td{background:var(--okb)}
+.activity tr.bad td{background:var(--badb)}
+.activity tr.diff td{background:#fff1cc;font-weight:700}
+.activity td input{width:2.6em;text-align:center;font:inherit;padding:4px;border:2px solid #9fb3d6;border-radius:6px}
+.activity .key{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:15px}
+.activity .msg{min-height:1.4em;margin-top:8px;font-weight:600}
+.activity .msg.ok{color:var(--ok)}
+.activity .msg.bad{color:var(--bad)}
+.activity .note{font-size:14px;color:var(--mut)}
+.activity .ex{display:grid;gap:8px;max-width:560px}
+.activity .ex input{font:16px ui-monospace,Menlo,Consolas,monospace;padding:8px;border:1px solid var(--line);border-radius:6px;width:100%}
+.activity .verdict{font-size:20px;font-weight:800;margin-top:10px}
+.activity .verdict.same{color:var(--ok)}
+.activity .verdict.diff{color:#b26a00}
+.activity .tw{overflow-x:auto}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/" aria-current="page">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../computer-systems/">Computer systems</a></p>
+<h1>Truth Table Builder</h1>
+<p class="lead">A truth table lists every possible input and the output you get. I made this builder so you can practise the tables and test whether two expressions really mean the same thing.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>On <b>Build a table</b>, choose an expression and fill in the output column, then press <b>Check</b>.</li>
+      <li>Use <b>Show one row</b> if you get stuck.</li>
+      <li>On <b>Compare</b>, type two expressions using A, B, C, AND, OR, NOT and brackets.</li>
+      <li>I build both tables and show you any rows where they differ.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Truth Table Builder">
+<div class="tabs" role="tablist">
+  <button role="tab" id="tBuild" aria-selected="true" aria-controls="pBuild">Build a table</button>
+  <button role="tab" id="tComp" aria-selected="false" aria-controls="pComp">Compare</button>
+ </div>
+
+ <div class="card" id="pBuild" role="tabpanel">
+  <div class="pick" id="pick">
+   <label class="sel"><input type="radio" name="ex" value="AND" checked>A AND B</label>
+   <label><input type="radio" name="ex" value="OR">A OR B</label>
+   <label><input type="radio" name="ex" value="NOT">NOT A</label>
+  </div>
+  <div class="tw"><table id="tbl"></table></div>
+  <div class="row" style="margin-top:10px">
+   <button class="btn go" id="check">Check</button>
+   <button class="btn" id="show">Show one row</button>
+   <button class="btn" id="clear">Clear</button>
+   <span class="key">1 = True · 0 = False</span>
+  </div>
+  <div class="msg" id="msg" aria-live="polite"></div>
+ </div>
+
+ <div class="card" id="pComp" role="tabpanel" hidden>
+  <p style="margin-top:0">Type two expressions. Use A, B, C, AND, OR, NOT and brackets. I build both tables and tell you if they are the same.</p>
+  <div class="ex">
+   <label for="e1"><b>Expression 1</b></label><input id="e1" type="text" autocomplete="off" spellcheck="false" placeholder="for example: A OR NOT B">
+   <label for="e2"><b>Expression 2</b></label><input id="e2" type="text" autocomplete="off" spellcheck="false" placeholder="for example: NOT (NOT A AND B)">
+  </div>
+  <div class="row" style="margin-top:10px">
+   <button class="btn go" id="cmp">Compare</button>
+   <span class="key">1 = True · 0 = False</span>
+  </div>
+  <p class="note">NOT is done first, then AND, then OR. Brackets are done before everything.</p>
+  <div class="msg bad" id="cmsg" aria-live="polite"></div>
+  <div class="verdict" id="verdict" aria-live="polite"></div>
+  <div class="tw"><table id="ctbl" hidden></table></div>
+ </div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Computer systems</a></p>
+<script>
+// ~ NU se calculeaza primul, apoi SI, apoi SAU, ca in regulile obisnuite
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+var T={
+ AND:{ins:["A","B"],head:"A AND B",f:function(a,b){return a&b;}},
+ OR:{ins:["A","B"],head:"A OR B",f:function(a,b){return a|b;}},
+ NOT:{ins:["A"],head:"NOT A",f:function(a){return 1-a;}}
+};
+var cur="AND";
+function rows(n){var r=[];for(var i=0;i<(1<<n);i++){var v=[];for(var j=n-1;j>=0;j--)v.push((i>>j)&1);r.push(v);}return r;}
+function drawBuild(){
+ var t=T[cur],R=rows(t.ins.length);
+ var h="<thead><tr>"+t.ins.map(function(x){return "<th>"+x+"</th>";}).join("")+'<th class="out">'+t.head+"</th></tr></thead><tbody>";
+ R.forEach(function(v,i){h+='<tr id="r'+i+'">'+v.map(function(x){return "<td>"+x+"</td>";}).join("")+'<td><input inputmode="numeric" maxlength="1" aria-label="Output for row '+v.join("")+'" data-i="'+i+'"></td></tr>';});
+ $("tbl").innerHTML=h+"</tbody>";$("msg").textContent="";$("msg").className="msg";
+}
+function want(i){var t=T[cur],v=rows(t.ins.length)[i];return t.f.apply(null,v);}
+function check(){
+ var ins=$("tbl").querySelectorAll("input"),good=0,empty=0;
+ ins.forEach(function(inp){
+  var i=+inp.dataset.i,v=inp.value.trim(),tr=$("r"+i);tr.className="";
+  if(v===""){empty++;return;}
+  if(v===String(want(i))){tr.className="ok";good++;}else tr.className="bad";
+ });
+ var m=$("msg");
+ if(empty){m.className="msg bad";m.textContent="Fill every output cell with 0 or 1 first. "+good+" of "+ins.length+" right so far.";}
+ else if(good===ins.length){m.className="msg ok";m.textContent="All "+ins.length+" rows are right. Well done!";}
+ else{m.className="msg bad";m.textContent=good+" of "+ins.length+" rows are right. Look again at the red rows.";}
+}
+function showOne(){
+ var ins=$("tbl").querySelectorAll("input");
+ for(var k=0;k<ins.length;k++){var inp=ins[k],i=+inp.dataset.i;
+  if(inp.value.trim()!==String(want(i))){inp.value=want(i);$("r"+i).className="ok";$("msg").className="msg";$("msg").textContent="I filled in row "+rows(T[cur].ins.length)[i].join("")+" for you. Can you see why?";return;}
+ }
+ $("msg").className="msg ok";$("msg").textContent="Every row is already right.";
+}
+$("pick").addEventListener("change",function(e){
+ cur=e.target.value;
+ Array.prototype.forEach.call($("pick").querySelectorAll("label"),function(l){l.classList.toggle("sel",l.querySelector("input").checked);});
+ drawBuild();
+});
+$("tbl").addEventListener("input",function(e){var v=e.target.value.replace(/[^01]/g,"");e.target.value=v.slice(-1);e.target.closest("tr").className="";});
+$("check").addEventListener("click",check);
+$("show").addEventListener("click",showOne);
+$("clear").addEventListener("click",drawBuild);
+
+// ~ analizor simplu: NOT inainte de AND, AND inainte de OR, parantezele primele
+function tokens(s){
+ var t=[],re=/\s*(\(|\)|[A-Za-z]+|\S)/g,m;
+ while((m=re.exec(s))!==null){if(m[1])t.push(m[1].toUpperCase());}
+ return t;
+}
+function parse(src){
+ var t=tokens(src),p=0,vars={};
+ if(!t.length)throw "is empty.";
+ function peek(){return t[p];}
+ function orE(){var n=andE();while(peek()==="OR"){p++;n={op:"OR",l:n,r:andE()};}return n;}
+ function andE(){var n=notE();while(peek()==="AND"){p++;n={op:"AND",l:n,r:notE()};}return n;}
+ function notE(){if(peek()==="NOT"){p++;return {op:"NOT",x:notE()};}return atom();}
+ function atom(){
+  var k=peek();
+  if(k==="("){p++;var n=orE();if(peek()!==")")throw "has a bracket that is not closed.";p++;return n;}
+  if(k==="A"||k==="B"||k==="C"){p++;vars[k]=1;return {v:k};}
+  if(k===undefined)throw "ends too early. Something is missing at the end.";
+  throw "has \""+k+"\" where I expected A, B, C, NOT or a bracket.";
+ }
+ var tree=orE();
+ if(p<t.length)throw "has \""+t[p]+"\" in a place I did not expect.";
+ return {tree:tree,vars:vars};
+}
+function ev(n,env){
+ if(n.v)return env[n.v];
+ if(n.op==="NOT")return 1-ev(n.x,env);
+ if(n.op==="AND")return ev(n.l,env)&ev(n.r,env);
+ return ev(n.l,env)|ev(n.r,env);
+}
+function compare(){
+ $("cmsg").textContent="";$("verdict").textContent="";$("verdict").className="verdict";$("ctbl").hidden=true;
+ var a,b,s1=$("e1").value,s2=$("e2").value;
+ try{a=parse(s1);}catch(e){$("cmsg").textContent="Expression 1 "+e;return;}
+ try{b=parse(s2);}catch(e){$("cmsg").textContent="Expression 2 "+e;return;}
+ var vs=["A","B","C"].filter(function(v){return a.vars[v]||b.vars[v];});
+ if(!vs.length){$("cmsg").textContent="Use at least one input: A, B or C.";return;}
+ var R=rows(vs.length),diff=0;
+ var h="<thead><tr>"+vs.map(function(x){return "<th>"+x+"</th>";}).join("")+'<th class="out">'+esc(s1.trim())+'</th><th class="out">'+esc(s2.trim())+"</th></tr></thead><tbody>";
+ R.forEach(function(v){
+  var env={};vs.forEach(function(x,i){env[x]=v[i];});
+  var o1=ev(a.tree,env),o2=ev(b.tree,env),d=o1!==o2;if(d)diff++;
+  h+='<tr'+(d?' class="diff"':"")+">"+v.map(function(x){return "<td>"+x+"</td>";}).join("")+"<td>"+o1+"</td><td>"+o2+"</td></tr>";
+ });
+ $("ctbl").innerHTML=h+"</tbody>";$("ctbl").hidden=false;
+ if(!diff){$("verdict").className="verdict same";$("verdict").textContent="SAME — the two expressions are equivalent. Every row matches.";}
+ else{$("verdict").className="verdict diff";$("verdict").textContent="DIFFERENT — "+diff+(diff===1?" row does":" rows do")+" not match (highlighted).";}
+}
+$("cmp").addEventListener("click",compare);
+["e1","e2"].forEach(function(id){$(id).addEventListener("keydown",function(e){if(e.key==="Enter")compare();});});
+function tab(which){
+ var b=which==="b";$("tBuild").setAttribute("aria-selected",b);$("tComp").setAttribute("aria-selected",!b);
+ $("pBuild").hidden=!b;$("pComp").hidden=b;
+}
+$("tBuild").addEventListener("click",function(){tab("b");});
+$("tComp").addEventListener("click",function(){tab("c");});
+drawBuild();
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

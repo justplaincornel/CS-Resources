@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>While-Loop Tracer · Computer Science with Mr Cornel</title>
+<meta name="description" content="Predict, then trace Python while loops one line at a time, watching every variable and the output.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .dia{width:100%;height:auto;display:block}
+.activity .dia text{font-family:var(--font);fill:var(--ink)}
+.activity .gate rect{fill:var(--surface);stroke:var(--head);stroke-width:3}
+.activity .gate text{font-weight:800;font-size:17px;text-anchor:middle}
+.activity .wire{fill:none;stroke-width:5;stroke-linecap:round}
+.activity .wire.off{stroke:var(--lamp-off)}
+.activity .wire.on{stroke:var(--lamp)}
+.activity .swg{cursor:pointer}
+.activity .swg rect{fill:var(--surface);stroke:var(--line);stroke-width:3}
+.activity .swg.on rect{fill:var(--lamp);stroke:var(--lamp)}
+.activity .swg text{font:800 17px var(--mono);text-anchor:middle}
+.activity .lampc{fill:var(--lamp-off);stroke:var(--line);stroke-width:3}
+.activity .lampc.on{fill:var(--lamp);stroke:var(--lamp)}
+.activity .lamptx{font:800 20px var(--mono);text-anchor:middle;fill:#fff}
+.activity .lamptx.on{fill:#1B2430}
+.activity .olbl{font-weight:800;font-size:13px;letter-spacing:.06em}
+.activity .grp{fill:none;stroke:var(--line);stroke-width:2;stroke-dasharray:6 6}
+.activity .wl{font:700 13px var(--mono)}
+.activity .pick{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.activity .pick select{font-size:16px;max-width:100%}
+.activity .chips{display:flex;gap:6px;flex-wrap:wrap}
+.activity .ask{background:var(--accent-bg);border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.activity textarea{font:15px/1.4 var(--mono);border:1.5px solid var(--line);border-radius:6px;padding:8px;min-height:64px;width:100%;resize:vertical;background:var(--surface);color:var(--ink)}
+.activity .grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
+@media (max-width:640px){.activity .grid{grid-template-columns:minmax(0,1fr)}}
+.activity .code{list-style:none;margin:0;padding:8px 0;background:#0F1B2B;border-radius:6px;font:15px/1.6 var(--mono);color:#E8EEF5;overflow-x:auto}
+.activity .code li{display:flex;white-space:pre;padding:0 10px 0 0;border-left:4px solid transparent}
+.activity .code li .n{display:inline-block;width:2.6em;text-align:right;padding-right:10px;color:#8FA3B8;user-select:none;flex:none}
+.activity .code li.cur{background:#3A3010;border-left-color:var(--lamp)}
+.activity .code li.cur .n{color:var(--lamp);font-weight:800}
+.activity .code li.err{background:#4A1714;border-left-color:#FF6B5E}
+.activity .vars td,.activity .vars th{padding:4px 8px}
+.activity .vars td.v{font-family:var(--mono);font-weight:700}
+.activity .vars tr.chg td{background:var(--warn-bg)}
+.activity .ty{font-size:12px;color:var(--muted)}
+.activity .console{background:#0F1B2B;color:#E8EEF5;border-radius:6px;padding:10px 12px;font:14px/1.5 var(--mono);min-height:90px;max-height:220px;overflow:auto;white-space:pre-wrap}
+.activity .console .i{color:var(--lamp);font-weight:800}
+.activity .console .e{color:#FF8A80}
+.activity .ctl{display:flex;gap:8px;flex-wrap:wrap}
+.activity .check{font-family:var(--mono)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/" aria-current="page">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../python/">Python practice</a></p>
+<h1>While-Loop Tracer</h1>
+<p class="lead">While loops are powerful, but it is easy to make one that never stops. I made this tracer so you can predict first, then run real Python programs one line at a time.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>Choose a program and what you type.</li>
+      <li>Write your prediction: what will it print, and does it stop?</li>
+      <li>Press <b>I have predicted</b>, then <b>Step</b> through the program one line at a time.</li>
+      <li>Watch the variables and the condition on the while line.</li>
+      <li>Try the <b>Find the bug</b> programs: can you spot the bug before you run them?</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="While-Loop Tracer">
+<div class="app">
+<section class="card">
+ <div class="pick"><label class="lbl" for="prog">Program</label><select id="prog"></select></div>
+ <div class="chips" id="scen" role="group" aria-label="What you type"></div>
+ <div class="ask" id="ask">
+  <b id="askq">1 · Predict first. What will this program print? Does it stop?</b>
+  <textarea id="pred" aria-label="My prediction" placeholder="Write your prediction here, one line for each line it prints."></textarea>
+  <div class="row"><button class="btn go" id="ready">I have predicted — let me run it</button></div>
+ </div>
+ <div class="grid">
+  <div style="display:flex;flex-direction:column;gap:8px">
+   <div class="lbl">2 · The program <span id="where" style="text-transform:none;letter-spacing:0;font-weight:600"></span></div>
+   <ol class="code" id="code" aria-label="Program code"></ol>
+   <div class="ctl"><button class="btn" id="back" aria-label="Back one step">◀ Back</button><button class="btn go" id="step">Step ▶</button><button class="btn" id="end">Run to the end</button><button class="btn" id="again">Start again</button></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:8px">
+   <div class="lbl">Variables</div>
+   <div class="scroll"><table class="vars" id="vars"></table></div>
+   <div class="lbl">Output</div>
+   <div class="console" id="out" aria-live="polite"></div>
+  </div>
+ </div>
+ <p class="fb" id="fb" role="status"></p></section></div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Python practice</a></p>
+<script>
+// ~ am obtinut fiecare urmarire rulind programul in Python 3
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+function initTabs(){const tabs=$$('[role=tab]');
+ function show(id){tabs.forEach(t=>{const on=t.dataset.p===id;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;$('#'+t.dataset.p).hidden=!on})}
+ tabs.forEach(t=>{t.onclick=()=>show(t.dataset.p);t.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const i=tabs.indexOf(t),n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];n.focus();show(n.dataset.p)}}});
+ show(tabs[0].dataset.p)}
+function say(node,text,kind){node.textContent=text;node.className='fb'+(kind?' '+kind:'')}
+function tog(el,f){el.onclick=f;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}}
+const wd=(x1,y1,x2,y2)=>{const dx=Math.max(30,(x2-x1)*.5);return `M${x1} ${y1} C${x1+dx} ${y1} ${x2-dx} ${y2} ${x2} ${y2}`};
+
+function DEC(D){D.forEach(p=>{const cl=p.cl||{};p.scen.forEach(s=>{s.steps=s.st.map(a=>{const t={line:a[0],vars:a[1].map((v,i)=>[s.vn[i],v,v[0]==='"'?'text':'number']),o:a[2]};if(a.length>3)t.cond={kw:cl[a[0]][0],expr:cl[a[0]][1],sub:a[3],val:!!a[4]};return t});delete s.st;delete s.vn});delete p.cl});return D}
+const DATA=DEC([{"id":"A6","group":"Guessing games","title":"Guess my number","note":"","lines":["secret = 7","guess = 0","while guess != secret:","    guess = int(input(\"Guess 1-10: \"))","print(\"Correct! You found my number.\")"],"check":false,"cl":{"3":["while","guess != secret"]},"scen":[{"end":"done","error":"","label":"You type 3, then 9, then 7","final":"Correct! You found my number.\n","out":[["p","Guess 1-10: "],["i","3\n"],["p","Guess 1-10: "],["i","9\n"],["p","Guess 1-10: "],["i","7\n"],["o","Correct! You found my number.\n"]],"vn":["secret","guess"],"st":[[1,[],0],[2,["7"],0],[3,["7","0"],0,"0 != 7",1],[4,["7","0"],0],[3,["7","3"],2,"3 != 7",1],[4,["7","3"],2],[3,["7","9"],4,"9 != 7",1],[4,["7","9"],4],[3,["7","7"],6,"7 != 7",0],[5,["7","7"],6],[null,["7","7"],7]]},{"end":"done","error":"","label":"You type 7 straight away","final":"Correct! You found my number.\n","out":[["p","Guess 1-10: "],["i","7\n"],["o","Correct! You found my number.\n"]],"vn":["secret","guess"],"st":[[1,[],0],[2,["7"],0],[3,["7","0"],0,"0 != 7",1],[4,["7","0"],0],[3,["7","7"],2,"7 != 7",0],[5,["7","7"],2],[null,["7","7"],3]]}]},{"id":"ST","group":"Guessing games","title":"Guess my number with hints","note":"","lines":["secret = 6","guess = 0","while guess != secret:","    guess = int(input(\"Guess 1-10: \"))","    if guess > secret:","        print(\"Too high!\")","    elif guess < secret:","        print(\"Too low!\")","    else:","        print(\"Correct!\")"],"check":false,"cl":{"3":["while","guess != secret"],"5":["if","guess > secret"],"7":["elif","guess < secret"]},"scen":[{"end":"done","error":"","label":"You type 8, then 3, then 6","final":"Too high!\nToo low!\nCorrect!\n","out":[["p","Guess 1-10: "],["i","8\n"],["o","Too high!\n"],["p","Guess 1-10: "],["i","3\n"],["o","Too low!\n"],["p","Guess 1-10: "],["i","6\n"],["o","Correct!\n"]],"vn":["secret","guess"],"st":[[1,[],0],[2,["6"],0],[3,["6","0"],0,"0 != 6",1],[4,["6","0"],0],[5,["6","8"],2,"8 > 6",1],[6,["6","8"],2],[3,["6","8"],3,"8 != 6",1],[4,["6","8"],3],[5,["6","3"],5,"3 > 6",0],[7,["6","3"],5,"3 < 6",1],[8,["6","3"],5],[3,["6","3"],6,"3 != 6",1],[4,["6","3"],6],[5,["6","6"],8,"6 > 6",0],[7,["6","6"],8,"6 < 6",0],[10,["6","6"],8],[3,["6","6"],9,"6 != 6",0],[null,["6","6"],9]]}]},{"id":"T6","group":"Guessing games","title":"Temperature game","note":"","lines":["target = 20","temp = 0","while temp != target:","    temp = int(input(\"Temperature: \"))","    if temp > target:","        print(\"Too hot.\")","    elif temp < target:","        print(\"Too cold.\")","    else:","        print(\"Just right!\")"],"check":false,"cl":{"3":["while","temp != target"],"5":["if","temp > target"],"7":["elif","temp < target"]},"scen":[{"end":"done","error":"","label":"You type 25, then 15, then 20","final":"Too hot.\nToo cold.\nJust right!\n","out":[["p","Temperature: "],["i","25\n"],["o","Too hot.\n"],["p","Temperature: "],["i","15\n"],["o","Too cold.\n"],["p","Temperature: "],["i","20\n"],["o","Just right!\n"]],"vn":["target","temp"],"st":[[1,[],0],[2,["20"],0],[3,["20","0"],0,"0 != 20",1],[4,["20","0"],0],[5,["20","25"],2,"25 > 20",1],[6,["20","25"],2],[3,["20","25"],3,"25 != 20",1],[4,["20","25"],3],[5,["20","15"],5,"15 > 20",0],[7,["20","15"],5,"15 < 20",1],[8,["20","15"],5],[3,["20","15"],6,"15 != 20",1],[4,["20","15"],6],[5,["20","20"],8,"20 > 20",0],[7,["20","20"],8,"20 < 20",0],[10,["20","20"],8],[3,["20","20"],9,"20 != 20",0],[null,["20","20"],9]]}]},{"id":"PW","group":"Guessing games","title":"Password with 3 tries","note":"","lines":["password = \"dragon\"","attempt = \"\"","tries = 0","while attempt != password and tries < 3:","    attempt = input(\"Password: \")","    tries = tries + 1","if attempt == password:","    print(\"Welcome! You took\", tries, \"tries.\")","else:","    print(\"Locked out.\")"],"check":false,"cl":{"4":["while","attempt != password and tries < 3"],"7":["if","attempt == password"]},"scen":[{"end":"done","error":"","label":"You type cat, then dragon","final":"Welcome! You took 2 tries.\n","out":[["p","Password: "],["i","cat\n"],["p","Password: "],["i","dragon\n"],["o","Welcome! You took 2 tries.\n"]],"vn":["password","attempt","tries"],"st":[[1,[],0],[2,["\"dragon\""],0],[3,["\"dragon\"","\"\""],0],[4,["\"dragon\"","\"\"","0"],0,"\"\" != \"dragon\" and 0 < 3",1],[5,["\"dragon\"","\"\"","0"],0],[6,["\"dragon\"","\"cat\"","0"],2],[4,["\"dragon\"","\"cat\"","1"],2,"\"cat\" != \"dragon\" and 1 < 3",1],[5,["\"dragon\"","\"cat\"","1"],2],[6,["\"dragon\"","\"dragon\"","1"],4],[4,["\"dragon\"","\"dragon\"","2"],4,"\"dragon\" != \"dragon\" and 2 < 3",0],[7,["\"dragon\"","\"dragon\"","2"],4,"\"dragon\" == \"dragon\"",1],[8,["\"dragon\"","\"dragon\"","2"],4],[null,["\"dragon\"","\"dragon\"","2"],5]]},{"end":"done","error":"","label":"You type cat, dog, fish","final":"Locked out.\n","out":[["p","Password: "],["i","cat\n"],["p","Password: "],["i","dog\n"],["p","Password: "],["i","fish\n"],["o","Locked out.\n"]],"vn":["password","attempt","tries"],"st":[[1,[],0],[2,["\"dragon\""],0],[3,["\"dragon\"","\"\""],0],[4,["\"dragon\"","\"\"","0"],0,"\"\" != \"dragon\" and 0 < 3",1],[5,["\"dragon\"","\"\"","0"],0],[6,["\"dragon\"","\"cat\"","0"],2],[4,["\"dragon\"","\"cat\"","1"],2,"\"cat\" != \"dragon\" and 1 < 3",1],[5,["\"dragon\"","\"cat\"","1"],2],[6,["\"dragon\"","\"dog\"","1"],4],[4,["\"dragon\"","\"dog\"","2"],4,"\"dog\" != \"dragon\" and 2 < 3",1],[5,["\"dragon\"","\"dog\"","2"],4],[6,["\"dragon\"","\"fish\"","2"],6],[4,["\"dragon\"","\"fish\"","3"],6,"\"fish\" != \"dragon\" and 3 < 3",0],[7,["\"dragon\"","\"fish\"","3"],6,"\"fish\" == \"dragon\"",0],[10,["\"dragon\"","\"fish\"","3"],6],[null,["\"dragon\"","\"fish\"","3"],7]]}]},{"id":"B6","group":"Guessing games","title":"Guess my number: find the bug (1)","note":"","lines":["secret = 7","guess = int(input(\"Guess 1-10: \"))","while guess != secret:","    print(\"Wrong. Try again.\")","print(\"Correct! You found my number.\")"],"check":false,"cl":{"3":["while","guess != secret"]},"scen":[{"end":"loop","error":"","label":"You type 3","final":"Wrong. Try again.\nWrong. Try again.\nWrong. Try again.\nWrong. Try again.\nWrong. Try again.\nWrong. Try again.\nWrong. Try again.\nWrong. Try again.\nWrong. Try again.\nWrong. Try again.\nWrong. Try again.\nWrong. Try again.\nWrong. Try again.\nWrong. Try again.\nWrong. Try again.\nWrong. Try again.\nWrong. Try again.\nWrong. Try again.\nWrong. Try again.\nWrong. Try again.\nWrong. Try again.\n","out":[["p","Guess 1-10: "],["i","3\n"],["o","Wrong. Try again.\n"],["o","Wrong. Try again.\n"],["o","Wrong. Try again.\n"],["o","Wrong. Try again.\n"],["o","Wrong. Try again.\n"],["o","Wrong. Try again.\n"],["o","Wrong. Try again.\n"],["o","Wrong. Try again.\n"],["o","Wrong. Try again.\n"],["o","Wrong. Try again.\n"],["o","Wrong. Try again.\n"],["o","Wrong. Try again.\n"],["o","Wrong. Try again.\n"],["o","Wrong. Try again.\n"],["o","Wrong. Try again.\n"],["o","Wrong. Try again.\n"],["o","Wrong. Try again.\n"],["o","Wrong. Try again.\n"],["o","Wrong. Try again.\n"],["o","Wrong. Try again.\n"],["o","Wrong. Try again.\n"]],"vn":["secret","guess"],"st":[[1,[],0],[2,["7"],0],[3,["7","3"],2,"3 != 7",1],[4,["7","3"],2],[3,["7","3"],3,"3 != 7",1],[4,["7","3"],3],[3,["7","3"],4,"3 != 7",1],[4,["7","3"],4],[3,["7","3"],5,"3 != 7",1],[4,["7","3"],5],[3,["7","3"],6,"3 != 7",1],[4,["7","3"],6],[3,["7","3"],7,"3 != 7",1],[4,["7","3"],7],[3,["7","3"],8,"3 != 7",1],[4,["7","3"],8],[3,["7","3"],9,"3 != 7",1],[4,["7","3"],9],[3,["7","3"],10,"3 != 7",1],[4,["7","3"],10],[3,["7","3"],11,"3 != 7",1],[4,["7","3"],11],[3,["7","3"],12,"3 != 7",1],[4,["7","3"],12],[3,["7","3"],13,"3 != 7",1],[4,["7","3"],13],[3,["7","3"],14,"3 != 7",1],[4,["7","3"],14],[3,["7","3"],15,"3 != 7",1],[4,["7","3"],15],[3,["7","3"],16,"3 != 7",1],[4,["7","3"],16],[3,["7","3"],17,"3 != 7",1],[4,["7","3"],17],[3,["7","3"],18,"3 != 7",1],[4,["7","3"],18],[3,["7","3"],19,"3 != 7",1],[4,["7","3"],19],[3,["7","3"],20,"3 != 7",1],[4,["7","3"],20],[3,["7","3"],21,"3 != 7",1],[4,["7","3"],21],[3,["7","3"],22,"3 != 7",1],[4,["7","3"],22],[3,["7","3"],23,"3 != 7",1]]}]},{"id":"C6","group":"Guessing games","title":"Guess my number: find the bug (2)","note":"","lines":["secret = 7","guess = 7","while guess != secret:","    guess = int(input(\"Guess 1-10: \"))","print(\"Correct! You found my number.\")"],"check":false,"cl":{"3":["while","guess != secret"]},"scen":[{"end":"done","error":"","label":"No typing needed","final":"Correct! You found my number.\n","out":[["o","Correct! You found my number.\n"]],"vn":["secret","guess"],"st":[[1,[],0],[2,["7"],0],[3,["7","7"],0,"7 != 7",0],[5,["7","7"],0],[null,["7","7"],1]]}]},{"id":"BA","group":"Find the bug","title":"Bug hunt 1: the guess that never matches","note":"","lines":["secret = 7","guess = 0","while guess != secret:","    guess = input(\"Guess: \")","print(\"Correct!\")"],"check":false,"cl":{"3":["while","guess != secret"]},"scen":[{"end":"loop","error":"","label":"You type 7 every time","final":"","out":[["p","Guess: "],["i","7\n"],["p","Guess: "],["i","7\n"],["p","Guess: "],["i","7\n"],["p","Guess: "],["i","7\n"],["p","Guess: "],["i","7\n"],["p","Guess: "],["i","7\n"],["p","Guess: "],["i","7\n"],["p","Guess: "],["i","7\n"],["p","Guess: "],["i","7\n"],["p","Guess: "],["i","7\n"],["p","Guess: "],["i","7\n"],["p","Guess: "],["i","7\n"],["p","Guess: "],["i","7\n"],["p","Guess: "],["i","7\n"],["p","Guess: "],["i","7\n"],["p","Guess: "],["i","7\n"],["p","Guess: "],["i","7\n"],["p","Guess: "],["i","7\n"],["p","Guess: "],["i","7\n"],["p","Guess: "],["i","7\n"],["p","Guess: "],["i","7\n"]],"vn":["secret","guess"],"st":[[1,[],0],[2,["7"],0],[3,["7","0"],0,"0 != 7",1],[4,["7","0"],0],[3,["7","\"7\""],2,"\"7\" != 7",1],[4,["7","\"7\""],2],[3,["7","\"7\""],4,"\"7\" != 7",1],[4,["7","\"7\""],4],[3,["7","\"7\""],6,"\"7\" != 7",1],[4,["7","\"7\""],6],[3,["7","\"7\""],8,"\"7\" != 7",1],[4,["7","\"7\""],8],[3,["7","\"7\""],10,"\"7\" != 7",1],[4,["7","\"7\""],10],[3,["7","\"7\""],12,"\"7\" != 7",1],[4,["7","\"7\""],12],[3,["7","\"7\""],14,"\"7\" != 7",1],[4,["7","\"7\""],14],[3,["7","\"7\""],16,"\"7\" != 7",1],[4,["7","\"7\""],16],[3,["7","\"7\""],18,"\"7\" != 7",1],[4,["7","\"7\""],18],[3,["7","\"7\""],20,"\"7\" != 7",1],[4,["7","\"7\""],20],[3,["7","\"7\""],22,"\"7\" != 7",1],[4,["7","\"7\""],22],[3,["7","\"7\""],24,"\"7\" != 7",1],[4,["7","\"7\""],24],[3,["7","\"7\""],26,"\"7\" != 7",1],[4,["7","\"7\""],26],[3,["7","\"7\""],28,"\"7\" != 7",1],[4,["7","\"7\""],28],[3,["7","\"7\""],30,"\"7\" != 7",1],[4,["7","\"7\""],30],[3,["7","\"7\""],32,"\"7\" != 7",1],[4,["7","\"7\""],32],[3,["7","\"7\""],34,"\"7\" != 7",1],[4,["7","\"7\""],34],[3,["7","\"7\""],36,"\"7\" != 7",1],[4,["7","\"7\""],36],[3,["7","\"7\""],38,"\"7\" != 7",1],[4,["7","\"7\""],38],[3,["7","\"7\""],40,"\"7\" != 7",1],[4,["7","\"7\""],40],[3,["7","\"7\""],42,"\"7\" != 7",1]]}]},{"id":"BB","group":"Find the bug","title":"Bug hunt 2: the password check","note":"","lines":["password = input(\"Password: \")","if password = \"open sesame\":","    print(\"Welcome\")"],"check":false,"scen":[{"end":"error","error":"SyntaxError on line 2: invalid syntax. Maybe you meant '==' or ':=' instead of '='?","errline":2,"label":"You would type open sesame","final":"","out":[],"vn":[],"st":[]}]},{"id":"BC","group":"Find the bug","title":"Bug hunt 3: the countdown","note":"","lines":["count = 5","while count > 0:","    print(count)","print(\"Lift off!\")"],"check":false,"cl":{"2":["while","count > 0"]},"scen":[{"end":"loop","error":"","label":"No typing needed","final":"5\n5\n5\n5\n5\n5\n5\n5\n5\n5\n5\n5\n5\n5\n5\n5\n5\n5\n5\n5\n5\n","out":[["o","5\n"],["o","5\n"],["o","5\n"],["o","5\n"],["o","5\n"],["o","5\n"],["o","5\n"],["o","5\n"],["o","5\n"],["o","5\n"],["o","5\n"],["o","5\n"],["o","5\n"],["o","5\n"],["o","5\n"],["o","5\n"],["o","5\n"],["o","5\n"],["o","5\n"],["o","5\n"],["o","5\n"]],"vn":["count"],"st":[[1,[],0],[2,["5"],0,"5 > 0",1],[3,["5"],0],[2,["5"],1,"5 > 0",1],[3,["5"],1],[2,["5"],2,"5 > 0",1],[3,["5"],2],[2,["5"],3,"5 > 0",1],[3,["5"],3],[2,["5"],4,"5 > 0",1],[3,["5"],4],[2,["5"],5,"5 > 0",1],[3,["5"],5],[2,["5"],6,"5 > 0",1],[3,["5"],6],[2,["5"],7,"5 > 0",1],[3,["5"],7],[2,["5"],8,"5 > 0",1],[3,["5"],8],[2,["5"],9,"5 > 0",1],[3,["5"],9],[2,["5"],10,"5 > 0",1],[3,["5"],10],[2,["5"],11,"5 > 0",1],[3,["5"],11],[2,["5"],12,"5 > 0",1],[3,["5"],12],[2,["5"],13,"5 > 0",1],[3,["5"],13],[2,["5"],14,"5 > 0",1],[3,["5"],14],[2,["5"],15,"5 > 0",1],[3,["5"],15],[2,["5"],16,"5 > 0",1],[3,["5"],16],[2,["5"],17,"5 > 0",1],[3,["5"],17],[2,["5"],18,"5 > 0",1],[3,["5"],18],[2,["5"],19,"5 > 0",1],[3,["5"],19],[2,["5"],20,"5 > 0",1],[3,["5"],20],[2,["5"],21,"5 > 0",1],[3,["5"],21]]}]},{"id":"BD","group":"Find the bug","title":"Bug hunt 4: pass or merit","note":"","lines":["score = int(input(\"Score: \"))","if score >= 50:","    print(\"Pass\")","elif score >= 80:","    print(\"Merit\")","else:","    print(\"Try again\")"],"check":false,"cl":{"2":["if","score >= 50"],"4":["elif","score >= 80"]},"scen":[{"end":"done","error":"","label":"You type 90","final":"Pass\n","out":[["p","Score: "],["i","90\n"],["o","Pass\n"]],"vn":["score"],"st":[[1,[],0],[2,["90"],2,"90 >= 50",1],[3,["90"],2],[null,["90"],3]]},{"end":"done","error":"","label":"You type 60","final":"Pass\n","out":[["p","Score: "],["i","60\n"],["o","Pass\n"]],"vn":["score"],"st":[[1,[],0],[2,["60"],2,"60 >= 50",1],[3,["60"],2],[null,["60"],3]]},{"end":"done","error":"","label":"You type 30","final":"Try again\n","out":[["p","Score: "],["i","30\n"],["o","Try again\n"]],"vn":["score"],"st":[[1,[],0],[2,["30"],2,"30 >= 50",0],[4,["30"],2,"30 >= 80",0],[7,["30"],2],[null,["30"],3]]}]},{"id":"BE","group":"Find the bug","title":"Bug hunt 5: too high","note":"","lines":["secret = 4","guess = 0","while guess != secret:","    guess = int(input(\"Guess: \"))","if guess > secret:","    print(\"Too high\")"],"check":false,"cl":{"3":["while","guess != secret"],"5":["if","guess > secret"]},"scen":[{"end":"done","error":"","label":"You type 6, then 4","final":"","out":[["p","Guess: "],["i","6\n"],["p","Guess: "],["i","4\n"]],"vn":["secret","guess"],"st":[[1,[],0],[2,["4"],0],[3,["4","0"],0,"0 != 4",1],[4,["4","0"],0],[3,["4","6"],2,"6 != 4",1],[4,["4","6"],2],[3,["4","4"],4,"4 != 4",0],[5,["4","4"],4,"4 > 4",0],[null,["4","4"],4]]}]},{"id":"P1","group":"Practise tracing","title":"Countdown","note":"","lines":["lives = 3","while lives > 0:","    print(\"Lives:\", lives)","    lives = lives - 1","print(\"Game over\")"],"check":true,"cl":{"2":["while","lives > 0"]},"scen":[{"end":"done","error":"","label":"No typing needed","final":"Lives: 3\nLives: 2\nLives: 1\nGame over\n","out":[["o","Lives: 3\n"],["o","Lives: 2\n"],["o","Lives: 1\n"],["o","Game over\n"]],"vn":["lives"],"st":[[1,[],0],[2,["3"],0,"3 > 0",1],[3,["3"],0],[4,["3"],1],[2,["2"],1,"2 > 0",1],[3,["2"],1],[4,["2"],2],[2,["1"],2,"1 > 0",1],[3,["1"],2],[4,["1"],3],[2,["0"],3,"0 > 0",0],[5,["0"],3],[null,["0"],4]]}]},{"id":"P2","group":"Practise tracing","title":"Build a word","note":"","lines":["word = \"ha\"","laugh = \"\"","count = 0","while count < 3:","    laugh = laugh + word","    count = count + 1","print(laugh)"],"check":true,"cl":{"4":["while","count < 3"]},"scen":[{"end":"done","error":"","label":"No typing needed","final":"hahaha\n","out":[["o","hahaha\n"]],"vn":["word","laugh","count"],"st":[[1,[],0],[2,["\"ha\""],0],[3,["\"ha\"","\"\""],0],[4,["\"ha\"","\"\"","0"],0,"0 < 3",1],[5,["\"ha\"","\"\"","0"],0],[6,["\"ha\"","\"ha\"","0"],0],[4,["\"ha\"","\"ha\"","1"],0,"1 < 3",1],[5,["\"ha\"","\"ha\"","1"],0],[6,["\"ha\"","\"haha\"","1"],0],[4,["\"ha\"","\"haha\"","2"],0,"2 < 3",1],[5,["\"ha\"","\"haha\"","2"],0],[6,["\"ha\"","\"hahaha\"","2"],0],[4,["\"ha\"","\"hahaha\"","3"],0,"3 < 3",0],[7,["\"ha\"","\"hahaha\"","3"],0],[null,["\"ha\"","\"hahaha\"","3"],1]]}]},{"id":"P3","group":"Practise tracing","title":"Add the steps","note":"","lines":["n = int(input(\"Number: \"))","points = 0","while n > 0:","    points = points + n","    n = n - 2","print(points)"],"check":true,"cl":{"3":["while","n > 0"]},"scen":[{"end":"done","error":"","label":"You type 5","final":"9\n","out":[["p","Number: "],["i","5\n"],["o","9\n"]],"vn":["n","points"],"st":[[1,[],0],[2,["5"],2],[3,["5","0"],2,"5 > 0",1],[4,["5","0"],2],[5,["5","5"],2],[3,["3","5"],2,"3 > 0",1],[4,["3","5"],2],[5,["3","8"],2],[3,["1","8"],2,"1 > 0",1],[4,["1","8"],2],[5,["1","9"],2],[3,["-1","9"],2,"-1 > 0",0],[6,["-1","9"],2],[null,["-1","9"],3]]},{"end":"done","error":"","label":"You type 6","final":"12\n","out":[["p","Number: "],["i","6\n"],["o","12\n"]],"vn":["n","points"],"st":[[1,[],0],[2,["6"],2],[3,["6","0"],2,"6 > 0",1],[4,["6","0"],2],[5,["6","6"],2],[3,["4","6"],2,"4 > 0",1],[4,["4","6"],2],[5,["4","10"],2],[3,["2","10"],2,"2 > 0",1],[4,["2","10"],2],[5,["2","12"],2],[3,["0","12"],2,"0 > 0",0],[6,["0","12"],2],[null,["0","12"],3]]}]},{"id":"P4","group":"Practise tracing","title":"First true wins","note":"","lines":["temp = int(input(\"Temperature: \"))","if temp > 25:","    print(\"Hot\")","elif temp > 15:","    print(\"Warm\")","else:","    print(\"Cold\")"],"check":true,"cl":{"2":["if","temp > 25"],"4":["elif","temp > 15"]},"scen":[{"end":"done","error":"","label":"You type 30","final":"Hot\n","out":[["p","Temperature: "],["i","30\n"],["o","Hot\n"]],"vn":["temp"],"st":[[1,[],0],[2,["30"],2,"30 > 25",1],[3,["30"],2],[null,["30"],3]]},{"end":"done","error":"","label":"You type 20","final":"Warm\n","out":[["p","Temperature: "],["i","20\n"],["o","Warm\n"]],"vn":["temp"],"st":[[1,[],0],[2,["20"],2,"20 > 25",0],[4,["20"],2,"20 > 15",1],[5,["20"],2],[null,["20"],3]]},{"end":"done","error":"","label":"You type 15","final":"Cold\n","out":[["p","Temperature: "],["i","15\n"],["o","Cold\n"]],"vn":["temp"],"st":[[1,[],0],[2,["15"],2,"15 > 25",0],[4,["15"],2,"15 > 15",0],[7,["15"],2],[null,["15"],3]]}]},{"id":"P5","group":"Practise tracing","title":"Times three","note":"","lines":["x = 1","while x < 20:","    x = x * 3","print(x)"],"check":true,"cl":{"2":["while","x < 20"]},"scen":[{"end":"done","error":"","label":"No typing needed","final":"27\n","out":[["o","27\n"]],"vn":["x"],"st":[[1,[],0],[2,["1"],0,"1 < 20",1],[3,["1"],0],[2,["3"],0,"3 < 20",1],[3,["3"],0],[2,["9"],0,"9 < 20",1],[3,["9"],0],[2,["27"],0,"27 < 20",0],[4,["27"],0],[null,["27"],1]]}]},{"id":"P6","group":"Practise tracing","title":"Text or number?","note":"","lines":["a = input(\"First: \")","b = input(\"Second: \")","print(a + b)","print(int(a) + int(b))"],"check":true,"scen":[{"end":"done","error":"","label":"You type 4, then 5","final":"45\n9\n","out":[["p","First: "],["i","4\n"],["p","Second: "],["i","5\n"],["o","45\n"],["o","9\n"]],"vn":["a","b"],"st":[[1,[],0],[2,["\"4\""],2],[3,["\"4\"","\"5\""],4],[4,["\"4\"","\"5\""],5],[null,["\"4\"","\"5\""],6]]}]}]);
+let P,S,k=0,unlocked=false;
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function fillPicker(){let h='',g='';DATA.forEach((d,i)=>{if(d.group!==g){if(g)h+='</optgroup>';g=d.group;h+=`<optgroup label="${esc(g)}">`}h+=`<option value="${i}">${esc(d.title)}${d.note?' — '+esc(d.note):''}</option>`});$('#prog').innerHTML=h+'</optgroup>';
+ $('#prog').onchange=()=>load(+$('#prog').value,0)}
+function load(i,si){P=DATA[i];S=P.scen[si];k=0;unlocked=false;$('#pred').value='';
+ $('#scen').innerHTML=P.scen.map((s,j)=>`<button class="btn sm" data-s="${j}" aria-pressed="${j===si}">${esc(s.label)}</button>`).join('');
+ $$('#scen [data-s]').forEach(b=>b.onclick=()=>load(i,+b.dataset.s));
+ $('#ask').hidden=false;say($('#fb'),'');draw()}
+function outHTML(n){return S.out.slice(0,n).map(([t,x])=>t==='i'?`<span class="i">${esc(x)}</span>`:esc(x)).join('')}
+function draw(){
+ const st=S.steps[k],err=S.end==='error';
+ const cur=st?st.line:null;
+ $('#code').innerHTML=P.lines.map((l,j)=>`<li class="${cur===j+1?'cur':''} ${err&&S.errline===j+1&&unlocked?'err':''}"><span class="n">${j+1}${cur===j+1?' ▶':''}</span>${esc(l)||' '}</li>`).join('');
+ const prev=k>0?S.steps[k-1]:null,pv={};if(prev)prev.vars.forEach(v=>pv[v[0]]=v[1]);
+ $('#vars').innerHTML='<tr><th>Name</th><th>Value</th><th>Type</th></tr>'+(st&&st.vars.length?st.vars.map(([n,v,t])=>`<tr class="${prev&&pv[n]!==v?'chg':''}"><td class="mono">${esc(n)}</td><td class="v">${esc(v)}</td><td class="ty">${t}</td></tr>`).join(''):'<tr><td colspan="3" class="note">No variables yet</td></tr>');
+ $('#out').innerHTML=err&&unlocked?`<span class="e">${esc(S.error)}</span>`:(st?outHTML(st.o):'');$('#out').scrollTop=1e6;
+ const last=k>=S.steps.length-1;
+ $('#step').disabled=!unlocked||err||last;$('#end').disabled=!unlocked||err||last;$('#back').disabled=!unlocked||k===0;$('#again').disabled=!unlocked;
+ $('#where').textContent=!unlocked?'':err?'— it does not run':st&&st.line?`— line ${st.line} is about to run`:'— finished';
+ if(!unlocked)return;
+ let t='',kind='';
+ if(err){t='The program did not run at all. Python reads the whole program before it runs any line, and line '+S.errline+' breaks a rule. Read the error message in the Output box.';kind='bad'}
+ else if(st&&st.cond){const c=st.cond;t=`Line ${st.line} checks the condition: ${c.expr} → ${c.sub} → ${c.val?'True':'False'}. `+(c.kw==='while'?(c.val?'True, so the loop body runs (again).':'False, so the loop ends. Python jumps to the first line after the loop.'):(c.val?'True, so the indented line under it runs.':'False, so Python skips the indented line under it.'))}
+ else if(st&&st.line){const l=P.lines[st.line-1].trim();t=/input\(/.test(l)?`Line ${st.line} will ask a question. The yellow text in the Output box is what you type.`:/^print/.test(l)?`Line ${st.line} will print something in the Output box.`:`Line ${st.line} will change a variable. Watch the Variables table.`}
+ if(last&&!err){
+  if(S.end==='loop'){t=`This program never stops. I stopped it after ${S.steps.length} steps — in a Python editor you would press Stop. Look at the condition and the variables: why is the condition never False?`;kind='bad'}
+  else{t='The program has finished. Compare the Output box with your prediction.';
+   if(P.check){const norm=x=>x.trim().split('\n').map(y=>y.trim()).filter(Boolean).join('\n'),ok=norm($('#pred').value)===norm(S.final);
+    t+=ok?' Your prediction matches exactly. Try another program.':' Your prediction does not match yet. Press Start again and follow the variables slowly.';kind=ok?'good':'bad'}}}
+ say($('#fb'),t,kind)}
+$('#ready').onclick=()=>{if(!$('#pred').value.trim()){$('#pred').focus();say($('#fb'),'Write a prediction first, even if you are not sure. That is how you find out what you really understand.');return}
+ unlocked=true;$('#ask').hidden=true;draw();$('#step').focus()};
+$('#step').onclick=()=>{if(k<S.steps.length-1){k++;draw()}};
+$('#back').onclick=()=>{if(k>0){k--;draw()}};
+$('#end').onclick=()=>{k=S.steps.length-1;draw()};
+$('#again').onclick=()=>{k=0;draw()};
+fillPicker();load(0,0);
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

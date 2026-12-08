@@ -9,6 +9,24 @@
 <link rel="stylesheet" href="../../assets/css/site.css">
 <style>
 /* ~ stilurile doar pentru activitatea asta */
+.activity .dia{width:100%;height:auto;display:block}
+.activity .dia text{font-family:var(--font);fill:var(--ink)}
+.activity .gate rect{fill:var(--surface);stroke:var(--head);stroke-width:3}
+.activity .gate text{font-weight:800;font-size:17px;text-anchor:middle}
+.activity .wire{fill:none;stroke-width:5;stroke-linecap:round}
+.activity .wire.off{stroke:var(--lamp-off)}
+.activity .wire.on{stroke:var(--lamp)}
+.activity .swg{cursor:pointer}
+.activity .swg rect{fill:var(--surface);stroke:var(--line);stroke-width:3}
+.activity .swg.on rect{fill:var(--lamp);stroke:var(--lamp)}
+.activity .swg text{font:800 17px var(--mono);text-anchor:middle}
+.activity .lampc{fill:var(--lamp-off);stroke:var(--line);stroke-width:3}
+.activity .lampc.on{fill:var(--lamp);stroke:var(--lamp)}
+.activity .lamptx{font:800 20px var(--mono);text-anchor:middle;fill:#fff}
+.activity .lamptx.on{fill:#1B2430}
+.activity .olbl{font-weight:800;font-size:13px;letter-spacing:.06em}
+.activity .grp{fill:none;stroke:var(--line);stroke-width:2;stroke-dasharray:6 6}
+.activity .wl{font:700 13px var(--mono)}
 .activity .card2{border:2px solid var(--head);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;background:var(--surface)}
 .activity .rulex{font-size:18px;font-weight:700}
 .activity .rulex .op{display:inline-block;background:var(--head);color:#fff;border-radius:4px;padding:0 6px;font-family:var(--mono)}
@@ -81,9 +99,7 @@
  <p class="rule rulex" id="said"></p>
  <div class="scroll"><table class="pt" id="ptab"></table></div>
  <div class="row"><button class="btn go" id="test">Test my predictions</button><button class="btn" id="clr">Clear</button></div>
- <p class="fb" id="fb2" role="status"></p>
-</section>
-</div>
+ <p class="fb" id="fb2" role="status"></p></section></div>
 <p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
 </section>
 <!-- ~ aici se termina activitatea -->

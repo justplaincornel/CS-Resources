@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Function Call Tracer · Computer Science with Mr Cornel</title>
+<meta name="description" content="Trace Python functions step by step: calls, parameters, return values and the output.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.activity label{font-weight:600}
+.activity select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;max-width:100%}
+.activity .note{font-size:14px;color:var(--mut)}
+.activity button:disabled{opacity:.5;cursor:default}
+.activity .grid{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}
+.activity .grid>*{min-width:0}
+@media (max-width:700px){.activity .grid{grid-template-columns:1fr}}
+.activity .code{position:relative;background:#1f2533;color:#e6e9f0;border-radius:8px;padding:8px 0;font:15px/1.7 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto}
+.activity .code .ln{display:block;padding:0 12px;white-space:pre;border-left:4px solid transparent;min-height:1.7em}
+.activity .code .ln .no{display:inline-block;width:1.8em;color:#7d8aa3}
+.activity .code .ln.def{color:#7d8aa3}
+.activity .code .ln .tag{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:12px;color:#c8b07a;margin-left:10px;white-space:nowrap}
+.activity .code .ln.on{background:#3b4a6b;border-left-color:var(--hi);color:#fff}
+.activity .code .ln.wait{border-left-color:#6f8bbf;background:#283149}
+.activity .code .ln .sub{color:#b9f6ca;font-weight:700}
+.activity .chip{position:absolute;left:60px;background:#b9f6ca;color:#0b3d1f;font-weight:700;border-radius:6px;padding:0 8px;pointer-events:none;transition:top .7s ease-in-out,opacity .3s}
+.activity .callbox{border:2px dashed #9fb3d6;border-radius:10px;padding:10px;min-height:4.2em;background:#f9fbff}
+.activity .callbox.live{border-style:solid;border-color:var(--acc);background:#eef4ff}
+.activity .callbox h4{margin:0 0 6px;font:700 15px ui-monospace,Menlo,Consolas,monospace}
+.activity .pv{display:flex;align-items:center;gap:6px;margin:4px 0;font:15px ui-monospace,Menlo,Consolas,monospace;flex-wrap:wrap}
+.activity .pv .p{background:#fff;border:2px solid #9fb3d6;border-radius:6px;padding:2px 8px}
+.activity .pv .a{background:var(--hi);border:2px solid #c98a00;border-radius:6px;padding:2px 8px;font-weight:700}
+.activity .out{background:#1f2533;color:#e6e9f0;border-radius:8px;padding:8px 12px;font:15px/1.6 ui-monospace,Menlo,Consolas,monospace;min-height:5em;white-space:pre-wrap}
+.activity .out .lab{color:#8fa3c4}
+.activity .out .new{color:#b9f6ca;font-weight:700}
+.activity .say{background:#fff8e6;border:2px solid var(--hi);border-radius:10px;padding:8px 12px;min-height:2.6em;margin-top:10px}
+.activity .calls{font-weight:700}
+.activity h3{margin:0 0 6px;font-size:16px}
+@media (prefers-reduced-motion:reduce){.activity .chip{transition:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/" aria-current="page">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../python/">Python practice</a></p>
+<h1>Function Call Tracer</h1>
+<p class="lead">When Python calls a function, it jumps into it and comes back again. I made this tracer so you can follow every jump, with the parameters and return values in view.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>Choose a program.</li>
+      <li>Predict the output on paper first.</li>
+      <li>Press <b>Step</b> to run one line at a time.</li>
+      <li>Watch the call box: it shows the parameters and the value the function returns.</li>
+      <li>Count the calls and check your prediction.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Function Call Tracer">
+<div class="card">
+  <div class="row">
+   <label for="prog">Program</label>
+   <select id="prog">
+    <option value="cheer">1 · cheer – a function with no parameters</option>
+    <option value="show_score">2 · show_score – a function with parameters</option>
+    <option value="bigger">3 · bigger – a function that returns a value</option>
+   </select>
+  </div>
+  <div class="row" style="margin-top:10px">
+   <button class="btn go" id="step">Step ▶</button>
+   <button class="btn" id="reset">Reset</button>
+   <span class="note" id="count"></span>
+   <span class="calls" id="calls">Calls so far: 0</span>
+  </div>
+  <div class="say" id="say" aria-live="polite"></div>
+ </div>
+ <div class="grid">
+  <div class="card">
+   <h3>The code</h3>
+   <div class="code" id="code"></div>
+   <div class="note" style="margin-top:6px">Yellow edge = the line running now. Blue edge = the line that is waiting for the function to finish.</div>
+  </div>
+  <div>
+   <div class="card">
+    <h3>Call box</h3>
+    <div class="callbox" id="box"></div>
+   </div>
+   <div class="card">
+    <h3>Output</h3>
+    <div class="out" id="out" aria-live="polite"></div>
+   </div>
+  </div>
+ </div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Python practice</a></p>
+<script>
+// ~ linia albastra asteapta pana cand functia termina
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+// ~ codul este exact cel din cerere; pasii sunt scrisi de mana ca sa se potriveasca cu verificarile
+var CODE={
+ cheer:['def cheer():','    print("Go, team!")','    print("Go!")','','print("Match starts")','cheer()','print("Half time")','cheer()','cheer()'],
+ show_score:['def show_score(player, points):','    print(player, "has", points, "points")','','show_score("Lina", 12)','show_score("Omar", 7)'],
+ bigger:['def bigger(a, b):','    if a > b:','        return a','    return b','','print(bigger(3, 9))','print(bigger(10, 2) + 5)','x = bigger(4, 4)','print(x)','if bigger(1, 6) == 6:','    print("six wins")']
+};
+var DEFLINES={cheer:[1,2,3],show_score:[1,2],bigger:[1,2,3,4]};
+// ~ la fiecare pas: ln = linia curenta, wait = linia care asteapta, box = cutia de apel, out = ce se afiseaza, sub = inlocuirea pe linie, fly = valoarea returnata
+function S(o){return o;}
+var STEPS={
+ cheer:function(){
+  var s=[];
+  s.push(S({ln:1,def:true,say:"Line 1 defines cheer. Python remembers the function. It does NOT run the body yet, so lines 2 and 3 are skipped for now."}));
+  s.push(S({ln:5,out:"Match starts",say:"Line 5 prints Match starts. This is the first line that runs a print."}));
+  [6,8,9].forEach(function(c,i){
+   s.push(S({ln:c,call:true,say:"Line "+c+" calls cheer(). The arrow jumps into the function. This is call number "+(i+1)+".",box:{name:"cheer()",params:[]}}));
+   s.push(S({ln:2,wait:c,box:{name:"cheer()",params:[]},out:"Go, team!",say:"Inside cheer: line 2 prints Go, team!"}));
+   s.push(S({ln:3,wait:c,box:{name:"cheer()",params:[]},out:"Go!",say:"Inside cheer: line 3 prints Go!"}));
+   s.push(S({ln:c,back:true,say:"The function has finished. The arrow jumps back to line "+c+", where the call was."}));
+   if(c===6)s.push(S({ln:7,out:"Half time",say:"Line 7 prints Half time."}));
+  });
+  s.push(S({ln:0,end:true,say:"The program has finished. cheer was defined once and called 3 times."}));
+  return s;
+ },
+ show_score:function(){
+  var s=[];
+  s.push(S({ln:1,def:true,say:"Line 1 defines show_score with two parameters: player and points. The body does not run yet."}));
+  [[4,"Lina",12],[5,"Omar",7]].forEach(function(c,i){
+   var box={name:'show_score("'+c[1]+'", '+c[2]+')',params:[["player",'"'+c[1]+'"'],["points",String(c[2])]]};
+   s.push(S({ln:c[0],call:true,box:box,say:"Line "+c[0]+" calls show_score. The arguments \""+c[1]+"\" and "+c[2]+" are copied into the parameters player and points."}));
+   s.push(S({ln:2,wait:c[0],box:box,out:c[1]+" has "+c[2]+" points",say:"Line 2 prints player, \"has\", points, \"points\". Here player is \""+c[1]+"\" and points is "+c[2]+"."}));
+   s.push(S({ln:c[0],back:true,say:"The function has finished. Back to line "+c[0]+"."}));
+  });
+  s.push(S({ln:0,end:true,say:"The program has finished. Same function, different arguments, different output."}));
+  return s;
+ },
+ bigger:function(){
+  var s=[];
+  s.push(S({ln:1,def:true,say:"Line 1 defines bigger(a, b). It will return the bigger number. The body does not run yet."}));
+  function call(ln,a,b,say1){
+   var box={name:"bigger("+a+", "+b+")",params:[["a",String(a)],["b",String(b)]]};
+   var r=a>b?a:b;
+   s.push(S({ln:ln,call:true,box:box,say:say1||("Line "+ln+" calls bigger("+a+", "+b+"). a = "+a+" and b = "+b+".")}));
+   s.push(S({ln:2,wait:ln,box:box,say:"Line 2: is "+a+" > "+b+"? "+(a>b?"Yes, True.":"No, False.")}));
+   if(a>b)s.push(S({ln:3,wait:ln,box:box,ret:r,say:"Line 3: return a. The function sends back "+r+"."}));
+   else s.push(S({ln:4,wait:ln,box:box,ret:r,say:"Line 4: return b. The function sends back "+r+"."}));
+   return r;
+  }
+  call(6,3,9);
+  s.push(S({ln:6,back:true,fly:true,sub:"print(9)",say:"Back on line 6. The value 9 replaces the call: print(bigger(3, 9)) becomes print(9)."}));
+  s.push(S({ln:6,sub:"print(9)",out:"9",say:"Line 6 prints 9."}));
+  call(7,10,2);
+  s.push(S({ln:7,back:true,fly:true,sub:"print(10 + 5)",say:"Back on line 7. The value 10 replaces the call: bigger(10, 2) + 5 becomes 10 + 5."}));
+  s.push(S({ln:7,sub:"print(15)",say:"Now Python works out 10 + 5 = 15."}));
+  s.push(S({ln:7,sub:"print(15)",out:"15",say:"Line 7 prints 15. The returned value was used in a calculation."}));
+  call(8,4,4);
+  s.push(S({ln:8,back:true,fly:true,sub:"x = 4",say:"Back on line 8. The value 4 replaces the call, so x = 4. The value is saved in x."}));
+  s.push(S({ln:9,out:"4",say:"Line 9 prints x, which is 4."}));
+  call(10,1,6);
+  s.push(S({ln:10,back:true,fly:true,sub:"if 6 == 6:",say:"Back on line 10. The value 6 replaces the call: if 6 == 6 is True."}));
+  s.push(S({ln:11,out:"six wins",say:"The condition is True, so line 11 prints six wins."}));
+  s.push(S({ln:0,end:true,say:"The program has finished. print shows a value; return gives a value back to the line that called."}));
+  return s;
+ }
+};
+var key,steps,pos,calls;
+function load(k){key=k;steps=STEPS[k]();pos=-1;render();}
+function state(){
+ var out=[],c=0,defined=false;
+ for(var i=0;i<=pos;i++){var s=steps[i];if(s.out)out.push(s.out);if(s.call)c++;if(s.def)defined=true;}
+ return {out:out,calls:c,defined:defined,anyCall:c>0};
+}
+function render(){
+ var s=pos>=0?steps[pos]:null,st=state(),L=CODE[key],defs=DEFLINES[key];
+ $("code").innerHTML=L.map(function(t,i){
+  var n=i+1,cls="ln";
+  if(defs.indexOf(n)>=0&&!st.anyCall)cls+=" def";
+  if(s&&s.ln===n)cls+=" on";
+  if(s&&s.wait===n)cls+=" wait";
+  var txt=esc(t);
+  if(s&&s.sub&&s.ln===n){var lead=t.match(/^\s*/)[0];txt=esc(lead)+'<span class="sub">'+esc(s.sub)+"</span>";}
+  var tag=(n===1&&!st.anyCall)?'<span class="tag">defined — not run yet</span>':"";
+  return '<span class="'+cls+'" data-n="'+n+'"><span class="no">'+n+"</span>"+txt+tag+"</span>";
+ }).join("");
+ // ~ valoarea returnata "zboara" inapoi la linia care a facut apelul
+ if(s&&s.fly){
+  var prev=steps[pos-1],from=$("code").querySelector('[data-n="'+prev.ln+'"]'),to=$("code").querySelector('[data-n="'+s.ln+'"]');
+  if(from&&to){
+   var ch=document.createElement("span");ch.className="chip";ch.textContent=prev.ret;ch.style.top=from.offsetTop+"px";
+   $("code").appendChild(ch);void ch.offsetTop;ch.style.top=to.offsetTop+"px";
+   setTimeout(function(){ch.style.opacity="0";},900);setTimeout(function(){if(ch.parentNode)ch.parentNode.removeChild(ch);},1300);
+  }
+ }
+ var b=s&&s.box;
+ if(b&&!s.back){
+  $("box").className="callbox live";
+  var h="<h4>"+esc(b.name)+" is running</h4>";
+  if(!b.params.length)h+='<div class="note">No parameters. Nothing is copied in.</div>';
+  b.params.forEach(function(p){h+='<div class="pv"><span class="p">'+esc(p[0])+'</span> = <span class="a">'+esc(p[1])+"</span></div>";});
+  if(s.ret!==undefined)h+='<div class="pv">returns <span class="a">'+esc(s.ret)+"</span></div>";
+  $("box").innerHTML=h;
+ }else{$("box").className="callbox";$("box").innerHTML='<span class="note">No function is running now.</span>';}
+ $("out").innerHTML=st.out.length?st.out.map(function(o,i){return (s.out&&i===st.out.length-1)?'<span class="new">'+esc(o)+"</span>":esc(o);}).join("\n"):'<span class="lab"># Nothing printed yet.</span>';
+ $("calls").textContent="Calls so far: "+st.calls;
+ $("say").textContent=s?s.say:"First predict the output on paper. Then press Step to run one line at a time.";
+ $("count").textContent=s?"Step "+(pos+1)+" of "+steps.length:"";
+ $("step").disabled=pos>=steps.length-1;
+}
+$("step").addEventListener("click",function(){if(pos<steps.length-1){pos++;render();}});
+$("reset").addEventListener("click",function(){pos=-1;render();});
+$("prog").addEventListener("change",function(){load($("prog").value);});
+window.__FCT={load:load,step:function(){$("step").click();},state:state,steps:function(){return steps;}};
+load("cheer");
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

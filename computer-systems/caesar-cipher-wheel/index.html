@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caesar Cipher Wheel · Computer Science with Mr Cornel</title>
+<meta name="description" content="Encrypt and decrypt messages with a Caesar cipher, then break one with frequency analysis and brute force.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .top{display:grid;grid-template-columns:300px 1fr;gap:14px;align-items:start}
+.activity .top>div{min-width:0}
+@media (max-width:700px){.activity .top{grid-template-columns:1fr}}
+.activity svg#wheel{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
+.activity .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.activity label{font-weight:600}
+.activity input[type=range]{width:min(100%,320px)}
+.activity .key{font:700 28px ui-monospace,Menlo,Consolas,monospace;color:var(--acc);min-width:2.2em;display:inline-block;text-align:center}
+.activity textarea{font:18px ui-monospace,Menlo,Consolas,monospace;width:100%;min-height:76px;padding:8px;border:2px solid var(--line);border-radius:8px;resize:vertical}
+.activity .outbox{font:20px/1.5 ui-monospace,Menlo,Consolas,monospace;background:#1f2533;color:#e6e9f0;border-radius:8px;padding:10px 12px;min-height:2.4em;white-space:pre-wrap;word-break:break-word}
+.activity .outbox .lab{color:#8fa3c4;font-size:15px}
+.activity button.sm{padding:4px 12px}
+.activity textarea:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.activity .note{font-size:14px;color:var(--mut)}
+.activity .pair{font:15px ui-monospace,Menlo,Consolas,monospace;margin-top:8px;overflow-x:auto;white-space:nowrap}
+.activity .pair div span{display:inline-block;width:1.25em;text-align:center}
+.activity .pair .c{color:var(--acc);font-weight:700}
+.activity h3{margin:0 0 6px;font-size:16px}
+.activity .legend{display:flex;gap:16px;font-size:14px;color:var(--mut);flex-wrap:wrap;margin-bottom:4px}
+.activity .sw{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:4px}
+.activity .chartwrap{overflow-x:auto}
+.activity svg#chart{width:100%;min-width:620px;height:auto;display:block}
+.activity ol#brute{font:16px/1.55 ui-monospace,Menlo,Consolas,monospace;margin:8px 0 0;padding-left:0;list-style:none;columns:1}
+.activity ol#brute li{padding:2px 6px;border-bottom:1px solid #eef1f6}
+.activity ol#brute li b{display:inline-block;width:5.5em;color:var(--acc)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/" aria-current="page">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../computer-systems/">Computer systems</a></p>
+<h1>Caesar Cipher Wheel</h1>
+<p class="lead">The Caesar cipher is one of the oldest ways to hide a message, and also one of the easiest to break. I made this wheel so you can use it and then crack it.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>Choose a key with − and +. The wheel shows which letter becomes which.</li>
+      <li>Type a message and press <b>Encrypt</b> or <b>Decrypt</b>.</li>
+      <li>Look at the letter chart: compare your letters with normal English.</li>
+      <li>Press <b>Try every key</b> and look for the line that is real English.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Caesar Cipher Wheel">
+<div class="card top">
+    <div>
+      <svg id="wheel" viewBox="0 0 300 300" role="img" aria-label="Cipher wheel: outer ring plain letters, inner ring cipher letters"></svg>
+      <div class="note" style="text-align:center">Outer ring: plain letter · <span style="color:var(--acc);font-weight:700">Inner ring: cipher letter</span></div>
+    </div>
+    <div>
+      <div class="row">
+        <label for="key">Key</label>
+        <button class="btn sm" id="minus" aria-label="Key minus 1">−</button>
+        <input type="range" id="key" min="0" max="25" value="3" aria-describedby="keyNum">
+        <button class="btn sm" id="plus" aria-label="Key plus 1">+</button>
+        <span class="key" id="keyNum">3</span>
+      </div>
+      <div class="pair" id="pair" aria-hidden="true"></div>
+      <div style="margin-top:12px">
+        <label for="txt">Your text</label>
+        <textarea id="txt" placeholder="Type a message here" spellcheck="false"></textarea>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn go" id="enc">Encrypt (shift forward)</button>
+        <button class="btn go" id="dec">Decrypt (shift back)</button>
+        <button class="btn" id="use">Use the answer as my text</button>
+      </div>
+      <div class="note" style="margin-top:6px">Only letters move. Spaces, numbers and punctuation stay the same. The answer is in capitals.</div>
+      <div class="outbox" id="out" aria-live="polite" style="margin-top:8px"><span class="lab"># The answer will appear here.</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Letter counts – frequency analysis</h3>
+    <div class="legend"><span><span class="sw" style="background:var(--acc)"></span>Your text (% of its letters)</span><span><span class="sw" style="background:var(--eng)"></span>Normal English (%)</span></div>
+    <div class="chartwrap"><svg id="chart" viewBox="0 0 940 230" role="img" aria-label="Bar chart of letter frequencies"></svg></div>
+    <div class="note" id="top"></div>
+  </div>
+
+  <div class="card">
+    <div class="row"><h3 style="margin:0">Try every key (brute force)</h3><button class="btn" id="bf">Try every key</button></div>
+    <div class="note">This decrypts your text with every key from 1 to 25. Look for the line that is real English.</div>
+    <ol id="brute" hidden></ol>
+  </div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Computer systems</a></p>
+<script>
+// ~ doar literele se muta; restul textului ramane la fel
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var A="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+var ENG=[8.2,1.5,2.8,4.3,12.7,2.2,2.0,6.1,7.0,0.15,0.77,4.0,2.4,6.7,7.5,1.9,0.1,6.0,6.3,9.1,2.8,1.0,2.4,0.15,2.0,0.07];
+var NS="http://www.w3.org/2000/svg";
+function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e;}
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c];});}
+function key(){return parseInt($("key").value,10);}
+function shift(text,k){
+  var out="";text=text.toUpperCase();
+  for(var i=0;i<text.length;i++){
+    var c=text.charAt(i),p=A.indexOf(c);
+    out+=p<0?c:A.charAt(((p+k)%26+26)%26);
+  }
+  return out;
+}
+function drawWheel(){
+  var w=$("wheel");while(w.firstChild)w.removeChild(w.firstChild);
+  var k=key(),cx=150,cy=150;
+  w.appendChild(el("circle",{cx:cx,cy:cy,r:146,fill:"#f6f8fb",stroke:"#9fb3d6","stroke-width":2}));
+  w.appendChild(el("circle",{cx:cx,cy:cy,r:104,fill:"#e9f0fb",stroke:"#9fb3d6","stroke-width":2}));
+  w.appendChild(el("circle",{cx:cx,cy:cy,r:62,fill:"#fff",stroke:"#d9dee8","stroke-width":1}));
+  for(var i=0;i<26;i++){
+    var ang=(i*360/26-90)*Math.PI/180;
+    var l1=el("line",{x1:cx+104*Math.cos(ang-Math.PI/26),y1:cy+104*Math.sin(ang-Math.PI/26),x2:cx+146*Math.cos(ang-Math.PI/26),y2:cy+146*Math.sin(ang-Math.PI/26),stroke:"#d9dee8"});
+    w.appendChild(l1);
+    var x=cx+125*Math.cos(ang),y=cy+125*Math.sin(ang);
+    w.appendChild(el("text",{x:x,y:y+6,"text-anchor":"middle","font-size":17,"font-weight":700,"font-family":"Menlo,Consolas,monospace",fill:i===0?"#c98a00":"#1d2433"},A.charAt(i)));
+    var x2=cx+83*Math.cos(ang),y2=cy+83*Math.sin(ang);
+    w.appendChild(el("text",{x:x2,y:y2+6,"text-anchor":"middle","font-size":16,"font-weight":700,"font-family":"Menlo,Consolas,monospace",fill:i===0?"#c98a00":"#1f5fbf"},A.charAt((i+k)%26)));
+  }
+  w.appendChild(el("path",{d:"M"+(cx-14)+" "+(cy-148)+" L"+(cx+14)+" "+(cy-148)+" L"+cx+" "+(cy-132)+" Z",fill:"#c98a00"}));
+  w.appendChild(el("text",{x:cx,y:cy-6,"text-anchor":"middle","font-size":14,fill:"#5b6478"},"key"));
+  w.appendChild(el("text",{x:cx,y:cy+20,"text-anchor":"middle","font-size":28,"font-weight":700,fill:"#1f5fbf"},String(k)));
+  $("keyNum").textContent=k;
+  var top="",bot="";
+  for(var j=0;j<26;j++){top+="<span>"+A.charAt(j)+"</span>";bot+='<span class="c">'+A.charAt((j+k)%26)+"</span>";}
+  $("pair").innerHTML="<div>"+top+"</div><div>"+bot+"</div>";
+}
+var lastOut="";
+function show(t,label){lastOut=t;$("out").innerHTML='<span class="lab"># '+esc(label)+"</span>\n"+esc(t);}
+$("enc").addEventListener("click",function(){
+  var t=$("txt").value;if(!t.trim()){$("out").innerHTML='<span class="lab"># Type some text first.</span>';return;}
+  show(shift(t,key()),"Encrypted with key "+key()+":");
+});
+$("dec").addEventListener("click",function(){
+  var t=$("txt").value;if(!t.trim()){$("out").innerHTML='<span class="lab"># Type some text first.</span>';return;}
+  show(shift(t,-key()),"Decrypted with key "+key()+":");
+});
+$("use").addEventListener("click",function(){if(lastOut){$("txt").value=lastOut;chart();if(!$("brute").hidden)brute();}});
+function setKey(k){$("key").value=String((k+26)%26);drawWheel();}
+$("key").addEventListener("input",drawWheel);
+$("minus").addEventListener("click",function(){setKey(key()-1);});
+$("plus").addEventListener("click",function(){setKey(key()+1);});
+function chart(){
+  var c=$("chart");while(c.firstChild)c.removeChild(c.firstChild);
+  var t=$("txt").value.toUpperCase(),cnt=new Array(26).fill(0),n=0;
+  for(var i=0;i<t.length;i++){var p=A.indexOf(t.charAt(i));if(p>=0){cnt[p]++;n++;}}
+  var pct=cnt.map(function(x){return n?x*100/n:0;});
+  var maxv=Math.max(14,Math.max.apply(null,pct));
+  var L=34,B=196,H=170,W=(940-L-6)/26;
+  [0,5,10].forEach(function(v){var y=B-v/maxv*H;c.appendChild(el("line",{x1:L,y1:y,x2:934,y2:y,stroke:"#eef1f6"}));c.appendChild(el("text",{x:L-6,y:y+4,"text-anchor":"end","font-size":11,fill:"#5b6478"},v+"%"));});
+  for(var j=0;j<26;j++){
+    var x=L+j*W,bw=W/2-3;
+    var h1=pct[j]/maxv*H,h2=ENG[j]/maxv*H;
+    var r1=el("rect",{x:x+2,y:B-h1,width:bw,height:h1,fill:"#1f5fbf"});r1.appendChild(el("title",{},A.charAt(j)+": "+cnt[j]+" ("+pct[j].toFixed(1)+"%)"));c.appendChild(r1);
+    var r2=el("rect",{x:x+2+bw+1,y:B-h2,width:bw,height:h2,fill:"#9aa4b6"});r2.appendChild(el("title",{},A.charAt(j)+" in English: "+ENG[j]+"%"));c.appendChild(r2);
+    c.appendChild(el("text",{x:x+W/2,y:B+16,"text-anchor":"middle","font-size":13,"font-weight":700,"font-family":"Menlo,Consolas,monospace",fill:"#1d2433"},A.charAt(j)));
+    if(cnt[j])c.appendChild(el("text",{x:x+2+bw/2,y:B+30,"text-anchor":"middle","font-size":10,fill:"#1f5fbf"},String(cnt[j])));
+  }
+  c.appendChild(el("line",{x1:L,y1:B,x2:934,y2:B,stroke:"#5b6478"}));
+  if(!n){$("top").textContent="Type some text to see its letter counts. The longer the text, the more it looks like normal English.";return;}
+  var order=A.split("").map(function(ch,i){return [ch,cnt[i]];}).filter(function(p){return p[1]>0;}).sort(function(a,b){return b[1]-a[1];}).slice(0,3);
+  $("top").textContent=n+" letters. Most common in your text: "+order.map(function(p){return p[0]+" ("+p[1]+")";}).join(", ")+". In English, the most common letter is E.";
+}
+$("txt").addEventListener("input",function(){chart();if(!$("brute").hidden)brute();});
+function brute(){
+  var t=$("txt").value,ol=$("brute");ol.hidden=false;
+  if(!t.trim()){ol.innerHTML='<li class="note">Type some text first.</li>';return;}
+  var h="";
+  for(var k=1;k<=25;k++){h+="<li><b>key "+k+":</b>"+esc(shift(t,-k))+"</li>";}
+  ol.innerHTML=h;
+}
+$("bf").addEventListener("click",brute);
+drawWheel();chart();
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

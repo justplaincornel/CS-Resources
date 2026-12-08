@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory Hierarchy Race · Computer Science with Mr Cornel</title>
+<meta name="description" content="Race the different kinds of memory, build the memory pyramid, and diagnose which level is slowing a computer down.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity h2{font-size:18px;margin:0 0 8px}
+.activity .note{font-size:14px;color:var(--mut)}
+.activity .lane{display:grid;grid-template-columns:110px 1fr 150px;gap:10px;align-items:center;margin:10px 0}
+.activity .lane .nm{font-weight:700}
+.activity .track{height:26px;background:var(--bg);border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.activity .bar{height:100%;width:0;border-radius:13px}
+.activity .lane .tm{font-variant-numeric:tabular-nums;font-weight:600}
+.activity .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px;min-height:40px;padding:6px;border:1px dashed var(--line);border-radius:8px}
+.activity .chip{font:inherit;font-size:15px;padding:6px 10px;border-radius:16px;border:1px solid var(--acc);background:#eef3fb;color:var(--ink);cursor:grab;user-select:none;touch-action:none}
+.activity .chip.sel{background:var(--acc);color:#fff}
+.activity .chip.used{opacity:.35;cursor:default}
+.activity .pyr{display:grid;gap:6px}
+.activity .lvl{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:6px;margin:0 auto}
+.activity .slot{min-height:42px;border:2px dashed #b9c2d3;border-radius:8px;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px;font-size:15px;background:#fff;cursor:pointer}
+.activity .slot.filled{border-style:solid;border-color:#8aa0c8;background:#f3f6fc}
+.activity .slot.right{border-color:var(--ok);background:#e8f5ee}
+.activity .slot.wrong{border-color:var(--bad);background:#fbeaea}
+.activity .slot.over{background:#fff6e0}
+.activity .hdr{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:6px;font-weight:700;font-size:14px;color:var(--mut);text-align:center;margin:0 auto}
+.activity .axis{font-size:13px;color:var(--mut);display:flex;justify-content:space-between;margin-top:4px}
+.activity .q{font-size:17px;margin:6px 0 10px}
+.activity .opts{display:grid;gap:8px;margin-bottom:8px}
+.activity .opts button{text-align:left;font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;color:var(--ink)}
+.activity .opts button[aria-pressed=true]{border-color:var(--acc);background:#eef3fb;font-weight:600}
+.activity .opts button.right{border-color:var(--ok);background:#e8f5ee}
+.activity .opts button.wrong{border-color:var(--bad);background:#fbeaea}
+.activity .fb{margin-top:8px;min-height:1.4em}
+.activity .lab{font-weight:700;margin-top:6px}
+@media (max-width:560px){.activity .lane{grid-template-columns:80px 1fr 96px}
+.activity .lvl{width:100% !important}
+.activity .hdr{font-size:12px}
+.activity .slot{font-size:12px;min-height:38px;padding:2px}
+.activity .chip{font-size:14px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/" aria-current="page">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../computer-systems/">Computer systems</a></p>
+<h1>Memory Hierarchy Race</h1>
+<p class="lead">A computer has several kinds of memory, and they work at very different speeds. I made this race so you can feel the difference, then put them in order.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>On <b>Race</b>, press <b>Fetch</b> and watch how long each kind of memory takes.</li>
+      <li>On <b>Build the pyramid</b>, drag each word onto a box, or click a word and then a box. Fastest goes at the top.</li>
+      <li>Press <b>Check</b>.</li>
+      <li>On <b>Diagnose it</b>, read each case, choose the level that is slowing it down and why.</li>
+      <li>Aim to diagnose all three cases correctly.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Memory Hierarchy Race">
+<div class="tabs" role="tablist">
+  <button role="tab" id="t0" aria-selected="true">1 · Race</button>
+  <button role="tab" id="t1" aria-selected="false">2 · Build the pyramid</button>
+  <button role="tab" id="t2" aria-selected="false">3 · Diagnose it</button>
+</div>
+
+<section id="p0">
+  <div class="card">
+    <h2>Imagine one CPU step takes 1 second</h2>
+    <p class="note" style="margin-top:0">Press Fetch. The CPU asks each kind of memory for some data. The bars are sped up a lot – read the time on the right.</p>
+    <div id="lanes"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+      <button class="btn go" id="fetch">Fetch</button>
+      <button class="btn" id="reset">Reset</button>
+    </div>
+    <p id="raceMsg" aria-live="polite" style="min-height:1.4em"></p>
+    <p class="note">Times are "about" values; real machines vary. Source: Brendan Gregg, <i>Systems Performance</i> (scaled latencies).</p>
+  </div>
+</section>
+
+<section id="p1" class="hidden">
+  <div class="card">
+    <h2>Build the memory pyramid</h2>
+    <p class="note" style="margin-top:0">Fastest at the top, slowest at the bottom. Drag a word onto a box – or click a word, then click a box. Click a filled box to take the word back.</p>
+    <div id="chips" class="chips" aria-label="Word bank"></div>
+    <div class="hdr"><span>Level</span><span>Size</span><span>Speed</span><span>Cost per GB</span></div>
+    <div id="pyr" class="pyr"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <button class="btn go" id="check">Check</button>
+      <button class="btn" id="clear">Start again</button>
+    </div>
+    <p id="pyrMsg" class="fb" aria-live="polite"></p>
+  </div>
+</section>
+
+<section id="p2" class="hidden">
+  <div class="card">
+    <div class="note" id="dProg"></div>
+    <p class="q" id="dText"></p>
+    <div class="lab">1. Which level is slowing it down?</div>
+    <div class="opts" id="dLevel"></div>
+    <div class="lab">2. Why?</div>
+    <div class="opts" id="dWhy"></div>
+    <button class="btn go" id="dCheck">Check</button>
+    <p class="fb" id="dFb" aria-live="polite"></p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn go hidden" id="dNext">Next case →</button>
+      <button class="btn hidden" id="dAgain">Try 3 new cases</button>
+    </div>
+  </div>
+</section>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Computer systems</a></p>
+<script>
+// ~ timpii sunt marite ca sa se poata compara la scara unei secunde
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+function rnd(a){return a[Math.floor(Math.random()*a.length)];}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+
+var T=["t0","t1","t2"],P=["p0","p1","p2"];
+T.forEach(function(id,i){$(id).addEventListener("click",function(){sel(i);});
+  $(id).addEventListener("keydown",function(e){if(e.key==="ArrowRight"||e.key==="ArrowLeft"){var j=(i+(e.key==="ArrowRight"?1:2))%3;sel(j);$(T[j]).focus();}});});
+function sel(i){T.forEach(function(id,j){$(id).setAttribute("aria-selected",i===j);$(P[j]).classList.toggle("hidden",i!==j);});if(i===2&&!dq)startD();}
+
+
+var LANES=[
+ {n:"Cache",c:"var(--c1)",secs:3,real:0.5},
+ {n:"RAM",c:"var(--c2)",secs:6*60,real:1.8},
+ {n:"SSD",c:"var(--c3)",secs:4*86400,real:4.5,range:"2–6 days"},
+ {n:"Hard disk",c:"var(--c4)",secs:6*30*86400,real:8,range:"1–12 months"}];
+LANES.forEach(function(l,i){
+  var d=document.createElement("div");d.className="lane";
+  d.innerHTML='<span class="nm">'+l.n+'</span><div class="track" role="progressbar" aria-label="'+l.n+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="tr'+i+'"><div class="bar" id="b'+i+'" style="background:'+l.c+'"></div></div><span class="tm" id="tm'+i+'">–</span>';
+  $("lanes").appendChild(d);});
+function human(s){
+  if(s<60)return Math.round(s)+" s";
+  if(s<3600)return Math.round(s/60)+" min";
+  if(s<86400)return Math.round(s/3600)+" hours";
+  if(s<30*86400)return (s/86400).toFixed(1).replace(".0","")+" days";
+  return (s/(30*86400)).toFixed(1).replace(".0","")+" months";}
+var raf=null;
+function race(){
+  cancelAnimationFrame(raf);var t0=performance.now();var done={};
+  $("raceMsg").textContent="";
+  function step(now){
+    var e=(now-t0)/1000,all=true;
+    LANES.forEach(function(l,i){
+      var f=Math.min(1,e/l.real);
+      $("b"+i).style.width=(f*100)+"%";$("tr"+i).setAttribute("aria-valuenow",Math.round(f*100));
+      
+      var shown=f<1?l.secs*Math.pow(f,3):l.secs;
+      $("tm"+i).textContent=f<1?human(shown)+"…":"≈ "+(l.range||human(l.secs))+" ✓";
+      if(f<1)all=false;else if(!done[i]){done[i]=1;}
+    });
+    if(!all)raf=requestAnimationFrame(step);
+    else $("raceMsg").textContent="Cache wins by a huge amount. The CPU keeps copies of what it is using in cache, so it rarely waits for RAM – and almost never for the drive.";
+  }
+  raf=requestAnimationFrame(step);
+}
+$("fetch").addEventListener("click",race);
+$("reset").addEventListener("click",function(){cancelAnimationFrame(raf);LANES.forEach(function(l,i){$("b"+i).style.width="0";$("tm"+i).textContent="–";$("tr"+i).setAttribute("aria-valuenow",0);});$("raceMsg").textContent="";});
+
+
+var COLS=["level","size","speed","cost"];
+var ANS=[["Cache","Tiny","Fastest","Most expensive"],["RAM","Small","Fast","Expensive"],["SSD","Big","Slow","Cheap"],["Hard disk","Biggest","Slowest","Cheapest"]];
+var grid,picked=null;
+function buildPyr(){
+  grid=[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]];picked=null;
+  var words=[];ANS.forEach(function(r){r.forEach(function(w,c){words.push({w:w,c:c});});});
+  shuffle(words);
+  $("chips").innerHTML="";
+  words.forEach(function(o,k){var b=document.createElement("button");b.className="chip";b.textContent=o.w;b.dataset.k=k;b.dataset.w=o.w;b.dataset.c=o.c;b.draggable=true;
+    b.addEventListener("click",function(){if(b.classList.contains("used"))return;pick(b);});
+    b.addEventListener("dragstart",function(e){if(b.classList.contains("used")){e.preventDefault();return;}pick(b);try{e.dataTransfer.setData("text/plain",b.dataset.k);}catch(x){}});
+    $("chips").appendChild(b);});
+  $("pyr").innerHTML="";
+  for(var r=0;r<4;r++){var row=document.createElement("div");row.className="lvl";row.style.width=(58+r*14)+"%";
+    for(var c=0;c<4;c++){var s=document.createElement("div");s.className="slot";s.tabIndex=0;s.setAttribute("role","button");
+      s.dataset.r=r;s.dataset.c=c;s.setAttribute("aria-label","Level "+(r+1)+", "+["level name","size","speed","cost per GB"][c]+": empty");
+      s.addEventListener("click",slotClick);s.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();slotClick.call(this);}});
+      s.addEventListener("dragover",function(e){e.preventDefault();this.classList.add("over");});
+      s.addEventListener("dragleave",function(){this.classList.remove("over");});
+      s.addEventListener("drop",function(e){e.preventDefault();this.classList.remove("over");slotClick.call(this);});
+      row.appendChild(s);}
+    $("pyr").appendChild(row);}
+  var ax=document.createElement("div");ax.className="axis";ax.innerHTML="<span>▲ top: fastest, smallest</span><span>bottom: slowest, biggest ▼</span>";$("pyr").appendChild(ax);
+  $("pyrMsg").textContent="";$("pyrMsg").className="fb";
+}
+function pick(b){Array.prototype.forEach.call(document.querySelectorAll(".chip.sel"),function(x){x.classList.remove("sel");});picked=b;b.classList.add("sel");}
+function slotClick(){
+  var r=+this.dataset.r,c=+this.dataset.c;this.classList.remove("right","wrong");
+  if(grid[r][c]){var k=grid[r][c].k;grid[r][c]=null;var chip=document.querySelector('.chip[data-k="'+k+'"]');chip.classList.remove("used");this.textContent="";this.classList.remove("filled");
+    this.setAttribute("aria-label","Level "+(r+1)+": empty");if(!picked)return;}
+  if(!picked){$("pyrMsg").textContent="First choose a word from the word bank.";$("pyrMsg").className="fb";return;}
+  if(+picked.dataset.c!==c){$("pyrMsg").textContent="“"+picked.dataset.w+"” goes in the "+["Level","Size","Speed","Cost per GB"][+picked.dataset.c]+" column.";$("pyrMsg").className="fb no";return;}
+  grid[r][c]={w:picked.dataset.w,k:picked.dataset.k};this.textContent=picked.dataset.w;this.classList.add("filled");
+  this.setAttribute("aria-label","Level "+(r+1)+": "+picked.dataset.w);
+  picked.classList.add("used");picked.classList.remove("sel");picked=null;$("pyrMsg").textContent="";
+}
+$("check").addEventListener("click",function(){
+  var right=0,empty=0;var slots=document.querySelectorAll(".slot");
+  Array.prototype.forEach.call(slots,function(s){var r=+s.dataset.r,c=+s.dataset.c;s.classList.remove("right","wrong");
+    if(!grid[r][c]){empty++;return;} if(grid[r][c].w===ANS[r][c]){right++;s.classList.add("right");}else s.classList.add("wrong");});
+  if(right===16){$("pyrMsg").textContent="✓ All 16 correct. Small and fast at the top, big and cheap at the bottom – that is the trade-off.";$("pyrMsg").className="fb ok";}
+  else{$("pyrMsg").textContent=right+" of 16 correct"+(empty?" ("+empty+" empty)":"")+". Click a red box to take the word back and try again. Hint: the faster the memory, the more it costs per GB.";$("pyrMsg").className="fb no";}
+});
+$("clear").addEventListener("click",buildPyr);
+
+
+var LEVELS=["Cache","RAM","Storage drive (SSD or hard disk)"];
+var CASES=[
+ {t:"A laptop has only 4 GB of RAM. You open a spreadsheet, a music app, a video call and a design program at the same time. Now every switch between them takes several seconds.",lvl:1,
+  why:[["RAM is full, so data is moved out to the drive and back again",true],["The drive is too small to hold the programs",false],["The cache is storing the music files",false]],
+  fb:"RAM is full. The computer moves data out to the slow drive and back each time you switch (swapping). Close some programs or add RAM."},
+ {t:"An old computer still has a hard disk. Copying a folder of 2,000 holiday photos onto it takes a very long time, even with nothing else open.",lvl:2,
+  why:[["Every photo must be written to the drive, and a hard disk is the slowest level",true],["The photos fill the cache",false],["RAM loses the photos when it is full",false]],
+  fb:"Copying writes every file to the drive. A hard disk is the slowest level; an SSD would be much faster."},
+ {t:"A game sits on the loading screen for 90 seconds before each level. Once the level starts, it runs smoothly. The computer has plenty of free RAM.",lvl:2,
+  why:[["Loading reads the level from the drive into RAM, and the drive is slow",true],["RAM is full",false],["The cache is too big",false]],
+  fb:"Loading means copying the level from the drive into RAM. RAM is fine (it runs smoothly later), so the slow part is the drive."},
+ {t:"Two computers are the same except one has a bigger cache. A maths program uses the same small set of numbers again and again. The bigger-cache computer finishes first.",lvl:0,
+  why:[["Data used again and again can stay close to the CPU in cache",true],["Cache keeps files when the power is off",false],["Cache is bigger than RAM",false]],
+  fb:"The program reuses the same data. A bigger cache keeps more copies right next to the CPU, so it waits for RAM less often."},
+ {t:"A tablet has 2 GB of RAM. Every time you go back to a web page you opened earlier, it reloads from the start.",lvl:1,
+  why:[["There is not enough RAM to keep the old page open, so it was thrown out",true],["The drive is full of photos",false],["The cache is too fast",false]],
+  fb:"With little RAM, the tablet throws out pages you are not using. Going back means loading them again."},
+ {t:"Your computer has an SSD. You save a 10-second video clip and it is done almost at once. A friend's computer is the same except it has a hard disk, and saving takes much longer.",lvl:2,
+  why:[["Saving writes to the drive, and a hard disk is much slower than an SSD",true],["The friend's RAM is full",false],["The friend's cache is bigger",false]],
+  fb:"Saving writes to storage. The only difference is the drive, and a hard disk is far slower than an SSD."}];
+var dq=null;
+function startD(){dq={cs:shuffle(CASES.slice()).slice(0,3),i:0,score:0};$("dAgain").classList.add("hidden");showD();}
+function optRow(box,items,name){box.innerHTML="";items.forEach(function(it,j){var b=document.createElement("button");b.textContent=it;b.setAttribute("aria-pressed","false");
+  b.addEventListener("click",function(){Array.prototype.forEach.call(box.children,function(x){x.setAttribute("aria-pressed","false");});b.setAttribute("aria-pressed","true");dq[name]=j;});box.appendChild(b);});}
+function showD(){
+  var c=dq.cs[dq.i];dq.lv=null;dq.wy=null;
+  $("dProg").textContent="Case "+(dq.i+1)+" of 3 · Correct so far: "+dq.score;
+  $("dText").textContent=c.t;
+  optRow($("dLevel"),LEVELS,"lv");
+  dq.order=shuffle([0,1,2]);optRow($("dWhy"),dq.order.map(function(k){return c.why[k][0];}),"wy");
+  $("dFb").textContent="";$("dFb").className="fb";$("dCheck").classList.remove("hidden");$("dNext").classList.add("hidden");
+}
+$("dCheck").addEventListener("click",function(){
+  var c=dq.cs[dq.i];
+  if(dq.lv===null||dq.wy===null){$("dFb").textContent="Choose a level and a reason first.";$("dFb").className="fb";return;}
+  var okL=dq.lv===c.lvl,okW=c.why[dq.order[dq.wy]][1];
+  Array.prototype.forEach.call($("dLevel").children,function(b,j){b.disabled=true;if(j===c.lvl)b.classList.add("right");else if(j===dq.lv)b.classList.add("wrong");});
+  Array.prototype.forEach.call($("dWhy").children,function(b,j){b.disabled=true;if(c.why[dq.order[j]][1])b.classList.add("right");else if(j===dq.wy)b.classList.add("wrong");});
+  if(okL&&okW){dq.score++;$("dFb").textContent="✓ Correct. "+c.fb;$("dFb").className="fb ok";}
+  else{$("dFb").textContent="✗ "+(okL?"Right level, but not the best reason. ":"Not quite. ")+c.fb;$("dFb").className="fb no";}
+  $("dCheck").classList.add("hidden");
+  $("dProg").textContent="Case "+(dq.i+1)+" of 3 · Correct so far: "+dq.score;
+  if(dq.i<2){$("dNext").classList.remove("hidden");$("dNext").focus();}
+  else{$("dFb").textContent+=" · You got "+dq.score+" out of 3."+(dq.score===3?" Excellent – that is the target.":" The target is 3 out of 3. Try 3 new cases.");
+    $("dAgain").classList.remove("hidden");$("dAgain").focus();}
+});
+$("dNext").addEventListener("click",function(){dq.i++;showD();$("dLevel").firstChild.focus();});
+$("dAgain").addEventListener("click",function(){startD();$("dLevel").firstChild.focus();});
+
+buildPyr();
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

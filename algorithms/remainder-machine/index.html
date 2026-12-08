@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remainder Machine · Computer Science with Mr Cornel</title>
+<meta name="description" content="Turn a number of seconds into hours, minutes and seconds with whole-number division and remainders.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.activity label{font-weight:600}
+.activity input[type=text]{font:20px ui-monospace,Menlo,Consolas,monospace;width:150px;padding:6px 10px;border:2px solid var(--line);border-radius:8px}
+.activity .note{font-size:14px;color:var(--mut)}
+.activity .msg{min-height:1.4em;margin-top:6px;color:var(--bad)}
+.activity .machine{display:grid;gap:6px;margin-top:4px}
+.activity .step{display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:start;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.activity .num{width:24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.activity .what{font-weight:600}
+.activity .calc{font:17px/1.5 ui-monospace,Menlo,Consolas,monospace;margin-top:2px;word-break:break-word}
+.activity .calc b{background:#fff3d6;border:1px solid #e9c46a;border-radius:5px;padding:0 5px}
+.activity .code{font-size:13px;color:#8a92a3;margin-top:2px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.activity .arrow{text-align:center;color:var(--mut);font-size:14px;line-height:1}
+.activity .clock{font:700 44px/1.1 ui-monospace,Menlo,Consolas,monospace;text-align:center;background:#1f2533;color:#e6f0ff;border-radius:10px;padding:12px;letter-spacing:.04em}
+.activity .clock small{display:block;font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#b9c4d8;letter-spacing:0;margin-top:4px}
+.activity .round{margin-top:10px;border:2px solid var(--line);border-radius:8px;padding:8px 10px}
+.activity .round.bad{border-color:var(--bad);background:#fdecea;color:var(--bad)}
+.activity .round.good{border-color:#b7dcc5;background:#eef8f2}
+.activity .day{margin-top:10px;border:2px solid var(--hi);background:#fff8e8;border-radius:8px;padding:8px 10px;font-weight:600}
+.activity .empty{color:var(--mut);font-style:italic}
+@media (max-width:480px){.activity .clock{font-size:34px}
+.activity .calc{font-size:15px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/">Computer systems</a></li>
+        <li><a href="../../algorithms/" aria-current="page">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../algorithms/">Algorithms</a></p>
+<h1>Remainder Machine</h1>
+<p class="lead">Lots of algorithms need whole-number division and the remainder. I made this machine to show both at work, turning a number of seconds into hours, minutes and seconds.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>Type a whole number of seconds, from 0 to 200,000.</li>
+      <li>Press <b>Run the machine</b>, or Enter.</li>
+      <li>Read each step: what is divided, what is kept, and what is left over.</li>
+      <li>Try 3,600, then 86,399. Can you predict the answer first?</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Remainder Machine">
+<div class="card">
+    <div class="row">
+      <label for="tot">Total seconds</label>
+      <input id="tot" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 4000" aria-describedby="range">
+      <button class="btn go" id="go">Run the machine</button>
+      <button class="btn" id="clr">Clear</button>
+    </div>
+    <div class="note" id="range">Type a whole number from 0 to 200 000. Then press Run (or Enter).</div>
+    <div class="msg" id="msg" aria-live="polite"></div>
+  </div>
+
+  <div class="card" aria-live="polite">
+    <div id="out" class="empty">The steps will appear here.</div>
+  </div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Algorithms</a></p>
+<script>
+// ~ masina foloseste impartirea intreaga si restul, pas cu pas
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var MAX=200000;
+function pad(n){return (n<10?"0":"")+n;}
+function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ");}
+function dec(x){
+  if(Number.isInteger(x)) return String(x);
+  var s=x.toFixed(4).replace(/0+$/,"");
+  return s+(Math.abs(x*10000-Math.round(x*10000))>1e-9?"…":"");
+}
+
+function step(n,what,calc,code){
+  return '<div class="step"><div class="num">'+n+'</div><div><div class="what">'+what+'</div><div class="calc">'+calc+'</div><div class="code">'+code+'</div></div></div>';
+}
+
+function run(){
+  var raw=$("tot").value.replace(/[\s,]/g,"");
+  $("msg").textContent="";
+  if(raw===""){$("msg").textContent="Type a number first.";return;}
+  if(!/^\d+$/.test(raw)){$("msg").textContent="Use a whole number only: no minus sign, no decimal point.";return;}
+  var t=parseInt(raw,10);
+  if(t>MAX){$("msg").textContent="That is too big for this machine. Use a number up to 200 000.";return;}
+
+  var q=t/3600, h=Math.floor(q), left=t%3600, mq=left/60, m=Math.floor(mq), s=t%60, r=Math.round(q);
+  var html='<div class="machine">';
+  html+=step(1,"Divide by 3600 (seconds in one hour)",
+    fmt(t)+" ÷ 3600 = "+dec(q),
+    "Scratch: ( ) / ( ) · JavaScript: /");
+  html+='<div class="arrow">▼</div>';
+  html+=step(2,"Floor it: keep the whole number only → hours",
+    "floor("+dec(q)+") = <b>"+h+"</b> hours",
+    "Scratch: floor of ( ) · JavaScript: Math.floor( )");
+  html+='<div class="arrow">▼</div>';
+  html+=step(3,"Remainder after the hours → seconds left over",
+    fmt(t)+" mod 3600 = "+fmt(left)+" left over",
+    "Scratch: ( ) mod ( ) · JavaScript: %");
+  html+='<div class="arrow">▼</div>';
+  html+=step(4,"Left over ÷ 60, then floor → minutes",
+    fmt(left)+" ÷ 60 = "+dec(mq)+" → floor = <b>"+m+"</b> minutes",
+    "Scratch: floor of (( ) / (60)) · JavaScript: Math.floor(left / 60)");
+  html+='<div class="arrow">▼</div>';
+  html+=step(5,"Remainder after dividing by 60 → seconds",
+    fmt(t)+" mod 60 = <b>"+s+"</b> seconds",
+    "Scratch: ( ) mod (60) · JavaScript: total % 60");
+  html+='<div class="arrow">▼</div>';
+  html+='<div class="clock" id="clock">'+pad(h)+":"+pad(m)+":"+pad(s)+'<small>hours : minutes : seconds (two digits each)</small></div>';
+
+  var rc=(r===h)?"round good":"round bad";
+  var rtxt="round("+dec(q)+") = "+r;
+  rtxt+=(r===h)?" · Here round and floor give the same hour ("+h+")."
+               :" · <strong>round would give the wrong hour.</strong> Floor gives "+h+". A clock needs floor.";
+  html+='<div class="'+rc+'" id="round">'+rtxt+'</div>';
+
+  if(t>=86400){
+    var d=Math.floor(t/86400), dl=t%86400;
+    html+='<div class="day" id="day">More than one day! '+fmt(t)+" seconds = "+d+" day"+(d>1?"s":"")+" and "+
+      pad(Math.floor(dl/3600))+":"+pad(Math.floor((dl%3600)/60))+":"+pad(dl%60)+
+      '<div class="note" style="font-weight:400">One day = 86 400 seconds. Days = floor('+fmt(t)+' ÷ 86 400) = '+d+'.</div></div>';
+  }
+  html+='</div>';
+  $("out").className="";
+  $("out").innerHTML=html;
+}
+$("go").addEventListener("click",run);
+$("tot").addEventListener("keydown",function(e){if(e.key==="Enter")run();});
+$("clr").addEventListener("click",function(){$("tot").value="";$("msg").textContent="";$("out").className="empty";$("out").textContent="The steps will appear here.";$("tot").focus();});
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Switch and Gate Lab · Computer Science with Mr Cornel</title>
+<meta name="description" content="Compare switches in series and in parallel with the AND and OR gates they match.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.activity .seg{display:inline-flex;border:2px solid var(--acc);border-radius:8px;overflow:hidden}
+.activity .seg button{font:inherit;font-weight:700;padding:8px 16px;border:0;background:#fff;color:var(--acc);cursor:pointer}
+.activity .seg button[aria-pressed="true"]{background:var(--acc);color:#fff}
+.activity button:disabled{opacity:.5}
+.activity .sw:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.activity .grid{display:grid;grid-template-columns:1.3fr 1fr;gap:12px}
+.activity .grid>*{min-width:0}
+@media (max-width:760px){.activity .grid{grid-template-columns:1fr}}
+.activity svg{display:block;width:100%;height:auto}
+.activity .wire{fill:none;stroke:#37474f;stroke-width:4;stroke-linecap:round}
+.activity .flow{fill:none;stroke:#ffd54f;stroke-width:4;stroke-dasharray:3 13;stroke-linecap:round;animation:run .8s linear infinite}
+.activity @keyframes run{to{stroke-dashoffset:-16}}
+@media (prefers-reduced-motion:reduce){.activity .flow{animation:none}}
+.activity .sw{cursor:pointer}
+.activity .sw .lever{stroke:#1d2433;stroke-width:5;stroke-linecap:round;transition:transform .2s}
+.activity .sw .hit{fill:transparent}
+.activity .sw text{font-weight:800;font-size:16px}
+.activity .lamp-glow{fill:#ffeb3b;opacity:0;transition:opacity .2s}
+.activity .lit .lamp-glow{opacity:.55}
+.activity .lamp-bulb{fill:#eceff1;stroke:#37474f;stroke-width:3;transition:fill .2s}
+.activity .lit .lamp-bulb{fill:#ffe082}
+.activity .gate{fill:#eef4ff;stroke:#1f5fbf;stroke-width:3}
+.activity .gl{stroke:#37474f;stroke-width:3}
+.activity .gl.on{stroke:#2e7d32}
+.activity .val{font:700 18px ui-monospace,Menlo,Consolas,monospace}
+.activity .val.on{fill:#2e7d32}
+.activity table{border-collapse:collapse;font:16px ui-monospace,Menlo,Consolas,monospace;margin:8px auto 0}
+.activity th,.activity td{border:1px solid var(--line);padding:5px 16px;text-align:center}
+.activity th{background:var(--bg)}
+.activity tr.cur td{background:#fff1cc;font-weight:800}
+.activity .key{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:15px}
+.activity .say{background:#fff8e6;border:2px solid var(--hi);border-radius:10px;padding:8px 12px;min-height:2.6em;margin-top:10px;font-weight:600}
+.activity h3{margin:0 0 6px;font-size:16px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/" aria-current="page">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../computer-systems/">Computer systems</a></p>
+<h1>Switch and Gate Lab</h1>
+<p class="lead">Logic gates started as switches. I made this lab so you can see why two switches in series work like an AND gate, and two in parallel work like an OR gate.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>Choose <b>Series</b> or <b>Parallel</b>.</li>
+      <li>Click a switch in the circuit to close or open it, and watch the lamp.</li>
+      <li>Compare the circuit with the matching gate and its table.</li>
+      <li>Press <b>Try all 4</b> to step through every combination.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Switch and Gate Lab">
+<div class="card">
+  <div class="row">
+   <div class="seg" role="group" aria-label="Circuit type">
+    <button id="mS" aria-pressed="true">SERIES</button><button id="mP" aria-pressed="false">PARALLEL</button>
+   </div>
+   <button class="btn go" id="all">Try all 4</button>
+   <button class="btn" id="reset">Reset</button>
+   <span class="key">1 = closed (on) · 0 = open (off)</span>
+  </div>
+  <div class="say" id="say" aria-live="polite"></div>
+ </div>
+ <div class="grid">
+  <div class="card">
+   <h3>The circuit <span style="font-weight:400;color:var(--mut);font-size:14px">– click a switch to close or open it</span></h3>
+   <svg id="circ" viewBox="0 -18 440 268" aria-label="Circuit with a battery, switch A, switch B and a lamp"></svg>
+  </div>
+  <div class="card">
+   <h3 id="gname">The matching gate: AND</h3>
+   <svg id="gate" viewBox="0 0 200 110" aria-label="Logic gate symbol"></svg>
+   <table><thead><tr><th>A</th><th>B</th><th id="qh">Q</th></tr></thead><tbody id="tt"></tbody></table>
+  </div>
+ </div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Computer systems</a></p>
+<script>
+// ~ circuitul si poarta folosesc aceleasi intrari, ca sa se vada legatura
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var NS="http://www.w3.org/2000/svg";
+var mode="S",A=0,B=0,timer=null;
+// ~ un fir: puncte + conditie pentru curent; desenez separat firul si "punctele" care se misca
+var LAYOUT={
+ S:{wires:[
+   {d:"M40,95 V40 H110",f:"all"},{d:"M160,40 H250",f:"all"},{d:"M300,40 H390 V95",f:"all"},
+   {d:"M390,155 V215 H40 V150",f:"all"}],
+  sw:[{n:"A",x:110,y:40},{n:"B",x:250,y:40}]},
+ P:{wires:[
+   {d:"M40,95 V40 H120",f:"any"},{d:"M120,40 H160",f:"A"},{d:"M210,40 H280",f:"A"},
+   {d:"M120,40 V120 H160",f:"B"},{d:"M210,120 H280 V40",f:"B"},
+   {d:"M280,40 H390 V95",f:"any"},{d:"M390,155 V215 H40 V150",f:"any"}],
+  sw:[{n:"A",x:160,y:40},{n:"B",x:160,y:120}]}
+};
+function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function lampOn(){return mode==="S"?(A&&B):(A||B);}
+function flows(f){if(f==="all")return A&&B;if(f==="any")return A||B;if(f==="A")return !!A;return !!B;}
+function drawCircuit(){
+ var s=$("circ");s.innerHTML="";var L=LAYOUT[mode],on=lampOn();
+ L.wires.forEach(function(w){el("path",{d:w.d,"class":"wire"},s);});
+ // ~ bateria
+ el("line",{x1:22,y1:95,x2:58,y2:95,stroke:"#1d2433","stroke-width":5},s);
+ el("line",{x1:30,y1:150,x2:50,y2:150,stroke:"#1d2433","stroke-width":5},s);
+ el("rect",{x:28,y:100,width:24,height:45,fill:"#90a4ae",stroke:"#37474f","stroke-width":2,rx:3},s);
+ el("text",{x:62,y:128,"font-size":"13",fill:"#5b6478"},s).textContent="battery";
+ // ~ becul
+ var g=el("g",{"class":on?"lit":""},s);
+ el("circle",{cx:390,cy:125,r:34,"class":"lamp-glow"},g);
+ el("circle",{cx:390,cy:125,r:22,"class":"lamp-bulb"},g);
+ el("path",{d:"M378,125 l6,-8 l6,8 l6,-8 l6,8",fill:"none",stroke:"#37474f","stroke-width":2},g);
+ el("text",{x:352,y:130,"text-anchor":"end","font-size":"13",fill:"#5b6478"},s).textContent=on?"lamp ON":"lamp off";
+ L.sw.forEach(function(w){
+  var v=w.n==="A"?A:B,gg=el("g",{"class":"sw",tabindex:"0",role:"button","aria-label":"Switch "+w.n+" is "+(v?"closed (1)":"open (0)")},s);
+  el("rect",{x:w.x-6,y:w.y-34,width:62,height:52,"class":"hit"},gg);
+  el("circle",{cx:w.x,cy:w.y,r:5,fill:"#1d2433"},gg);el("circle",{cx:w.x+50,cy:w.y,r:5,fill:"#1d2433"},gg);
+  var x2=v?w.x+50:w.x+43,y2=v?w.y:w.y-25;
+  el("line",{x1:w.x,y1:w.y,x2:x2,y2:y2,"class":"lever"},gg);
+  var t=el("text",{x:w.x+25,y:w.y-30,"text-anchor":"middle",fill:v?"#2e7d32":"#c62828"},gg);t.textContent=w.n+" = "+v;
+  gg.addEventListener("click",function(){stop();toggle(w.n);});
+  gg.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();stop();toggle(w.n);}});
+ });
+ L.wires.forEach(function(w){if(flows(w.f))el("path",{d:w.d,"class":"flow"},s);});
+}
+function drawGate(){
+ var s=$("gate");s.innerHTML="";var q=lampOn()?1:0;
+ // ~ simbolurile standard: AND = forma de D (spate drept, fata rotunda); OR = spate curbat, fata ascutita
+ el("line",{x1:10,y1:35,x2:62,y2:35,"class":"gl"+(A?" on":"")},s);
+ el("line",{x1:10,y1:75,x2:62,y2:75,"class":"gl"+(B?" on":"")},s);
+ if(mode==="S"){el("path",{d:"M60,15 H95 A40,40 0 0 1 95,95 H60 Z","class":"gate"},s);el("line",{x1:135,y1:55,x2:175,y2:55,"class":"gl"+(q?" on":"")},s);}
+ else{el("path",{d:"M55,15 Q75,55 55,95 Q110,95 140,55 Q110,15 55,15 Z","class":"gate"},s);el("line",{x1:140,y1:55,x2:175,y2:55,"class":"gl"+(q?" on":"")},s);}
+ el("text",{x:4,y:30,"class":"val"+(A?" on":"")},s).textContent="A "+A;
+ el("text",{x:4,y:98,"class":"val"+(B?" on":"")},s).textContent="B "+B;
+ el("text",{x:150,y:45,"class":"val"+(q?" on":"")},s).textContent="Q "+q;
+ $("gname").textContent="The matching gate: "+(mode==="S"?"AND":"OR");
+ $("qh").textContent=mode==="S"?"Q = A AND B":"Q = A OR B";
+ var h="";[[0,0],[0,1],[1,0],[1,1]].forEach(function(r){var qq=mode==="S"?(r[0]&r[1]):(r[0]|r[1]);
+  h+="<tr"+(r[0]===A&&r[1]===B?' class="cur"':"")+"><td>"+r[0]+"</td><td>"+r[1]+"</td><td>"+qq+"</td></tr>";});
+ $("tt").innerHTML=h;
+}
+function say(){
+ var on=lampOn(),t;
+ if(mode==="S")t=on?"Both switches are closed. There is one complete path, so the lamp lights. Series acts like AND.":"In SERIES there is only one path. It needs A AND B closed. Now the path is broken, so the lamp is off.";
+ else t=on?"At least one path is complete, so the lamp lights. Parallel acts like OR.":"In PARALLEL there are two paths. Both are open, so the lamp is off.";
+ $("say").textContent="A = "+A+", B = "+B+". "+t;
+}
+function draw(){drawCircuit();drawGate();say();}
+function toggle(n){if(n==="A")A=A?0:1;else B=B?0:1;draw();}
+function setMode(m){stop();mode=m;$("mS").setAttribute("aria-pressed",m==="S");$("mP").setAttribute("aria-pressed",m==="P");draw();}
+function stop(){if(timer){clearTimeout(timer);timer=null;$("all").disabled=false;}}
+function tryAll(){
+ stop();var seq=[[0,0],[0,1],[1,0],[1,1]],i=0;$("all").disabled=true;
+ (function next(){A=seq[i][0];B=seq[i][1];draw();i++;if(i<seq.length)timer=setTimeout(next,1500);else{timer=null;$("all").disabled=false;}})();
+}
+$("mS").addEventListener("click",function(){setMode("S");});
+$("mP").addEventListener("click",function(){setMode("P");});
+$("all").addEventListener("click",tryAll);
+$("reset").addEventListener("click",function(){stop();A=0;B=0;draw();});
+window.__SGL={get:function(){return {mode:mode,A:A,B:B,lamp:lampOn()};},toggle:toggle,setMode:setMode};
+draw();
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>
