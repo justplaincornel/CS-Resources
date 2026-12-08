@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Half-Adder Workshop · Computer Science with Mr Cornel</title>
+<meta name="description" content="Build a half adder from logic gates, test every input, and find the fault in a broken adder.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .dia{width:100%;height:auto;max-height:340px;display:block}
+.activity .dia text{font-family:var(--font);fill:var(--ink)}
+.activity .gate rect{fill:var(--surface);stroke:var(--head);stroke-width:3}
+.activity .gate text{font-weight:800;font-size:20px;text-anchor:middle}
+.activity .wire{fill:none;stroke-width:5;stroke-linecap:round}
+.activity .wire.off{stroke:var(--lamp-off)}
+.activity .wire.on{stroke:var(--lamp)}
+.activity .wire.cut{stroke:var(--line);stroke-dasharray:4 8}
+.activity .hit{fill:none;stroke:transparent;stroke-width:26;cursor:pointer}
+.activity .hit:focus-visible{stroke:var(--focus);stroke-opacity:.35}
+.activity .swg{cursor:pointer}
+.activity .swg rect{fill:var(--surface);stroke:var(--line);stroke-width:3}
+.activity .swg.on rect{fill:var(--lamp);stroke:var(--lamp)}
+.activity .swg text{font:800 20px var(--mono);text-anchor:middle}
+.activity .swg.on text{fill:#1B2430}
+.activity .lampc{fill:var(--lamp-off);stroke:var(--line);stroke-width:3}
+.activity .lampc.on{fill:var(--lamp);stroke:var(--lamp)}
+.activity .lamptx{font:800 22px var(--mono);text-anchor:middle;fill:#fff}
+.activity .lamptx.on{fill:#1B2430}
+.activity .olbl{font-weight:800;font-size:15px;letter-spacing:.06em}
+.activity .pick{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.activity .pick label{display:flex;gap:8px;align-items:center;font-weight:600}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/" aria-current="page">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../computer-systems/">Computer systems</a></p>
+<h1>Half-Adder Workshop</h1>
+<p class="lead">A half adder is the smallest circuit that can add: it adds two bits. I made this workshop so you can build one from gates and test it yourself.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>Try to sketch a half adder on paper first.</li>
+      <li>On <b>Build and test</b>, choose a gate for SUM and a gate for CARRY.</li>
+      <li>Click a switch to change A or B, and click a wire to connect or cut it. Check every row of the table.</li>
+      <li>On <b>Spot the fault</b>, test the mystery box, record each row, then give your verdict.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Half-Adder Workshop">
+<div class="app">
+<div class="tabs" role="tablist" aria-label="Activities">
+<button role="tab" data-p="p1" id="t1">Build and test</button><button role="tab" data-p="p2" id="t2">Spot the fault</button></div>
+
+<section id="p1" class="card" role="tabpanel" aria-labelledby="t1">
+ <div class="pick">
+  <label>Top gate (gives SUM) <select id="gt"><option value="">choose</option><option>AND</option><option>OR</option><option>XOR</option></select></label>
+  <label>Bottom gate (gives CARRY) <select id="gb"><option value="">choose</option><option>AND</option><option>OR</option><option>XOR</option></select></label>
+ </div>
+ <svg class="dia" viewBox="0 0 640 310" id="dia" aria-label="Half-adder circuit diagram"></svg>
+ <p class="note">Tap a switch to change A or B. Tap a wire to connect or cut it. A half-adder needs both inputs to reach both gates.</p>
+ <p class="fb" id="status" role="status"></p>
+ <div class="scroll"><table id="tt"></table></div>
+</section>
+
+<section id="p2" class="card" role="tabpanel" aria-labelledby="t2" hidden>
+ <div class="lbl">This box claims to add two one-bit inputs</div>
+ <p class="note">Set A and B, then record each row. A correct half-adder gives SUM and CARRY so that A + B in binary reads CARRY then SUM.</p>
+ <div class="row"><button class="btn" id="fa" role="switch" aria-checked="false">A = 0</button><button class="btn" id="fb2" role="switch" aria-checked="false">B = 0</button>
+ <span>&rarr; SUM <b class="mono" id="fs">0</b> &nbsp; CARRY <b class="mono" id="fc">0</b></span></div>
+ <div class="row"><button class="btn" id="frec">Record this row</button><button class="btn" id="fnew">New box</button></div>
+ <div class="scroll"><table id="ft"></table></div>
+ <div><div class="lbl">My verdict</div><div class="opts"><button class="btn" data-v="ok">Correct half-adder</button><button class="btn" data-v="sum">SUM is wrong</button><button class="btn" data-v="carry">CARRY is wrong</button></div></div>
+ <p class="fb" id="ffb" role="status"></p></section></div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Computer systems</a></p>
+<script>
+// ~ un semiadunator are nevoie de amandoua intrarile la amandoua portile
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+function initTabs(){const tabs=$$('[role=tab]');
+ function show(id){tabs.forEach(t=>{const on=t.dataset.p===id;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;$('#'+t.dataset.p).hidden=!on})}
+ tabs.forEach(t=>{t.onclick=()=>show(t.dataset.p);t.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const i=tabs.indexOf(t),n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];n.focus();show(n.dataset.p)}}});
+ show(tabs[0].dataset.p)}
+function say(node,text,kind){node.textContent=text;node.className='fb'+(kind?' '+kind:'')}
+
+const G={AND:(a,b)=>a&b,OR:(a,b)=>a|b,XOR:(a,b)=>a^b};
+initTabs();
+
+let A=0,B=0,gt='',gb='';
+const W={ta:true,tb:true,ba:true,bb:true}; // wires: top-A, top-B, bottom-A, bottom-B
+W.ta=W.tb=W.ba=W.bb=false;
+function evalG(g,wa,wb,a,b){if(!g||!wa||!wb)return null;return G[g](a,b)}
+function outs(a,b){return[evalG(gt,W.ta,W.tb,a,b),evalG(gb,W.ba,W.bb,a,b)]}
+const wd=(x1,y1,x2,y2)=>`M${x1} ${y1} C${x1+90} ${y1} ${x2-90} ${y2} ${x2} ${y2}`;
+function drawBuild(){
+ const [s,c]=outs(A,B);
+ const wires=[['ta',A,125,95,300,75],['tb',B,125,225,300,115],['ba',A,125,95,300,215],['bb',B,125,225,300,255]];
+ let h='';
+ wires.forEach(([k,v,x1,y1,x2,y2])=>{const cls=W[k]?(v?'on':'off'):'cut';
+  h+=`<path class="wire ${cls}" d="${wd(x1,y1,x2,y2)}"/>`;});
+ wires.forEach(([k,v,x1,y1,x2,y2])=>{
+  h+=`<path class="hit" d="${wd(x1,y1,x2,y2)}" data-w="${k}" tabindex="0" role="switch" aria-checked="${W[k]}" aria-label="Wire from ${k[1]==='a'?'A':'B'} to ${k[0]==='t'?'top':'bottom'} gate"/>`});
+ h+=`<g class="swg ${A?'on':''}" id="swA" tabindex="0" role="switch" aria-checked="${A===1}" aria-label="Input A"><rect x="30" y="68" width="95" height="54" rx="6"/><text x="77" y="102">A = ${A}</text></g>`;
+ h+=`<g class="swg ${B?'on':''}" id="swB" tabindex="0" role="switch" aria-checked="${B===1}" aria-label="Input B"><rect x="30" y="198" width="95" height="54" rx="6"/><text x="77" y="232">B = ${B}</text></g>`;
+ h+=`<g class="gate"><rect x="300" y="52" width="140" height="86" rx="10"/><text x="370" y="102">${gt||'?'}</text></g>`;
+ h+=`<g class="gate"><rect x="300" y="192" width="140" height="86" rx="10"/><text x="370" y="242">${gb||'?'}</text></g>`;
+ h+=`<path class="wire ${s===null?'cut':s?'on':'off'}" d="M440 95 L520 95"/><path class="wire ${c===null?'cut':c?'on':'off'}" d="M440 235 L520 235"/>`;
+ h+=`<circle class="lampc ${s?'on':''}" cx="555" cy="95" r="32"/><text class="lamptx ${s?'on':''}" x="555" y="104">${s===null?'–':s}</text><text class="olbl" x="555" y="148" text-anchor="middle">SUM</text>`;
+ h+=`<circle class="lampc ${c?'on':''}" cx="555" cy="235" r="32"/><text class="lamptx ${c?'on':''}" x="555" y="244">${c===null?'–':c}</text><text class="olbl" x="555" y="288" text-anchor="middle">CARRY</text>`;
+ $('#dia').innerHTML=h;
+ const tog=(el,f)=>{el.onclick=f;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}};
+ tog($('#swA'),()=>{A=1-A;drawBuild()});tog($('#swB'),()=>{B=1-B;drawBuild()});
+ $$('#dia [data-w]').forEach(p=>tog(p,()=>{W[p.dataset.w]=!W[p.dataset.w];drawBuild()}));
+ // test table
+ const rows=[[0,0],[0,1],[1,0],[1,1]];let done=gt&&gb&&W.ta&&W.tb&&W.ba&&W.bb,bad=0,html='<tr><th>A</th><th>B</th><th>A + B in binary</th><th>SUM</th><th>CARRY</th></tr>';
+ rows.forEach(([a,b])=>{const t=a+b,es=t&1,ec=t>>1,[ys,yc]=outs(a,b);
+  const cs=ys===null?'<td class="dash">–</td>':`<td class="${ys===es?'ok':'no'}">${ys}${ys===es?' ✓':' ✗'}</td>`;
+  const cc=yc===null?'<td class="dash">–</td>':`<td class="${yc===ec?'ok':'no'}">${yc}${yc===ec?' ✓':' ✗'}</td>`;
+  if(ys!==null&&ys!==es)bad++;if(yc!==null&&yc!==ec)bad++;
+  html+=`<tr><td>${a}</td><td>${b}</td><td class="mono">${t.toString(2)}</td>${cs}${cc}</tr>`});
+ $('#tt').innerHTML=html;
+ let msg,kind='';
+ if(!gt||!gb)msg='Choose a gate for SUM and a gate for CARRY.';
+ else if(!(W.ta&&W.tb&&W.ba&&W.bb)){const miss=wires.filter(w=>!W[w[0]]).length;msg=`${miss} wire${miss>1?'s are':' is'} not connected. Both A and B must reach both gates.`}
+ else if(bad){msg=`${bad} result${bad>1?'s do':' does'} not match. Look at the ✗ marks. Which gate rule gives the right answer in those rows?`;kind='bad'}
+ else{msg='Your circuit adds correctly. For 1 + 1 the sum bit is 0 and the carry bit is 1, which reads as binary 10.';kind='good'}
+ say($('#status'),msg,kind);
+}
+$('#gt').onchange=e=>{gt=e.target.value;drawBuild()};$('#gb').onchange=e=>{gb=e.target.value;drawBuild()};
+drawBuild();
+
+const FAULTS=[
+ {id:'ok',s:'XOR',c:'AND',why:'This box is a correct half-adder. SUM uses XOR and CARRY uses AND.'},
+ {id:'ok',s:'XOR',c:'AND',why:'This box is a correct half-adder. SUM uses XOR and CARRY uses AND.'},
+ {id:'sum',s:'OR',c:'AND',why:'SUM used OR instead of XOR. For 1 + 1 it shows SUM 1, but binary 10 needs SUM 0.'},
+ {id:'sum',s:'AND',c:'AND',why:'SUM used AND instead of XOR. For 0 + 1 it shows SUM 0, but the sum bit must be 1.'},
+ {id:'carry',s:'XOR',c:'OR',why:'CARRY used OR instead of AND. For 0 + 1 it shows CARRY 1, but nothing carries yet.'},
+ {id:'carry',s:'XOR',c:'XOR',why:'CARRY used XOR instead of AND. For 1 + 1 it shows CARRY 0, but a carry is needed.'}];
+let box,fa=0,fb=0,rec=[],fdone=false;
+function drawF(){
+ $('#fa').textContent='A = '+fa;$('#fa').setAttribute('aria-checked',fa===1);$('#fa').classList.toggle('on',!!fa);
+ $('#fb2').textContent='B = '+fb;$('#fb2').setAttribute('aria-checked',fb===1);$('#fb2').classList.toggle('on',!!fb);
+ $('#fs').textContent=G[box.s](fa,fb);$('#fc').textContent=G[box.c](fa,fb);
+ $('#ft').innerHTML='<tr><th>A</th><th>B</th><th>SUM</th><th>CARRY</th></tr>'+(rec.length?rec.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join(''):'<tr><td colspan="4" class="note">No rows yet</td></tr>')}
+function newBox(){box=pick(FAULTS);fa=fb=0;rec=[];fdone=false;say($('#ffb'),'');drawF()}
+$('#fa').onclick=()=>{fa=1-fa;drawF()};$('#fb2').onclick=()=>{fb=1-fb;drawF()};
+$('#frec').onclick=()=>{if(!rec.some(r=>r[0]===fa&&r[1]===fb)){rec.push([fa,fb,G[box.s](fa,fb),G[box.c](fa,fb)]);rec.sort((x,y)=>x[0]*2+x[1]-y[0]*2-y[1])}drawF()};
+$('#fnew').onclick=newBox;
+$$('[data-v]').forEach(b=>b.onclick=()=>{
+ const ok=b.dataset.v===box.id,miss=4-rec.length;
+ say($('#ffb'),(ok?'Yes. ':'Not this time. ')+box.why+(ok&&miss?` You only tested ${rec.length} of 4 rows, so check all four next time.`:''),ok?'good':'bad')});
+newBox();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

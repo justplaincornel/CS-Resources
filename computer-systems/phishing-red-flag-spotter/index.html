@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phishing Red-Flag Spotter · Computer Science with Mr Cornel</title>
+<meta name="description" content="Practise spotting the warning signs in made-up phishing messages and decide which messages are real.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .bar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.activity .pill{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:15px}
+.activity .grid{display:grid;grid-template-columns:1.5fr 1fr;gap:12px}
+@media (max-width:720px){.activity .grid{grid-template-columns:1fr}}
+.activity .practice{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.activity .mock{border:2px dashed #b8c2d6;border-radius:10px;background:#fbfcfe;padding:12px}
+.activity .mail .hdr{border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:10px;font-size:15px}
+.activity .mail .hdr div{margin:2px 0}
+.activity .mail .hdr .k{display:inline-block;width:5em;color:var(--mut)}
+.activity .sms{max-width:460px}
+.activity .sms .from{font-size:14px;color:var(--mut);margin-bottom:6px}
+.activity .sms .bub{background:#e9edf4;border-radius:16px 16px 16px 4px;padding:10px 14px}
+.activity .body p{margin:0 0 8px}
+.activity .seg{cursor:pointer;border-radius:4px;padding:0 1px;transition:background .2s}
+.activity .seg:hover{background:#eef3fb}
+.activity .seg:focus-visible{outline:3px solid var(--hi);outline-offset:1px}
+.activity .seg.flag{background:#ffd9d4;box-shadow:inset 0 -2px 0 var(--bad)}
+.activity .seg.missed{background:#fff3cd;box-shadow:inset 0 -2px 0 #c98a00}
+.activity .seg.okclick{background:#e3f4e8}
+.activity .link{color:#1a4fa0;text-decoration:underline}
+.activity .att{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:4px 10px;background:#fff;font-size:14px}
+.activity .tip{min-height:3.2em;margin-top:10px;border-radius:8px;padding:8px 12px;background:var(--bg)}
+.activity .tip.red{background:#fff1ef;border-left:5px solid var(--bad)}
+.activity .tip.fine{background:#eef8f1;border-left:5px solid var(--ok)}
+.activity .tip b{display:block}
+.activity h3{margin:0 0 6px;font-size:16px}
+.activity ul.found{margin:0;padding-left:20px}
+.activity ul.found li{margin:3px 0}
+.activity button.btn.ph{background:var(--bad);border-color:var(--bad)}
+.activity button.btn.rl{background:var(--ok);border-color:var(--ok)}
+.activity button:disabled{opacity:.45;cursor:default}
+.activity .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.activity .verdict{margin-top:10px;font-weight:600;min-height:1.4em}
+.activity .verdict.good{color:var(--ok)}
+.activity .verdict.no{color:var(--bad)}
+.activity .note{font-size:14px;color:var(--mut)}
+.activity .end{text-align:center;padding:20px 10px}
+.activity .end .big{font-size:30px;font-weight:700;color:var(--acc)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/" aria-current="page">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../computer-systems/">Computer systems</a></p>
+<h1>Phishing Red-Flag Spotter</h1>
+<p class="lead">Phishing messages try to trick you into giving away private details. I made these practice messages so you can learn the warning signs safely. Every name in them is made up.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>Read the message carefully.</li>
+      <li>Click every part that looks suspicious.</li>
+      <li>Decide: <b>It's phishing</b> or <b>It's real</b>.</li>
+      <li>Read the red flags you found and the ones you missed, then go to the next message.</li>
+      <li>Tip: check who sent it, where the link really goes, and what it asks you to do.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Phishing Red-Flag Spotter">
+<div class="card bar">
+    <span class="pill" id="which">Message 1 of 5</span>
+    <span class="pill" id="score">Red flags found: 0 of 0</span>
+    <span class="pill" id="dec">Right decisions: 0</span>
+  </div>
+  <div id="game" class="grid">
+    <div class="card">
+      <div class="practice">Practice message – every name here is made up</div>
+      <div id="msg"></div>
+      <div class="tip" id="tip" aria-live="polite">Click every part that looks suspicious. Then decide: phishing or real?</div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn go ph" id="isPh">It's phishing</button>
+        <button class="btn go rl" id="isReal">It's real</button>
+        <button class="btn" id="next" hidden>Next message →</button>
+      </div>
+      <div class="verdict" id="verdict" aria-live="polite"></div>
+    </div>
+    <div class="card">
+      <h3>Red flags you have found</h3>
+      <ul class="found" id="found"><li class="note">None yet.</li></ul>
+      <p class="note" style="margin-top:12px">Tip: check who sent it, where the link really goes, and what it asks you to do.</p>
+    </div>
+  </div>
+  <div id="endCard" class="card end" hidden>
+    <div class="big" id="endScore"></div>
+    <p id="endDec"></p>
+    <h3>The red-flag names you found</h3>
+    <p id="endNames"></p>
+    <button class="btn go" id="again">Play again</button>
+  </div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Computer systems</a></p>
+<script>
+// ~ toate numele sunt inventate si nu exista niciun link adevarat
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+
+var MSGS=[
+ {type:"mail",answer:"phishing",
+  from:[["Vidora TV <help@vidora-billing-support.net>","Fake sender address","The name says Vidora TV, but the address is not vidora.tv. Anyone can type a name. Check the address."]],
+  subject:[["URGENT!!! Your acount is SUSPENDED","Urgent, scary subject","Capitals, !!! and a threat in the subject push you to act before you think. The spelling is wrong too."]],
+  body:[
+   [["Dear Customer,","Generic greeting","A real company with your account knows your name. \"Dear Customer\" is sent to thousands of people."]],
+   ["\n"],
+   ["We could not take your payment. "],
+   [["Your account will be closed in 24 hours","Deadline pressure","A short deadline makes you panic and skip checking."]],
+   [" unless you update your details now."],
+   ["\n"],
+   ["Click here: "],
+   [["vidora.tv/account","Link goes somewhere else","The link text says vidora.tv, but if you hover over it the real address is http://vidora-secure-login.xyz – a different website."]],
+   [" and "],
+   [["confirm your card number and password","Asks for private details","Real companies never ask you to send your password or card number by email."]],
+   ["."],
+   ["\n"],
+   [["Thank you for you're understanding.","Spelling and grammar mistakes","\"you're\" should be \"your\". Many scam messages have mistakes like this."]]
+  ]},
+ {type:"sms",answer:"phishing",
+  from:[["+44 7700 900461","Unknown number","A real phone company texts from its own name or short code, not a random mobile number."]],
+  body:[
+   ["Brightwave Mobile: "],
+   [["CONGRATULATIONS! You have WON a free phone!","Prize too good to be true","You did not enter any competition. A surprise prize is bait."]],
+   [" "],
+   [["Claim today only","Deadline pressure","\"Today only\" is pressure so you do not stop and check."]],
+   [" at "],
+   [["bit-prize.win/claim","Strange short link","A short or odd link hides where it really goes. A real company uses its own website."]],
+   [" and "],
+   [["reply with your PIN","Asks for private details","No real company asks for your PIN in a text message."]],
+   [" to confirm."]
+  ]},
+ {type:"mail",answer:"real",
+  from:[["Cedarleaf Library <notices@cedarleaf-library.org>",null,"The name and the address match."]],
+  subject:[["Reminder: your book is due on Friday",null,"A calm subject with no threat and no deadline in the next hour."]],
+  body:[
+   [["Hi Sara,",null,"It uses the reader's real name."]],
+   ["\n"],
+   ["The book you borrowed, "],
+   [["The Hidden Garden",null,"It names the book she really borrowed."]],
+   [", is due back on Friday. "],
+   [["You can renew it at the library desk, or sign in to our website the usual way.",null,"No link to click and no request for a password. It tells you to go the normal way you already know."]],
+   [" If you have already returned it, you do not need to do anything. Thank you!"]
+  ]},
+ {type:"mail",answer:"phishing",
+  from:[["Novabyte Store <orders@mail-service24.com>","Fake sender address","The name says Novabyte Store, but the email comes from mail-service24.com, not from the shop."]],
+  subject:[["Order #88213 placed: Gaming Laptop £1,299",null,"An order subject on its own is normal – but did you order this? Read on."]],
+  body:[
+   ["Hello,"],
+   ["\n"],
+   [["Your order of a Gaming Laptop for £1,299 has been placed.","Something you did not do","A message about an order, payment or login that you did not make is a trick to scare you."]],
+   [" "],
+   [["If you did NOT place this order, cancel it within 1 hour","Deadline pressure","The short time limit makes you panic."]],
+   [" by opening the form below and "],
+   [["entering your bank login","Asks for private details","A real shop never asks for your bank login. Only type it on your bank's own website or app."]],
+   ["."],
+   ["\n"],["\n"],
+   [["📎 Cancel_Order.zip","Unexpected attachment","A .zip file you did not expect can hide a virus. Never open it."]]
+  ]},
+ {type:"sms",answer:"real",
+  from:[["Brightwave",null,"The text comes from the company's own name, not a random number."]],
+  body:[
+   ["Brightwave Mobile: "],
+   [["Your November bill is ready. You can see it in the Brightwave app.",null,"It does not ask you to click a link or reply with anything. It sends you to the app you already use."]],
+   [" "],
+   [["We will never ask for your PIN or password by text.",null,"Real companies often remind you of this."]]
+  ]}
+];
+var idx,foundNames,totalFound,totalFlags,rightDec,state;
+function isLink(t){return t.indexOf("@")<0&&t.indexOf(" ")<0&&/[a-z0-9-]+\.(xyz|win|tv|com|org|net)(\/|$)/.test(t);}
+function render(){
+  var m=MSGS[idx],h="",parts=[];state={m:m,parts:parts,clicked:{},decided:false};
+  function reg(list){return list.map(function(p){
+    var q=(Array.isArray(p)&&p.length===1)?p[0]:p;
+    if(q==="\n")return "<br>";
+    if(typeof q==="string")return esc(q);
+    if(q[0]==="\n")return "<br><br>";
+    var k=parts.length;parts.push(q);
+    var cls="seg"+(isLink(q[0])?" link":"")+(q[0].indexOf("\uD83D\uDCCE")===0?" att":"");
+    return '<span class="'+cls+'" tabindex="0" role="button" data-k="'+k+'">'+esc(q[0])+"</span>";
+  }).join("");}
+  if(m.type==="mail"){
+    h='<div class="mock mail"><div class="hdr"><div><span class="k">From:</span>'+reg(m.from)+'</div><div><span class="k">Subject:</span>'+reg(m.subject)+'</div></div><div class="body"><p>'+reg(m.body)+"</p></div></div>";
+  }else{
+    h='<div class="mock sms"><div class="from">Text message from: '+reg(m.from)+'</div><div class="bub body">'+reg(m.body)+"</div></div>";
+  }
+  $("msg").innerHTML=h;
+  state.nFlags=parts.filter(function(q){return q[1];}).length;
+  Array.prototype.forEach.call($("msg").querySelectorAll(".seg"),function(s){
+    s.addEventListener("click",function(){clickPart(s);});
+    s.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();clickPart(s);}});
+  });
+  $("which").textContent="Message "+(idx+1)+" of "+MSGS.length;
+  $("tip").className="tip";$("tip").innerHTML="Click every part that looks suspicious. Then decide: phishing or real?";
+  $("verdict").textContent="";$("verdict").className="verdict";
+  $("isPh").disabled=false;$("isReal").disabled=false;$("next").hidden=true;
+  updScore();
+}
+function clickPart(s){
+  var k=+s.getAttribute("data-k"),q=state.parts[k];
+  if(q[1]){
+    if(!state.clicked[k]){state.clicked[k]=1;totalFound++;s.classList.remove("missed");s.classList.add("flag");
+      if(foundNames.indexOf(q[1])<0)foundNames.push(q[1]);updFound();updScore();}
+    $("tip").className="tip red";$("tip").innerHTML="<b>🚩 "+esc(q[1])+"</b>"+esc(q[2]);
+  }else{
+    s.classList.add("okclick");
+    $("tip").className="tip fine";$("tip").innerHTML="<b>✓ This part looks fine</b>"+esc(q[2]||"Nothing suspicious here.");
+  }
+}
+function countFlags(){var n=0;MSGS.forEach(function(m){[m.from,m.subject||[],m.body].forEach(function(L){L.forEach(function(p){var q=(Array.isArray(p)&&p.length===1)?p[0]:p;if(Array.isArray(q)&&q[1])n++;});});});return n;}
+function updFound(){
+  $("found").innerHTML=foundNames.length?foundNames.map(function(n){return "<li>🚩 "+esc(n)+"</li>";}).join(""):'<li class="note">None yet.</li>';
+}
+function updScore(){$("score").textContent="Red flags found: "+totalFound+" of "+totalFlags;$("dec").textContent="Right decisions: "+rightDec+" of "+MSGS.length;}
+function decide(choice){
+  if(state.decided)return;state.decided=true;
+  var m=state.m,ok=choice===m.answer;if(ok)rightDec++;
+  $("isPh").disabled=true;$("isReal").disabled=true;
+  var missed=0;
+  Array.prototype.forEach.call($("msg").querySelectorAll(".seg"),function(s){
+    var k=+s.getAttribute("data-k");if(state.parts[k][1]&&!state.clicked[k]){s.classList.add("missed");missed++;}
+  });
+  var v=$("verdict");v.className="verdict "+(ok?"good":"no");
+  var txt=(ok?"Right! ":"Not this time. ")+"This message is "+(m.answer==="phishing"?"PHISHING.":"REAL – it has no red flags.");
+  if(m.answer==="phishing")txt+=" You found "+(state.nFlags-missed)+" of its "+state.nFlags+" red flags."+(missed?" The ones you missed are now yellow – click them to learn why.":"");
+  v.textContent=txt;
+  $("next").hidden=false;$("next").textContent=idx<MSGS.length-1?"Next message →":"See my score →";
+  updScore();
+}
+$("isPh").addEventListener("click",function(){decide("phishing");});
+$("isReal").addEventListener("click",function(){decide("real");});
+$("next").addEventListener("click",function(){
+  if(idx<MSGS.length-1){idx++;render();}
+  else{
+    $("game").hidden=true;$("endCard").hidden=false;
+    $("endScore").textContent="Red flags found: "+totalFound+" of "+totalFlags;
+    $("endDec").textContent="Phishing or real: "+rightDec+" of "+MSGS.length+" right.";
+    $("endNames").textContent=foundNames.length?foundNames.join(" · "):"None yet – try again and click the parts that look wrong.";
+  }
+});
+function start(){idx=0;foundNames=[];totalFound=0;rightDec=0;totalFlags=countFlags();$("game").hidden=false;$("endCard").hidden=true;updFound();render();}
+$("again").addEventListener("click",start);
+start();
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

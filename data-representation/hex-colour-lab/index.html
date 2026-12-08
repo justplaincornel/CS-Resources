@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hex Colour Lab · Computer Science with Mr Cornel</title>
+<meta name="description" content="Mix colours with hex codes, decode hex colours, and match a target colour by its red, green and blue pairs.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .sw1{height:120px;border-radius:6px;border:2px solid var(--line)}
+.activity .code{font:800 34px/1 var(--mono);letter-spacing:.04em;display:flex;gap:2px;align-items:center;flex-wrap:wrap}
+.activity .code span{padding:4px 6px;border-radius:4px}
+.activity .code .h{background:transparent;padding-right:0}
+.activity .pr{background:var(--r)}
+.activity .pg{background:var(--g)}
+.activity .pb{background:var(--b)}
+.activity .chs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.activity .ch{border:1px solid var(--line);border-radius:6px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.activity .ch.r{background:var(--r)}
+.activity .ch.g{background:var(--g)}
+.activity .ch.b{background:var(--b)}
+.activity .ch h3{margin:0;font-size:15px}
+.activity .pair{display:flex;gap:6px;align-items:center}
+.activity .quick{display:flex;gap:6px}
+.activity .quick .btn{min-height:40px;padding:4px 10px;font:700 14px var(--mono)}
+.activity .pal{display:flex;gap:8px;flex-wrap:wrap}
+.activity .chip{display:flex;flex-direction:column;align-items:center;gap:4px;width:88px}
+.activity .chip button.c{width:88px;height:56px;border-radius:6px;border:2px solid var(--line);cursor:pointer}
+.activity .chip .mono{font-size:13px}
+.activity .chip .x{min-height:32px;padding:2px 8px;font-size:13px}
+.activity .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.activity .choice{height:96px;border-radius:6px;border:3px solid var(--line);cursor:pointer;display:flex;align-items:flex-end;justify-content:center;font:700 14px var(--mono);padding:4px}
+.activity .choice span{background:var(--surface);color:var(--ink);border-radius:4px;padding:1px 6px}
+.activity .choice.yes{border-color:var(--good)}
+.activity .choice.no{border-color:var(--bad)}
+.activity .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.activity .two .sw1{height:100px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/" aria-current="page">Data representation</a></li>
+        <li><a href="../../computer-systems/">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../data-representation/">Data representation</a></p>
+<h1>Hex Colour Lab</h1>
+<p class="lead">A hex colour code such as #FF8800 is just three numbers: red, green and blue. I made this lab so you can mix colours, read codes and match a target colour.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>On <b>Mix</b>, change the red, green and blue pairs and watch the colour.</li>
+      <li>On <b>Decode</b>, read the code and choose the colour it makes.</li>
+      <li>Say the red pair, the green pair, then the blue pair before you choose.</li>
+      <li>On <b>Match</b>, make your colour match the target, then press <b>Check</b>.</li>
+      <li>Remember: 00 means none of that colour, FF means the most.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Hex Colour Lab">
+<div class="app">
+<div class="tabs" role="tablist" aria-label="Activities">
+<button role="tab" data-p="p1" id="t1">Mix</button><button role="tab" data-p="p2" id="t2">Decode</button><button role="tab" data-p="p3" id="t3">Match</button></div>
+
+<section id="p1" class="card" role="tabpanel" aria-labelledby="t1">
+ <div class="sw1" id="mixsw" role="img"></div>
+ <div class="code" id="mixcode" aria-live="polite"></div>
+ <div class="chs" id="mixed"></div>
+ <div class="row"><button class="btn go" id="addpal">Add to my palette</button><button class="btn" id="copycode">Copy code</button><span class="note" id="copied"></span></div>
+ <div><div class="lbl">My palette (up to 6)</div><div class="pal" id="pal"></div></div>
+</section>
+
+<section id="p2" class="card" role="tabpanel" aria-labelledby="t2" hidden>
+ <div class="lbl">Which colour has this code?</div>
+ <div class="code" id="deccode"></div>
+ <p class="note">Say the red pair, the green pair, then the blue pair before you choose.</p>
+ <div class="choices" id="decch"></div>
+ <p class="fb" id="decfb" role="status"></p>
+ <div class="row"><button class="btn go" id="decnext">Next colour</button><span class="note" id="decscore"></span></div>
+</section>
+
+<section id="p3" class="card" role="tabpanel" aria-labelledby="t3" hidden>
+ <div class="lbl">Make your colour match the target</div>
+ <div class="two"><div><div class="lbl">Target</div><div class="sw1" id="tgsw" role="img" aria-label="Target colour"></div></div><div><div class="lbl">Yours</div><div class="sw1" id="mysw" role="img" aria-label="Your colour"></div></div></div>
+ <div class="code" id="mycode"></div>
+ <div class="chs" id="mated"></div>
+ <div class="row"><button class="btn go" id="matchcheck">Check</button><button class="btn" id="matchshow">Show the answer</button><button class="btn" id="matchnew">New target</button></div>
+ <p class="fb" id="matchfb" role="status"></p></section></div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Data representation</a></p>
+<script>
+// ~ codul hex e citit in trei perechi: rosu, verde, albastru
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+function initTabs(){const tabs=$$('[role=tab]');
+ function show(id){tabs.forEach(t=>{const on=t.dataset.p===id;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;$('#'+t.dataset.p).hidden=!on})}
+ tabs.forEach(t=>{t.onclick=()=>show(t.dataset.p);t.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const i=tabs.indexOf(t),n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];n.focus();show(n.dataset.p)}}});
+ show(tabs[0].dataset.p)}
+function say(node,text,kind){node.textContent=text;node.className='fb'+(kind?' '+kind:'')}
+
+const HX='0123456789ABCDEF';
+const hx2=n=>HX[n>>4]+HX[n&15];
+const full=c=>'#'+hx2(c[0])+hx2(c[1])+hx2(c[2]);
+const rgb=c=>`rgb(${c[0]},${c[1]},${c[2]})`;
+const NAMES=['red','green','blue'],CLS=['r','g','b'],PCLS=['pr','pg','pb'];
+function codeHTML(c){return `<span class="h">#</span>`+c.map((v,i)=>`<span class="${PCLS[i]}">${hx2(v)}</span>`).join('')}
+initTabs();
+
+function editor(host,c,onchange){
+ host.innerHTML='';
+ c.forEach((v,i)=>{
+  const d=document.createElement('div');d.className='ch '+CLS[i];
+  d.innerHTML=`<h3>${NAMES[i][0].toUpperCase()+NAMES[i].slice(1)} pair</h3><div class="pair"><select aria-label="${NAMES[i]} first digit">${[...HX].map((h,k)=>`<option value="${k}" ${k===v>>4?'selected':''}>${h}</option>`).join('')}</select><select aria-label="${NAMES[i]} second digit">${[...HX].map((h,k)=>`<option value="${k}" ${k===(v&15)?'selected':''}>${h}</option>`).join('')}</select></div><div class="quick">${['00','80','FF'].map(q=>`<button class="btn" data-q="${q}">${q}</button>`).join('')}</div>`;
+  const [s1,s2]=$$('select',d);
+  const upd=()=>{c[i]=(+s1.value<<4)|+s2.value;onchange()};
+  s1.onchange=s2.onchange=upd;
+  $$('[data-q]',d).forEach(b=>b.onclick=()=>{const n=parseInt(b.dataset.q,16);c[i]=n;s1.value=n>>4;s2.value=n&15;onchange()});
+  host.appendChild(d)})}
+
+const mix=[255,0,0];let pal=[];
+function rMix(){$('#mixsw').style.background=rgb(mix);$('#mixsw').setAttribute('aria-label','Colour '+full(mix));$('#mixcode').innerHTML=codeHTML(mix);
+ $('#pal').innerHTML=pal.length?pal.map((c,i)=>`<div class="chip"><button class="c" style="background:${rgb(c)}" data-i="${i}" aria-label="Load ${full(c)}"></button><span class="mono">${full(c)}</span><button class="btn x" data-x="${i}">Remove</button></div>`).join(''):'<span class="note">Nothing yet. Mix a colour and press Add.</span>';
+ $$('#pal .c').forEach(b=>b.onclick=()=>{const c=pal[+b.dataset.i];c.forEach((v,k)=>mix[k]=v);editor($('#mixed'),mix,rMix);rMix()});
+ $$('#pal [data-x]').forEach(b=>b.onclick=()=>{pal.splice(+b.dataset.x,1);rMix()});$('#addpal').disabled=pal.length>=6}
+editor($('#mixed'),mix,rMix);rMix();
+$('#addpal').onclick=()=>{if(pal.length<6){pal.push(mix.slice());rMix()}};
+$('#copycode').onclick=()=>{const t=full(mix);const ok=()=>{$('#copied').textContent='Copied '+t};const no=()=>{$('#copied').textContent='Select and copy: '+t};try{navigator.clipboard.writeText(t).then(ok,no)}catch(e){no()}};
+
+const LV=[0,64,128,192,255];let dec,decDone,dR=0,dN=0;
+function newDec(){
+ decDone=false;const t=[pick(LV),pick(LV),pick(LV)];
+ const set=[t],key=c=>c.join(),seen=new Set([key(t)]);
+ while(set.length<4){const c=t.slice();c[rnd(3)]=pick(LV);if(rnd(3)===0){const i=rnd(3),j=(i+1+rnd(2))%3;[c[i],c[j]]=[c[j],c[i]]}
+  if(!seen.has(key(c))){seen.add(key(c));set.push(c)}}
+ set.sort(()=>Math.random()-.5);dec={t,set};
+ $('#deccode').innerHTML=codeHTML(t);
+ $('#decch').innerHTML=set.map((c,i)=>`<button class="choice" style="background:${rgb(c)}" data-i="${i}" aria-label="Colour choice ${i+1}"></button>`).join('');
+ $$('#decch .choice').forEach(b=>b.onclick=()=>pickDec(+b.dataset.i));
+ say($('#decfb'),'')}
+function pickDec(i){if(decDone)return;decDone=true;dN++;const c=dec.set[i],ok=key2(c)===key2(dec.t);if(ok)dR++;
+ $$('#decch .choice').forEach((b,k)=>{const cc=dec.set[k];b.innerHTML=`<span>${full(cc)}</span>`;if(key2(cc)===key2(dec.t))b.classList.add('yes');else if(k===i)b.classList.add('no')});
+ say($('#decfb'),ok?'Correct. You read all three pairs in order.':`Not this one. The colour you picked is ${full(c)}. Read ${full(dec.t)} again: red pair ${hx2(dec.t[0])}, green pair ${hx2(dec.t[1])}, blue pair ${hx2(dec.t[2])}.`,ok?'good':'bad');
+ $('#decscore').textContent=`${dR} correct out of ${dN}`}
+const key2=c=>c.join();
+$('#decnext').onclick=newDec;newDec();
+
+const ST=[0,51,102,153,204,255];let tg,my=[128,128,128];let given=false;
+function rMy(){$('#mysw').style.background=rgb(my);$('#mycode').innerHTML=codeHTML(my)}
+function newMatch(){tg=[pick(ST),pick(ST),pick(ST)];my=[128,128,128];given=false;$('#tgsw').style.background=rgb(tg);editor($('#mated'),my,rMy);rMy();say($('#matchfb'),'')}
+$('#matchcheck').onclick=()=>{
+ const res=my.map((v,i)=>v===tg[i]?`${NAMES[i]} is correct`:v<tg[i]?`${NAMES[i]} is too low`:`${NAMES[i]} is too high`);
+ const all=my.every((v,i)=>v===tg[i]);
+ say($('#matchfb'),all?`Perfect match: ${full(tg)}.`:res.join('. ')+'.',all?'good':'');};
+$('#matchshow').onclick=()=>say($('#matchfb'),`The target is ${full(tg)}.`);
+$('#matchnew').onclick=newMatch;newMatch();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

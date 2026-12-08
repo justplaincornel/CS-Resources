@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Full-Adder Workshop · Computer Science with Mr Cornel</title>
+<meta name="description" content="Explore a full adder made from two half adders, predict its truth table, and follow the carry ripple through a multi-bit adder.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .dia{width:100%;height:auto;display:block}
+.activity .dia text{font-family:var(--font);fill:var(--ink)}
+.activity .gate rect{fill:var(--surface);stroke:var(--head);stroke-width:3}
+.activity .gate text{font-weight:800;font-size:17px;text-anchor:middle}
+.activity .wire{fill:none;stroke-width:5;stroke-linecap:round}
+.activity .wire.off{stroke:var(--lamp-off)}
+.activity .wire.on{stroke:var(--lamp)}
+.activity .swg{cursor:pointer}
+.activity .swg rect{fill:var(--surface);stroke:var(--line);stroke-width:3}
+.activity .swg.on rect{fill:var(--lamp);stroke:var(--lamp)}
+.activity .swg text{font:800 17px var(--mono);text-anchor:middle}
+.activity .lampc{fill:var(--lamp-off);stroke:var(--line);stroke-width:3}
+.activity .lampc.on{fill:var(--lamp);stroke:var(--lamp)}
+.activity .lamptx{font:800 20px var(--mono);text-anchor:middle;fill:#fff}
+.activity .lamptx.on{fill:#1B2430}
+.activity .olbl{font-weight:800;font-size:13px;letter-spacing:.06em}
+.activity .grp{fill:none;stroke:var(--line);stroke-width:2;stroke-dasharray:6 6}
+.activity .wl{font:700 13px var(--mono)}
+.activity .count{font-size:17px}
+.activity .count b{font-family:var(--mono)}
+.activity .bitbtn{min-width:52px;font:800 20px var(--mono)}
+.activity .pt td{padding:4px 6px}
+.activity .pt .btn.sm{font:800 17px var(--mono)}
+.activity .ans{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.activity .fa rect.box{fill:var(--surface);stroke:var(--head);stroke-width:3}
+.activity .fa.done rect.box{fill:var(--accent-bg)}
+.activity .fa.now rect.box{stroke:var(--focus);stroke-width:4}
+.activity .fa text{text-anchor:middle}
+.activity .big{font:800 22px var(--mono)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/" aria-current="page">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../computer-systems/">Computer systems</a></p>
+<h1>Full-Adder Workshop</h1>
+<p class="lead">A full adder adds three bits: A, B and a carry from the column before. I made this workshop so you can explore one, predict its table, and watch a carry ripple along.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>On <b>Explore the circuit</b>, click a switch to change A, B or Carry in. Yellow wires carry 1.</li>
+      <li>On <b>Predict 8 rows</b>, choose 0 or 1 for every cell, then press <b>Check my predictions</b>.</li>
+      <li>On <b>Follow the ripple</b>, set two numbers and press <b>Next step</b> to add them one column at a time.</li>
+      <li>Finish with your own 2-bit sum at the bottom.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Full-Adder Workshop">
+<div class="app">
+<div class="tabs" role="tablist" aria-label="Activities">
+<button role="tab" data-p="p1" id="t1">1 · Explore the circuit</button><button role="tab" data-p="p2" id="t2">2 · Predict 8 rows</button><button role="tab" data-p="p3" id="t3">3 · Follow the ripple</button></div>
+
+<section id="p1" class="card" role="tabpanel" aria-labelledby="t1">
+ <p class="note">Tap a switch to change A, B or Carry in. Yellow wires carry 1, grey wires carry 0. The labels S1, C1 and C2 name the wires inside.</p>
+ <svg class="dia" viewBox="0 0 760 340" id="dia" role="img" aria-label="Full adder circuit: two half adders and an OR gate"></svg>
+ <p class="rule count" id="count" aria-live="polite"></p>
+</section>
+
+<section id="p2" class="card" role="tabpanel" aria-labelledby="t2" hidden>
+ <p class="note">Use the count-the-1s rule. Tap 0 or 1 to choose your prediction for every cell, then press Check. Row 1 0 1 is done for you.</p>
+ <div class="scroll"><table class="pt" id="pt"></table></div>
+ <div class="row"><button class="btn go" id="pcheck">Check my predictions</button><button class="btn" id="preset">Clear</button></div>
+ <p class="fb" id="pfb" role="status"></p>
+</section>
+
+<section id="p3" class="card" role="tabpanel" aria-labelledby="t3" hidden>
+ <div class="row"><span class="lbl">Adders</span><button class="btn sm" id="n2" aria-pressed="true">2 bits</button><button class="btn sm" id="n4" aria-pressed="false">4 bits (challenge)</button></div>
+ <div class="row"><span class="lbl" style="min-width:110px">Top number</span><span id="xbits" class="row"></span><span class="mono" id="xdec"></span></div>
+ <div class="row"><span class="lbl" style="min-width:110px">Bottom number</span><span id="ybits" class="row"></span><span class="mono" id="ydec"></span></div>
+ <svg class="dia" viewBox="0 0 720 250" id="rip" role="img" aria-label="Ripple adder"></svg>
+ <div class="row"><button class="btn go" id="rstep">Next step</button><button class="btn" id="rall">Show all steps</button><button class="btn" id="rreset">Start again</button></div>
+ <p class="fb" id="rfb" role="status"></p>
+ <hr style="border:0;border-top:1px solid var(--line);width:100%">
+ <div class="lbl">Your turn · 2-bit sum</div>
+ <p class="note">Fill in the right-hand adder first: its carry is needed by the left-hand adder.</p>
+ <p class="big" id="yq"></p>
+ <div class="scroll"><table id="yt"><tr><th>Adder</th><th>A</th><th>B</th><th>Carry in</th><th>SUM</th><th>CARRY OUT</th></tr>
+ <tr><td>Right-hand (ones)</td><td class="mono" id="ya0"></td><td class="mono" id="yb0"></td><td class="mono">0</td><td><input type="text" class="cell" id="ys0" inputmode="numeric" maxlength="1" aria-label="Right-hand SUM"></td><td><input type="text" class="cell" id="yc0" inputmode="numeric" maxlength="1" aria-label="Right-hand CARRY OUT"></td></tr>
+ <tr><td>Left-hand (twos)</td><td class="mono" id="ya1"></td><td class="mono" id="yb1"></td><td><input type="text" class="cell" id="ycin" inputmode="numeric" maxlength="1" aria-label="Left-hand Carry in"></td><td><input type="text" class="cell" id="ys1" inputmode="numeric" maxlength="1" aria-label="Left-hand SUM"></td><td><input type="text" class="cell" id="yc1" inputmode="numeric" maxlength="1" aria-label="Left-hand CARRY OUT"></td></tr></table></div>
+ <div class="ans"><label>Answer in binary <input type="text" class="cell" id="ybin" style="width:5em" maxlength="3" aria-label="Answer in binary"></label><label>in decimal <input type="text" class="cell" id="ydecin" maxlength="1" aria-label="Answer in decimal"></label></div>
+ <div class="row"><button class="btn go" id="ycheck">Check</button><button class="btn" id="ynew">New sum</button></div>
+ <p class="fb" id="yfb" role="status"></p></section></div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Computer systems</a></p>
+<script>
+// ~ sumatorul complet e facut din doua semiadunatoare si o poarta SAU
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+function initTabs(){const tabs=$$('[role=tab]');
+ function show(id){tabs.forEach(t=>{const on=t.dataset.p===id;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;$('#'+t.dataset.p).hidden=!on})}
+ tabs.forEach(t=>{t.onclick=()=>show(t.dataset.p);t.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const i=tabs.indexOf(t),n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];n.focus();show(n.dataset.p)}}});
+ show(tabs[0].dataset.p)}
+function say(node,text,kind){node.textContent=text;node.className='fb'+(kind?' '+kind:'')}
+function tog(el,f){el.onclick=f;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}}
+const wd=(x1,y1,x2,y2)=>{const dx=Math.max(30,(x2-x1)*.5);return `M${x1} ${y1} C${x1+dx} ${y1} ${x2-dx} ${y2} ${x2} ${y2}`};
+
+initTabs();
+const XOR=(a,b)=>a^b,AND=(a,b)=>a&b,OR=(a,b)=>a|b;
+function full(a,b,c){const s1=XOR(a,b),c1=AND(a,b),c2=AND(s1,c),sum=XOR(s1,c),co=OR(c1,c2);return{s1,c1,c2,sum,co}}
+const cls=v=>v?'on':'off';
+
+let A=0,B=0,C=0;
+function gateBox(x,y,w,h,t){return `<g class="gate"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9"/><text x="${x+w/2}" y="${y+h/2+6}">${t}</text></g>`}
+function sw(id,x,y,lab,v){return `<g class="swg ${v?'on':''}" id="${id}" tabindex="0" role="switch" aria-checked="${v===1}" aria-label="Input ${lab}"><rect x="${x}" y="${y}" width="104" height="48" rx="6"/><text x="${x+52}" y="${y+31}">${lab} = ${v}</text></g>`}
+function lamp(x,y,v,lab){return `<circle class="lampc ${v?'on':''}" cx="${x}" cy="${y}" r="27"/><text class="lamptx ${v?'on':''}" x="${x}" y="${y+8}">${v}</text><text class="olbl" x="${x}" y="${y+46}" text-anchor="middle">${lab}</text>`}
+function drawExplore(){
+ const r=full(A,B,C);let h='';
+ h+=`<rect class="grp" x="185" y="18" width="130" height="168" rx="10"/><text x="250" y="12" text-anchor="middle" style="font:600 12px var(--font);letter-spacing:.06em;fill:var(--muted)">HALF ADDER 1</text>`;
+ h+=`<rect class="grp" x="405" y="48" width="130" height="204" rx="10"/><text x="470" y="42" text-anchor="middle" style="font:600 12px var(--font);letter-spacing:.06em;fill:var(--muted)">HALF ADDER 2</text>`;
+ const P=(v,d)=>`<path class="wire ${cls(v)}" d="${d}"/>`,dot=(v,x,y)=>`<circle cx="${x}" cy="${y}" r="5" fill="var(--${v?'lamp':'lamp-off'})"/>`;
+ h+=P(A,'M124 54 H160 V46 H200')+P(A,'M160 54 V132 H200');
+ h+=P(B,'M124 134 H175 V70 H200')+P(B,'M175 134 V156 H200');
+ h+=P(r.s1,'M300 58 H360 V76 H420')+P(r.s1,'M360 76 V196 H420');
+ h+=P(C,'M124 286 H390 V100 H420')+P(C,'M390 220 H420');
+ h+=P(r.c1,'M300 144 H335 V316 H555 V276 H580')+P(r.c2,'M520 208 H550 V252 H580');
+ h+=P(r.sum,'M520 88 H688')+P(r.co,'M660 264 H688');
+ h+=dot(A,160,54)+dot(B,175,134)+dot(r.s1,360,76)+dot(C,390,220);
+ h+=sw('swA',20,30,'A',A)+sw('swB',20,110,'B',B)+sw('swC',20,262,'Cin',C);
+ h+=gateBox(200,30,100,56,'XOR')+gateBox(200,116,100,56,'AND')+gateBox(420,60,100,56,'XOR')+gateBox(420,180,100,56,'AND')+gateBox(580,236,80,56,'OR');
+ h+=`<text class="wl" x="306" y="50">S1=${r.s1}</text><text class="wl" x="342" y="250">C1=${r.c1}</text><text class="wl" x="526" y="200">C2=${r.c2}</text>`;
+ h+=lamp(715,88,r.sum,'SUM')+lamp(715,264,r.co,'CARRY OUT');
+ $('#dia').innerHTML=h;
+ tog($('#swA'),()=>{A=1-A;drawExplore()});tog($('#swB'),()=>{B=1-B;drawExplore()});tog($('#swC'),()=>{C=1-C;drawExplore()});
+ const n=A+B+C,bin=n.toString(2).padStart(2,'0');
+ $('#count').innerHTML=`Count-the-1s check: A, B and Carry in contain <b>${n}</b> one${n===1?'':'s'}. ${n} in binary is <b>${bin}</b>, so CARRY OUT = <b>${bin[0]}</b> and SUM = <b>${bin[1]}</b>. The circuit gives CARRY OUT = <b>${r.co}</b> and SUM = <b>${r.sum}</b>.`;
+}
+drawExplore();
+
+const ROWS=[];for(let i=0;i<8;i++)ROWS.push([i>>2&1,i>>1&1,i&1]);
+let P={};
+function drawP(marks){
+ let h='<tr><th>A</th><th>B</th><th>Carry in</th><th>CARRY OUT</th><th>SUM</th></tr>';
+ ROWS.forEach(([a,b,c],i)=>{const k=a+''+b+''+c,given=k==='101',r=full(a,b,c);
+  const cell=(f,exp)=>{const v=given?exp:P[k+f];
+   const m=marks&&!given?(v===exp?' ok':' no'):'';
+   if(given)return `<td class="dash">${exp}</td>`;
+   return `<td class="${m.trim()}"><button class="btn sm" data-k="${k+f}" aria-label="Row ${a} ${b} ${c} ${f==='c'?'CARRY OUT':'SUM'}: ${v===undefined?'not chosen':v}">${v===undefined?'?':v}</button>${marks?(v===exp?' ✓':' ✗'):''}</td>`};
+  h+=`<tr><td>${a}</td><td>${b}</td><td>${c}</td>${cell('c',r.co)}${cell('s',r.sum)}</tr>`});
+ $('#pt').innerHTML=h;
+ $$('#pt [data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;P[k]=P[k]===undefined?0:1-P[k];drawP(false);say($('#pfb'),'')});
+}
+drawP(false);
+$('#preset').onclick=()=>{P={};drawP(false);say($('#pfb'),'')};
+$('#pcheck').onclick=()=>{
+ let miss=0,wrong=[];
+ ROWS.forEach(([a,b,c])=>{const k=a+''+b+''+c;if(k==='101')return;const r=full(a,b,c);
+  if(P[k+'c']===undefined||P[k+'s']===undefined){miss++;return}
+  if(P[k+'c']!==r.co||P[k+'s']!==r.sum)wrong.push(`${a} ${b} ${c}`)});
+ if(miss){say($('#pfb'),`${miss} row${miss>1?'s are':' is'} not finished yet. Choose 0 or 1 in every cell first.`);return}
+ drawP(true);
+ if(wrong.length)say($('#pfb'),`Row${wrong.length>1?'s':''} ${wrong.join(' · ')} ${wrong.length>1?'do':'does'} not match. Count the 1s in that row, write the count in binary with two digits, then read CARRY OUT (left digit) and SUM (right digit).`,'bad');
+ else say($('#pfb'),'All 8 rows are right. Row 1 1 1 is the only row where CARRY OUT and SUM are both 1: three 1s make 3, and 3 in binary is 11.','good');
+};
+
+let N=2,X=[1,0,0,0],Y=[1,0,0,0],stage=0; // index 0 = ones column
+function bitsUI(){
+ ['x','y'].forEach(w=>{const arr=w==='x'?X:Y;let h='';
+  for(let i=N-1;i>=0;i--)h+=`<button class="btn bitbtn" data-w="${w}" data-i="${i}" aria-pressed="${arr[i]===1}" aria-label="${w==='x'?'Top':'Bottom'} number bit ${i}">${arr[i]}</button>`;
+  $('#'+w+'bits').innerHTML=h;
+  const d=arr.slice(0,N).reduce((s,v,i)=>s+v*(1<<i),0);$('#'+w+'dec').textContent='= '+d+' in decimal'});
+ $$('[data-w]').forEach(b=>b.onclick=()=>{const arr=b.dataset.w==='x'?X:Y,i=+b.dataset.i;arr[i]=1-arr[i];stage=0;bitsUI();drawRip()});
+}
+function ripple(){const out=[];let c=0;for(let i=0;i<N;i++){const r=full(X[i],Y[i],c);out.push({a:X[i],b:Y[i],cin:c,...r});c=r.co}return out}
+const colName=i=>['ones','twos','fours','eights'][i];
+function drawRip(){
+ const R=ripple(),bw=N===2?150:120,gap=N===2?110:52,total=N*bw+(N-1)*gap,x0=(720-total)/2+20;let h='';
+ const xs=i=>x0+(N-1-i)*(bw+gap);
+ for(let i=0;i<N;i++){const x=xs(i),done=stage>i,now=stage===i+0&&stage<N,r=R[i];
+  h+=`<g class="fa ${done?'done':''} ${stage===i?'now':''}"><rect class="box" x="${x}" y="60" width="${bw}" height="96" rx="10"/>`;
+  h+=`<text x="${x+bw/2}" y="86" style="font-weight:800">FULL ADDER</text><text x="${x+bw/2}" y="106" style="font-size:13px;fill:var(--muted)">${colName(i)} column</text>`;
+  h+=`<text x="${x+bw/2}" y="136" class="mono" style="font:700 15px var(--mono)">A=${r.a} B=${r.b} Cin=${done||stage===i?r.cin:'?'}</text></g>`;
+  h+=`<path class="wire ${cls(r.a)}" d="M${x+bw*0.3} 20 V60"/><path class="wire ${cls(r.b)}" d="M${x+bw*0.55} 20 V60"/>`;
+  h+=`<text x="${x+bw*0.3}" y="14" text-anchor="middle" class="wl">A=${r.a}</text><text x="${x+bw*0.62}" y="14" text-anchor="middle" class="wl">B=${r.b}</text>`;
+  const sv=done?r.sum:null;
+  h+=`<path class="wire ${sv===null?'off':cls(sv)}" d="M${x+bw/2} 156 V196"/><circle class="lampc ${sv?'on':''}" cx="${x+bw/2}" cy="216" r="20"/><text class="lamptx ${sv?'on':''}" x="${x+bw/2}" y="223">${sv===null?'–':sv}</text><text class="olbl" x="${x+bw/2}" y="248" text-anchor="middle">SUM</text>`;
+  // carry in arrow from the right
+  if(i===0){h+=`<path class="wire off" d="M${x+bw} 108 H${x+bw+30}"/><text x="${x+bw+34}" y="113" class="wl">0</text>`}
+  // carry out to the left
+  const cv=done?r.co:null;
+  if(i<N-1){const xl=xs(i+1)+bw;h+=`<path class="wire ${cv===null?'off':cls(cv)}" d="M${x} 108 H${xl}" ${cv?'stroke-width="7"':''}/><text x="${(x+xl)/2}" y="100" text-anchor="middle" class="wl">carry ${cv===null?'?':cv}</text>`}
+  else{h+=`<path class="wire ${cv===null?'off':cls(cv)}" d="M${x} 108 H${x-40} V196"/><circle class="lampc ${cv?'on':''}" cx="${x-40}" cy="216" r="20"/><text class="lamptx ${cv?'on':''}" x="${x-40}" y="223">${cv===null?'–':cv}</text><text class="olbl" x="${x-40}" y="248" text-anchor="middle">CARRY OUT</text>`}
+ }
+ $('#rip').innerHTML=h;
+ const fb=$('#rfb');
+ if(stage===0)say(fb,`Press Next step. The ${colName(0)} column is added first, with Carry in = 0.`);
+ else if(stage<=N){const r=R[stage-1];
+  let t=`${colName(stage-1)[0].toUpperCase()+colName(stage-1).slice(1)} column: ${r.a} + ${r.b} + carry ${r.cin} has ${r.a+r.b+r.cin} one${r.a+r.b+r.cin===1?'':'s'} → SUM ${r.sum}, CARRY OUT ${r.co}.`;
+  if(stage<N)t+=` The carry ${r.co} ripples left into the ${colName(stage)} column.`;
+  else{const bits=R[N-1].co+R.map(q=>q.sum).reverse().join(''),dec=parseInt(bits,2);t+=` Read the answer from left to right: ${bits} in binary = ${dec} in decimal.`+(R[N-1].co?' The final CARRY OUT is an extra bit. Where would it go if the machine had only '+N+' SUM bulbs?':'')}
+  say(fb,t,stage===N?'good':'')}
+ $('#rstep').disabled=stage>=N;
+}
+$('#rstep').onclick=()=>{if(stage<N){stage++;drawRip()}};
+$('#rall').onclick=()=>{stage=N;drawRip()};
+$('#rreset').onclick=()=>{stage=0;drawRip()};
+function setN(n){N=n;$('#n2').setAttribute('aria-pressed',n===2);$('#n4').setAttribute('aria-pressed',n===4);stage=0;bitsUI();drawRip()}
+$('#n2').onclick=()=>setN(2);$('#n4').onclick=()=>setN(4);
+bitsUI();drawRip();
+
+const AVOID=['3+1','1+3','2+3','3+2'];
+let Q;
+function newQ(){let x,y;do{x=1+rnd(3);y=1+rnd(3)}while(AVOID.includes(x+'+'+y)||Q&&Q.x===x&&Q.y===y);Q={x,y};
+ const xb=x.toString(2).padStart(2,'0'),yb=y.toString(2).padStart(2,'0');
+ $('#yq').textContent=`${xb} + ${yb}`;
+ $('#ya0').textContent=xb[1];$('#yb0').textContent=yb[1];$('#ya1').textContent=xb[0];$('#yb1').textContent=yb[0];
+ ['ys0','yc0','ycin','ys1','yc1','ybin','ydecin'].forEach(id=>{$('#'+id).value='';$('#'+id).parentElement.className=''});say($('#yfb'),'')}
+$('#ynew').onclick=newQ;
+$('#ycheck').onclick=()=>{
+ const xb=Q.x.toString(2).padStart(2,'0'),yb=Q.y.toString(2).padStart(2,'0');
+ const r0=full(+xb[1],+yb[1],0),r1=full(+xb[0],+yb[0],r0.co),bin=(r1.co?'1':'')+r1.sum+r0.sum,binF=''+r1.co+r1.sum+r0.sum;
+ const exp={ys0:r0.sum,yc0:r0.co,ycin:r0.co,ys1:r1.sum,yc1:r1.co};let bad=[];
+ Object.entries(exp).forEach(([id,v])=>{const el=$('#'+id),ok=el.value.trim()===String(v);el.parentElement.className=ok?'ok':'no';if(!ok)bad.push(id)});
+ const ub=$('#ybin').value.trim().replace(/^0+(?=.)/,''),okb=ub===bin.replace(/^0+(?=.)/,'');$('#ybin').parentElement.className='';
+ const okd=$('#ydecin').value.trim()===String(Q.x+Q.y);
+ if(!bad.length&&okb&&okd)say($('#yfb'),`Correct. ${xb} + ${yb} = ${binF.replace(/^0(?=..)/,'')} in binary = ${Q.x+Q.y} in decimal. Press New sum for another.`,'good');
+ else{let t='Not yet. ';if(bad.includes('ycin'))t+='The left-hand Carry in is the CARRY OUT of the right-hand adder. ';
+  if(bad.length)t+='Check the red cells: count the 1s in each adder. ';
+  if(!okb||!okd)t+='Read the answer left to right: final CARRY OUT, left SUM, right SUM.';say($('#yfb'),t,'bad')}
+};
+newQ();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

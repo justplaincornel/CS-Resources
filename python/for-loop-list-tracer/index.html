@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For-Loop List Tracer · Computer Science with Mr Cornel</title>
+<meta name="description" content="Step through a Python for loop over a list, watching the loop variable, a running total and the output.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.activity label{font-weight:600}
+.activity select,.activity input[type=text]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
+.activity .custom{margin-top:10px}
+.activity .custom input{width:min(100%,420px)}
+.activity .note{font-size:14px;color:var(--mut)}
+.activity .msg{min-height:1.2em;color:var(--bad);margin-top:4px}
+.activity button:disabled{opacity:.5;cursor:default}
+.activity .grid{display:grid;grid-template-columns:1.2fr 1fr;gap:12px}
+@media (max-width:700px){.activity .grid{grid-template-columns:1fr}}
+.activity .code{background:#1f2533;color:#e6e9f0;border-radius:8px;padding:8px 0;font:15px/1.7 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto}
+.activity .code .ln{display:block;padding:0 12px;white-space:pre;border-left:4px solid transparent}
+.activity .code .ln .no{display:inline-block;width:1.8em;color:#7d8aa3}
+.activity .code .ln.on{background:#3b4a6b;border-left-color:var(--hi)}
+.activity .boxes{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 0}
+.activity .b{display:flex;flex-direction:column;align-items:center;min-width:62px}
+.activity .b .ar{height:22px;font-size:20px;line-height:22px;color:#c98a00;visibility:hidden}
+.activity .b.on .ar{visibility:visible}
+.activity .b .v{border:2px solid #9fb3d6;background:#fff;border-radius:8px;padding:8px 8px;min-width:62px;text-align:center;font:15px ui-monospace,Menlo,Consolas,monospace}
+.activity .b.on .v{background:var(--hi);border-color:#c98a00;font-weight:700}
+.activity .b.done .v{background:#eef1f6;color:#7d8aa3}
+.activity .b .i{font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+.activity table{border-collapse:collapse;width:100%;font-size:15px}
+.activity th,.activity td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+.activity th{background:var(--bg);width:45%}
+.activity td{font-family:ui-monospace,Menlo,Consolas,monospace}
+.activity td.chg{background:#fff4d6;font-weight:700}
+.activity .out{background:#1f2533;color:#e6e9f0;border-radius:8px;padding:8px 12px;font:15px/1.6 ui-monospace,Menlo,Consolas,monospace;min-height:5em;white-space:pre-wrap}
+.activity .out .lab{color:#8fa3c4}
+.activity .out .new{color:#b9f6ca;font-weight:700}
+.activity .say{background:#fff8e6;border:2px solid var(--hi);border-radius:10px;padding:8px 12px;min-height:2.6em;margin-top:10px}
+.activity h3{margin:0 0 6px;font-size:16px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/" aria-current="page">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../python/">Python practice</a></p>
+<h1>For-Loop List Tracer</h1>
+<p class="lead">A for loop over a list visits every item in turn. I made this tracer so you can see which item the loop holds at each step and how a running total grows.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>Choose a program, or make your own list of numbers.</li>
+      <li>Press <b>Step</b> to run one line at a time.</li>
+      <li>Follow the arrow: it points at the item the loop variable holds now.</li>
+      <li>Watch the variables and the output.</li>
+      <li>Predict the final total before you press <b>Run to the end</b>.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="For-Loop List Tracer">
+<div class="card">
+    <div class="row">
+      <label for="prog">Program</label>
+      <select id="prog">
+        <option value="scores">1 · scores – print each score and add up a total</option>
+        <option value="names">2 · names – print each name</option>
+        <option value="own">3 · My own list of numbers</option>
+      </select>
+    </div>
+    <div class="custom" id="customBox" hidden>
+      <label for="own">Your numbers, separated by commas (2 to 8 whole numbers)</label><br>
+      <input type="text" id="own" placeholder="e.g. 12, 7, 30, 5" autocomplete="off">
+      <button class="btn" id="useOwn">Use my list</button>
+      <div class="msg" id="msg" aria-live="polite"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn go" id="step">Step ▶</button>
+      <button class="btn" id="runAll">Run to the end</button>
+      <button class="btn" id="reset">Reset</button>
+      <span class="note" id="count"></span>
+    </div>
+    <div class="say" id="say" aria-live="polite"></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>The code</h3>
+      <div class="code" id="code"></div>
+      <h3 style="margin-top:12px">The list</h3>
+      <div class="boxes" id="boxes" aria-label="The list drawn as boxes"></div>
+      <div class="note">The arrow ▼ points at the item the loop variable holds now.</div>
+    </div>
+    <div>
+      <div class="card">
+        <h3>Variables</h3>
+        <table><tbody id="vars"></tbody></table>
+      </div>
+      <div class="card">
+        <h3>Output</h3>
+        <div class="out" id="out" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Python practice</a></p>
+<script>
+// ~ sageata arata elementul pe care il tine acum variabila buclei
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function pyStr(s){return '"'+s+'"';}
+var P={
+  scores:{list:"scores",v:"score",items:[78,92,64,88,71],total:true,str:false},
+  names:{list:"names",v:"name",items:["Ana","Ben","Chen"],total:false,str:true},
+  own:{list:"my_list",v:"number",items:[12,7,30,5],total:true,str:false}
+};
+var cur,lines,steps,pos;
+function lit(p,x){return p.str?pyStr(x):String(x);}
+function build(p){
+  var L=[];
+  L.push(p.list+" = ["+p.items.map(function(x){return lit(p,x);}).join(", ")+"]");
+  if(p.total)L.push("total = 0");
+  L.push("for "+p.v+" in "+p.list+":");
+  L.push("    print("+p.v+")");
+  if(p.total)L.push("    total = total + "+p.v);
+  if(p.total)L.push('print("Total:", total)');
+  else L.push('print("Done")');
+  return L;
+}
+function makeSteps(p){
+  var S=[],st={item:null,idx:-1,total:p.total?null:undefined,times:0,out:[]};
+  var lnList=1,lnTot=p.total?2:0,lnFor=p.total?3:2,lnPrint=lnFor+1,lnAdd=p.total?lnFor+2:0,lnEnd=p.total?6:4;
+  function snap(ln,say,chg,newOut){S.push({ln:ln,say:say,chg:chg||[],newOut:!!newOut,item:st.item,idx:st.idx,total:st.total,times:st.times,out:st.out.slice(),ended:st.ended});}
+  snap(lnList,"Line "+lnList+" makes the list "+p.list+". It has "+p.items.length+" items.",[]);
+  if(p.total){st.total=0;snap(lnTot,"Line 2 makes total and sets it to 0. The accumulator starts empty.",["total"]);}
+  p.items.forEach(function(x,i){
+    st.item=x;st.idx=i;st.times=i+1;
+    snap(lnFor,"Line "+lnFor+": the loop takes the next item. "+p.v+" = "+lit(p,x)+". This is time round "+(i+1)+".",[p.v,"times"]);
+    st.out.push(String(x));
+    snap(lnPrint,"Line "+lnPrint+" prints "+p.v+", so "+x+" appears in the output.",[],true);
+    if(p.total){
+      var old=st.total;st.total=old+x;
+      snap(lnAdd,"Line "+lnAdd+": total = "+old+" + "+x+" = "+st.total+".",["total"]);
+    }
+  });
+  st.item=st.item;st.ended=true;
+  snap(lnFor,"Line "+lnFor+": there are no more items in "+p.list+". The loop stops after "+p.items.length+" times round.",[]);
+  st.out.push(p.total?"Total: "+st.total:"Done");
+  snap(lnEnd,"Line "+lnEnd+" runs once, after the loop. "+(p.total?"It prints the final total.":"It prints Done.")+" The program has finished.",[],true);
+  return S;
+}
+function load(key){
+  cur=P[key];lines=build(cur);steps=makeSteps(cur);pos=-1;render();
+}
+function render(){
+  var s=pos>=0?steps[pos]:null;
+  $("code").innerHTML=lines.map(function(t,i){
+    return '<span class="ln'+(s&&s.ln===i+1?" on":"")+'"><span class="no">'+(i+1)+"</span>"+esc(t)+"</span>";
+  }).join("");
+  var bx=$("boxes");bx.innerHTML="";
+  cur.items.forEach(function(x,i){
+    var cls="b";
+    if(s&&s.idx===i&&!s.ended)cls+=" on";
+    else if(s&&(s.idx>i||s.ended&&s.idx>=i))cls+=" done";
+    var d=document.createElement("div");d.className=cls;
+    d.innerHTML='<span class="ar">▼</span><span class="v"></span><span class="i">'+i+"</span>";
+    d.querySelector(".v").textContent=cur.str?pyStr(x):x;bx.appendChild(d);
+  });
+  var rows=[[cur.v+" (loop variable)",cur.v,s&&s.item!=null?lit(cur,s.item):"–"]];
+  if(cur.total)rows.push(["total (accumulator)","total",s&&s.total!=null?String(s.total):"–"]);
+  rows.push(["times round","times",s?String(s.times):"0"]);
+  $("vars").innerHTML=rows.map(function(r){
+    var on=s&&s.chg.indexOf(r[1])>=0;
+    return "<tr><th>"+esc(r[0])+'</th><td class="'+(on?"chg":"")+'">'+esc(r[2])+"</td></tr>";
+  }).join("");
+  if(!s||!s.out.length){$("out").innerHTML='<span class="lab"># Nothing printed yet.</span>';}
+  else{
+    $("out").innerHTML=s.out.map(function(o,i){
+      return (s.newOut&&i===s.out.length-1)?'<span class="new">'+esc(o)+"</span>":esc(o);
+    }).join("\n");
+  }
+  $("say").textContent=s?s.say:"Press Step to run the first line. Before each step, say what you think will happen.";
+  $("count").textContent=s?"Step "+(pos+1)+" of "+steps.length:"";
+  $("step").disabled=(pos>=steps.length-1);$("runAll").disabled=(pos>=steps.length-1);
+}
+$("step").addEventListener("click",function(){if(pos<steps.length-1){pos++;render();}});
+$("runAll").addEventListener("click",function(){pos=steps.length-1;render();});
+$("reset").addEventListener("click",function(){pos=-1;render();});
+$("prog").addEventListener("change",function(){
+  var v=$("prog").value;$("customBox").hidden=(v!=="own");$("msg").textContent="";load(v);
+});
+$("useOwn").addEventListener("click",function(){
+  $("msg").textContent="";
+  var parts=$("own").value.replace(/[−–—]/g,"-").split(",").map(function(s){return s.trim();}).filter(function(s){return s.length;});
+  if(parts.length<2||parts.length>8){$("msg").textContent="Type 2 to 8 numbers, with commas between them.";return;}
+  for(var i=0;i<parts.length;i++){if(!/^-?\d{1,6}$/.test(parts[i])){$("msg").textContent="\""+parts[i]+"\" is not a whole number. Use numbers like 12 or -3.";return;}}
+  P.own.items=parts.map(function(s){return parseInt(s,10);});load("own");
+});
+$("own").addEventListener("keydown",function(e){if(e.key==="Enter")$("useOwn").click();});
+load("scores");
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

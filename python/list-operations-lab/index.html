@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>List Operations Lab · Computer Science with Mr Cornel</title>
+<meta name="description" content="Practise Python append() and remove() on a list drawn as boxes, including the error when a value is missing.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.activity label{font-weight:600}
+.activity select,.activity input[type=text]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
+.activity input#val{font:20px ui-monospace,Menlo,Consolas,monospace;width:180px;border:2px solid var(--line);border-radius:8px}
+.activity .custom{margin-top:10px}
+.activity .custom input{width:min(100%,520px)}
+.activity .note{font-size:14px;color:var(--mut)}
+.activity pre.code{margin:10px 0 0;background:#1f2533;color:#e6e9f0;border-radius:8px;padding:10px 14px;font:15px ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+.activity .boxes{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px;min-height:76px}
+.activity .b{display:flex;flex-direction:column;align-items:center;min-width:76px;transition:opacity .35s,transform .35s}
+.activity .b .i{font:700 15px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+.activity .b .v{border:2px solid #9fb3d6;background:#fff;border-radius:8px;padding:10px 8px;min-width:76px;text-align:center;font:15px ui-monospace,Menlo,Consolas,monospace;margin:3px 0;word-break:break-word}
+.activity .b.new .v{background:#dff3e6;border-color:var(--ok)}
+.activity .b.gone{opacity:0;transform:scale(.6)}
+.activity .b.gone .v{background:#fde3e0;border-color:var(--bad)}
+.activity .b.enter{opacity:0;transform:translateY(-14px)}
+.activity .empty{color:var(--mut);font-style:italic;padding:18px 4px}
+.activity .len{font-size:17px;margin-top:6px}
+.activity .len code{background:var(--bg);border-radius:5px;padding:1px 6px}
+.activity button.btn.code{font-family:ui-monospace,Menlo,Consolas,monospace}
+.activity button.btn.rm{background:#8a3b12;border-color:#8a3b12}
+.activity button:disabled{opacity:.5;cursor:default}
+.activity .msg{min-height:1.4em;margin-top:6px;color:var(--bad)}
+.activity .hist{background:#1f2533;color:#e6e9f0;border-radius:8px;padding:10px 14px;font:15px/1.6 ui-monospace,Menlo,Consolas,monospace;min-height:4em;max-height:260px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.activity .hist .lab{color:#8fa3c4}
+.activity .hist .err{color:#ff8a80;font-weight:700}
+.activity .hist .res{color:#b9f6ca}
+.activity h3{margin:0 0 8px;font-size:16px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/" aria-current="page">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../python/">Python practice</a></p>
+<h1>List Operations Lab</h1>
+<p class="lead">append() and remove() change a list, but in different ways. I made this lab so you can run them one at a time and see exactly what happens to every box.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>Choose a list, or make your own.</li>
+      <li>Type a value and press <b>append( )</b> or <b>remove( )</b>.</li>
+      <li>Watch the boxes and their indexes change.</li>
+      <li>Try to remove a value that is not in the list. Read the error.</li>
+      <li>Read the history to see every line you ran.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="List Operations Lab">
+<div class="card">
+    <div class="row">
+      <label for="preset">List</label>
+      <select id="preset">
+        <option value="bag">bag</option>
+        <option value="colours">colours</option>
+        <option value="own">Make your own</option>
+      </select>
+      <button class="btn" id="reset">Reset</button>
+    </div>
+    <div class="custom" id="customBox" hidden>
+      <label for="own">Your items, separated by commas (up to 8)</label><br>
+      <input type="text" id="own" placeholder="e.g. apple, bread, milk" autocomplete="off">
+      <button class="btn" id="useOwn">Use my list</button>
+      <div class="note">Your list is called <code>my_list</code>. Nothing is saved.</div>
+    </div>
+    <pre class="code" id="listCode"></pre>
+    <div class="note">The blue numbers are the indexes. They always start at 0.</div>
+    <div class="boxes" id="boxes" aria-label="The list drawn as boxes"></div>
+    <div class="len" id="len" aria-live="polite"></div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <label for="val">Value</label>
+      <input id="val" type="text" autocomplete="off" placeholder="e.g. glue" maxlength="20">
+      <button class="btn go code" id="app">append( )</button>
+      <button class="btn go code rm" id="rem">remove( )</button>
+    </div>
+    <div class="note">append adds the value at the END. remove takes out the FIRST box with that value; the others move up.</div>
+    <div class="msg" id="msg" aria-live="polite"></div>
+  </div>
+
+  <div class="card">
+    <h3>History – every line you ran</h3>
+    <div class="hist" id="hist" aria-live="polite"></div>
+  </div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Python practice</a></p>
+<script>
+// ~ remove scoate doar prima cutie cu valoarea aceea
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var PRESETS={bag:["pen","ruler"],colours:["red","green","blue"]};
+var MAX=12;
+var name="bag",start=PRESETS.bag.slice(),items=start.slice(),busy=false,gen=0;
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function pyStr(s){return '"'+String(s).replace(/\\/g,"\\\\").replace(/"/g,'\\"')+'"';}
+function pyRepr(s){return "'"+String(s).replace(/\\/g,"\\\\").replace(/'/g,"\\'")+"'";}
+function listRepr(a){return "["+a.map(pyRepr).join(", ")+"]";}
+function draw(mark){
+  $("listCode").textContent=name+" = ["+start.map(pyStr).join(", ")+"]";
+  var bx=$("boxes");bx.innerHTML="";
+  if(!items.length){bx.innerHTML='<div class="empty">The list is empty: []</div>';}
+  items.forEach(function(v,i){
+    var d=document.createElement("div");d.className="b"+(mark===i?" new enter":"");
+    d.innerHTML='<span class="i">'+i+'</span><span class="v"></span>';
+    d.querySelector(".v").textContent=v;bx.appendChild(d);
+  });
+  if(mark!=null){var nb=bx.children[mark];if(nb){void nb.offsetWidth;nb.classList.remove("enter");}}
+  $("len").innerHTML="<code>len("+esc(name)+")</code> is <b>"+items.length+"</b>";
+}
+function line(code,result,isErr){
+  var h=$("hist");
+  if(h.querySelector(".start"))h.innerHTML="";
+  h.innerHTML+='<span class="lab">&gt;&gt;&gt; </span>'+esc(code)+"\n"+(isErr?'<span class="err">'+esc(result)+"</span>":'<span class="res">'+esc(result)+"</span>")+"\n";
+  h.scrollTop=h.scrollHeight;
+}
+function startHist(){$("hist").innerHTML='<span class="lab start"># '+esc(name)+" = "+esc(listRepr(items))+"   (len "+items.length+")</span>\n";}
+function getVal(){
+  var v=$("val").value.trim();
+  if((v.charAt(0)==='"'&&v.slice(-1)==='"'||v.charAt(0)==="'"&&v.slice(-1)==="'")&&v.length>=2)v=v.slice(1,-1);
+  return v;
+}
+function doAppend(){
+  if(busy)return;$("msg").textContent="";
+  var v=getVal();if(v===""){$("msg").textContent="Type a value first.";return;}
+  if(items.length>=MAX){$("msg").textContent="This page stops at "+MAX+" items. Remove one, or press Reset.";return;}
+  items.push(v);draw(items.length-1);
+  line(name+".append("+pyStr(v)+")",listRepr(items)+"   len "+items.length,false);
+}
+function doRemove(){
+  if(busy)return;$("msg").textContent="";
+  var v=getVal();if(v===""){$("msg").textContent="Type a value first.";return;}
+  var k=items.indexOf(v),code=name+".remove("+pyStr(v)+")";
+  if(k<0){line(code,"ValueError: list.remove(x): x not in list",true);$("msg").textContent=pyStr(v)+" is not in the list, so Python stops with an error.";return;}
+  busy=true;var g=gen;
+  var box=$("boxes").children[k];box.classList.add("gone");
+  setTimeout(function(){
+    if(g!==gen)return;
+    items.splice(k,1);draw(null);busy=false;
+    line(code,listRepr(items)+"   len "+items.length,false);
+  },380);
+}
+function reset(){gen++;items=start.slice();busy=false;$("msg").textContent="";draw(null);startHist();}
+$("app").addEventListener("click",doAppend);
+$("rem").addEventListener("click",doRemove);
+$("val").addEventListener("keydown",function(e){if(e.key==="Enter")doAppend();});
+$("val").addEventListener("input",function(){
+  var v=getVal();
+  $("app").textContent="append("+(v?pyStr(v):" ")+")";
+  $("rem").textContent="remove("+(v?pyStr(v):" ")+")";
+});
+$("reset").addEventListener("click",reset);
+$("preset").addEventListener("change",function(){
+  var p=$("preset").value;$("customBox").hidden=(p!=="own");
+  if(p!=="own"){name=p;start=PRESETS[p].slice();reset();}
+});
+$("useOwn").addEventListener("click",function(){
+  var a=$("own").value.split(",").map(function(s){return s.trim().slice(0,20);}).filter(function(s){return s.length;});
+  if(!a.length){$("msg").textContent="Type at least one item, with commas between items.";return;}
+  if(a.length>8){a=a.slice(0,8);}
+  name="my_list";start=a;reset();
+  if($("own").value.split(",").filter(function(s){return s.trim();}).length>8)$("msg").textContent="Only the first 8 items are used.";
+});
+$("own").addEventListener("keydown",function(e){if(e.key==="Enter")$("useOwn").click();});
+reset();
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image Formats Lab · Computer Science with Mr Cornel</title>
+<meta name="description" content="Save the same picture as JPEG, PNG and GIF, compare file sizes, look closely for damage, and choose the right format.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .dia{width:100%;height:auto;display:block}
+.activity .dia text{font-family:var(--font);fill:var(--ink)}
+.activity .gate rect{fill:var(--surface);stroke:var(--head);stroke-width:3}
+.activity .gate text{font-weight:800;font-size:17px;text-anchor:middle}
+.activity .wire{fill:none;stroke-width:5;stroke-linecap:round}
+.activity .wire.off{stroke:var(--lamp-off)}
+.activity .wire.on{stroke:var(--lamp)}
+.activity .swg{cursor:pointer}
+.activity .swg rect{fill:var(--surface);stroke:var(--line);stroke-width:3}
+.activity .swg.on rect{fill:var(--lamp);stroke:var(--lamp)}
+.activity .swg text{font:800 17px var(--mono);text-anchor:middle}
+.activity .lampc{fill:var(--lamp-off);stroke:var(--line);stroke-width:3}
+.activity .lampc.on{fill:var(--lamp);stroke:var(--lamp)}
+.activity .lamptx{font:800 20px var(--mono);text-anchor:middle;fill:#fff}
+.activity .lamptx.on{fill:#1B2430}
+.activity .olbl{font-weight:800;font-size:13px;letter-spacing:.06em}
+.activity .grp{fill:none;stroke:var(--line);stroke-width:2;stroke-dasharray:6 6}
+.activity .wl{font:700 13px var(--mono)}
+.activity .pics{display:flex;gap:8px;flex-wrap:wrap}
+.activity .view{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+@media (max-width:620px){.activity .view{grid-template-columns:1fr}}
+.activity canvas{max-width:100%;height:auto;display:block;border-radius:4px;border:1px solid var(--line)}
+.activity canvas.zoom{image-rendering:pixelated;image-rendering:crisp-edges}
+.activity .prev{cursor:crosshair}
+.activity .size{font:800 22px var(--mono)}
+.activity .cmp{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.activity .cell5{border:1.5px solid var(--line);border-radius:6px;padding:6px;display:flex;flex-direction:column;gap:4px;background:var(--surface)}
+.activity .cell5 .t{font-weight:800}
+.activity .cell5 .s{font:700 14px var(--mono)}
+.activity .cell5.sel{border-color:var(--head);box-shadow:0 0 0 2px var(--head) inset}
+.activity .tag2{font-size:12px;font-weight:700;border-radius:4px;padding:1px 6px;align-self:flex-start}
+.activity .tag2.ll{background:var(--good-bg);color:var(--good)}
+.activity .tag2.ly{background:var(--warn-bg);color:var(--warn)}
+.activity .q{font-size:17px;font-weight:600}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/" aria-current="page">Data representation</a></li>
+        <li><a href="../../computer-systems/">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../data-representation/">Data representation</a></p>
+<h1>Image Formats Lab</h1>
+<p class="lead">The same picture can be saved in very different ways. I made this lab so you can save a photo and a drawing as JPEG, PNG and GIF, measure the sizes and look closely for damage.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>On <b>JPEG quality slider</b>, move the slider down slowly. Watch the size and the close-up.</li>
+      <li>Click the picture to move the blue box to another part.</li>
+      <li>On <b>Compare five files</b>, pick every close-up that looks exactly like the original, then press <b>Check</b>.</li>
+      <li>On <b>Choose a format</b>, pick the best format for each picture and read the reason.</li>
+      <li>Your browser measures the sizes as it saves each picture, so other programs will give different numbers, but the pattern is the same.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Image Formats Lab">
+<div class="app">
+<div class="tabs" role="tablist" aria-label="Activities">
+<button role="tab" data-p="p1" id="t1">1 · JPEG quality slider</button><button role="tab" data-p="p2" id="t2">2 · Compare five files</button><button role="tab" data-p="p3" id="t3">3 · Choose a format</button></div>
+
+<section id="p1" class="card" role="tabpanel" aria-labelledby="t1">
+ <div class="row"><span class="lbl">Picture</span><span class="pics"><button class="btn sm" data-pic="photo" aria-pressed="true">Photo: desert sunset</button><button class="btn sm" data-pic="draw" aria-pressed="false">Drawing: flat-colour logo</button></span></div>
+ <label class="lbl" for="q">JPEG quality: <span id="qv" class="mono" style="font-size:16px;color:var(--ink)">75</span></label>
+ <input type="range" id="q" min="1" max="100" value="75" aria-describedby="sz">
+ <div class="view">
+  <div><div class="lbl">The whole picture (tap to move the blue box)</div><canvas id="prev" class="prev" aria-label="Whole picture"></canvas></div>
+  <div><div class="lbl">Inside the blue box, 4 times bigger</div><canvas id="zoom" class="zoom" width="320" height="240" aria-label="Close-up"></canvas></div>
+ </div>
+ <p class="rule" id="sz" aria-live="polite"></p>
+ <p class="note">Find the breaking point: move the slider down slowly. At what quality do you first see blocks or blurry edges in the close-up?</p>
+ <div class="row"><button class="btn" id="resave">Edit and save as JPEG again — 10 times</button><button class="btn" id="resaveReset" hidden>Back to one save</button></div>
+ <p class="fb" id="rfb" role="status"></p>
+</section>
+
+<section id="p2" class="card" role="tabpanel" aria-labelledby="t2" hidden>
+ <div class="row"><span class="lbl">Picture</span><span class="pics"><button class="btn sm" data-pic2="photo" aria-pressed="true">Photo</button><button class="btn sm" data-pic2="draw" aria-pressed="false">Drawing</button></span><button class="btn sm" id="sort">Sort by size</button></div>
+ <p class="note">The same close-up, saved five ways, 4 times bigger. Tap every close-up that looks EXACTLY like the original, then press Check.</p>
+ <div class="cmp" id="cmp"></div>
+ <div class="row"><button class="btn go" id="c2">Check</button></div>
+ <p class="fb" id="fb2" role="status"></p>
+</section>
+
+<section id="p3" class="card" role="tabpanel" aria-labelledby="t3" hidden>
+ <p class="note">Choose a format, then read the reason.</p>
+ <p class="q" id="sq"></p>
+ <div class="opts" id="sopts"><button class="btn" data-f="JPEG">JPEG</button><button class="btn" data-f="PNG">PNG</button><button class="btn" data-f="GIF">GIF</button></div>
+ <p class="fb" id="fb3" role="status"></p>
+ <div class="row"><button class="btn" id="snext">Next picture</button><span class="note" id="sscore"></span></div></section></div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Data representation</a></p>
+<script>
+// ~ marimile sunt masurate chiar de browser cand salveaza imaginea
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+function initTabs(){const tabs=$$('[role=tab]');
+ function show(id){tabs.forEach(t=>{const on=t.dataset.p===id;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;$('#'+t.dataset.p).hidden=!on})}
+ tabs.forEach(t=>{t.onclick=()=>show(t.dataset.p);t.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const i=tabs.indexOf(t),n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];n.focus();show(n.dataset.p)}}});
+ show(tabs[0].dataset.p)}
+function say(node,text,kind){node.textContent=text;node.className='fb'+(kind?' '+kind:'')}
+function tog(el,f){el.onclick=f;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}}
+const wd=(x1,y1,x2,y2)=>{const dx=Math.max(30,(x2-x1)*.5);return `M${x1} ${y1} C${x1+dx} ${y1} ${x2-dx} ${y2} ${x2} ${y2}`};
+
+initTabs();
+
+function rng(seed){return()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648}}
+function makePhoto(){const W=480,H=320,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),im=x.createImageData(W,H),d=im.data,r=rng(7),hz=200;
+ const mix=(a,b,t)=>a+(b-a)*t;
+ for(let y=0;y<H;y++)for(let i=0;i<W;i++){let R,G,B;const k=(y*W+i)*4;
+  const dune1=hz+8*Math.sin(i/64)+5*Math.sin(i/23+1),dune2=hz+40+18*Math.sin(i/90+2)+6*Math.sin(i/31),dune3=hz+85+14*Math.sin(i/75+4);
+  if(y<dune1){const t=y/hz;
+   if(t<.62){const u=t/.62;R=mix(38,196,u);G=mix(28,82,u);B=mix(92,96,u)}else{const u=Math.min(1,(t-.62)/.38);R=mix(196,255,u);G=mix(82,176,u);B=mix(96,84,u)}
+   const dx=i-300,dy=y-178,dd=Math.sqrt(dx*dx+dy*dy);
+   if(dd<34){const e=Math.min(1,(34-dd)/3);R=mix(R,255,e);G=mix(G,236,e);B=mix(B,170,e)}
+   const gl=Math.exp(-dd/70)*.55;R=mix(R,255,gl);G=mix(G,205,gl);B=mix(B,130,gl);
+   const n=(r()-.5)*2;R+=n;G+=n;B+=n}
+  else{let base,depth;if(y<dune2){base=[196,116,62];depth=(y-dune1)/40}else if(y<dune3){base=[172,96,52];depth=(y-dune2)/45}else{base=[140,74,40];depth=(y-dune3)/40}
+   const sh=.82+.18*Math.sin(i/40+y/15),n=(r()-.5)*24;R=base[0]*sh-depth*12+n;G=base[1]*sh-depth*9+n*.8;B=base[2]*sh-depth*6+n*.6}
+  d[k]=R;d[k+1]=G;d[k+2]=B;d[k+3]=255}
+ x.putImageData(im,0,0);return c}
+function makeDrawing(){const W=360,H=240,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ x.fillStyle='#FFFFFF';x.fillRect(0,0,W,H);
+ x.fillStyle='#1F3A5F';x.beginPath();x.roundRect?x.roundRect(20,20,320,200,28):x.rect(20,20,320,200);x.fill();
+ x.fillStyle='#F2B705';x.beginPath();x.arc(92,120,58,0,Math.PI*2);x.fill();
+ x.fillStyle='#2E7D32';x.fillRect(20,176,320,22);
+ x.fillStyle='#1F3A5F';x.font='bold 64px Arial, Helvetica, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('</>',92,124);
+ x.fillStyle='#FFFFFF';x.font='bold 70px Arial, Helvetica, sans-serif';x.fillText('CS',240,104);
+ x.font='bold 20px Arial, Helvetica, sans-serif';x.fillText('CODE LAB',240,152);
+ const PAL=[[255,255,255],[31,58,95],[242,183,5],[46,125,50]],im=x.getImageData(0,0,W,H),d=im.data;
+ for(let k=0;k<d.length;k+=4){let best=1e9,n=0;PAL.forEach((p,j)=>{const e=(p[0]-d[k])**2+(p[1]-d[k+1])**2+(p[2]-d[k+2])**2;if(e<best){best=e;n=j}});d[k]=PAL[n][0];d[k+1]=PAL[n][1];d[k+2]=PAL[n][2];d[k+3]=255}
+ x.putImageData(im,0,0);return c}
+const PICS={photo:{c:makePhoto(),box:[250,100]},draw:{c:makeDrawing(),box:[200,66]}};
+
+const kb=n=>(n/1000).toFixed(n<10000?1:0)+' KB';
+const b64size=u=>{const s=u.slice(u.indexOf(',')+1),p=(s.endsWith('==')?2:s.endsWith('=')?1:0);return s.length*3/4-p};
+function toCanvasFromURL(u,W,H){return new Promise(res=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(im,0,0);res(c)};im.src=u})}
+async function asJPEG(src,q){const u=src.toDataURL('image/jpeg',q/100);return{size:b64size(u),canvas:await toCanvasFromURL(u,src.width,src.height)}}
+function asPNG(src){return{size:b64size(src.toDataURL('image/png')),canvas:src}}
+
+function quantize(src){const W=src.width,H=src.height,d=src.getContext('2d').getImageData(0,0,W,H).data;
+ const px=[];for(let k=0;k<d.length;k+=16)px.push([d[k],d[k+1],d[k+2]]);
+ let boxes=[px];
+ while(boxes.length<256){let bi=-1,bs=-1,ch=0;boxes.forEach((b,i)=>{if(b.length<2)return;for(let c=0;c<3;c++){let lo=255,hi=0;for(const p of b){if(p[c]<lo)lo=p[c];if(p[c]>hi)hi=p[c]}const s=(hi-lo)*Math.sqrt(b.length);if(s>bs){bs=s;bi=i;ch=c}}});
+  if(bi<0||bs<=0)break;const b=boxes[bi].sort((p,q)=>p[ch]-q[ch]),m=b.length>>1;boxes.splice(bi,1,b.slice(0,m),b.slice(m))}
+ const pal=boxes.map(b=>{const s=[0,0,0];b.forEach(p=>{s[0]+=p[0];s[1]+=p[1];s[2]+=p[2]});return s.map(v=>Math.round(v/b.length))});
+ while(pal.length<256)pal.push([0,0,0]);
+ const cache=new Int16Array(32768).fill(-1),idx=new Uint8Array(W*H),out=document.createElement('canvas');out.width=W;out.height=H;const oc=out.getContext('2d'),oi=oc.createImageData(W,H);
+ for(let i=0,k=0;i<W*H;i++,k+=4){const key=(d[k]>>3)<<10|(d[k+1]>>3)<<5|(d[k+2]>>3);let n=cache[key];
+  if(n<0){let best=1e9;for(let j=0;j<256;j++){const e=(pal[j][0]-d[k])**2+(pal[j][1]-d[k+1])**2+(pal[j][2]-d[k+2])**2;if(e<best){best=e;n=j}}cache[key]=n}
+  idx[i]=n;oi.data[k]=pal[n][0];oi.data[k+1]=pal[n][1];oi.data[k+2]=pal[n][2];oi.data[k+3]=255}
+ oc.putImageData(oi,0,0);return{pal,idx,W,H,canvas:out}}
+function gifBytes(q){const {pal,idx,W,H}=q,o=[];const w16=v=>{o.push(v&255,v>>8&255)};
+ 'GIF89a'.split('').forEach(ch=>o.push(ch.charCodeAt(0)));w16(W);w16(H);o.push(0xF7,0,0);pal.forEach(p=>o.push(p[0],p[1],p[2]));
+ o.push(0x2C);w16(0);w16(0);w16(W);w16(H);o.push(0);
+ const min=8;o.push(min);
+ const clear=256,eoi=257;let size=min+1,next=258,dict=new Map(),bits=0,nb=0,block=[];
+ const emit=c=>{bits|=c<<nb;nb+=size;while(nb>=8){block.push(bits&255);bits>>>=8;nb-=8;if(block.length===255){o.push(255,...block);block=[]}}};
+ emit(clear);let cur=idx[0];
+ for(let i=1;i<idx.length;i++){const k=idx[i],key=cur*256+k,f=dict.get(key);
+  if(f!==undefined){cur=f;continue}
+  emit(cur);
+  if(next<4096){dict.set(key,next++);if(next>(1<<size)&&size<12)size++}
+  else{emit(clear);dict=new Map();size=min+1;next=258}
+  cur=k}
+ emit(cur);emit(eoi);if(nb>0)block.push(bits&255);if(block.length)o.push(block.length,...block);o.push(0,0x3B);
+ return new Uint8Array(o)}
+const GIFS={};
+function asGIF(name){if(!GIFS[name]){const q=quantize(PICS[name].c),b=gifBytes(q);GIFS[name]={size:b.length,canvas:q.canvas,bytes:b}}return GIFS[name]}
+
+const ZW=80,ZH=60;
+function drawZoom(dst,src,bx,by){const z=dst.getContext('2d');z.imageSmoothingEnabled=false;z.drawImage(src,bx,by,ZW,ZH,0,0,dst.width,dst.height)}
+function drawPrev(src,bx,by){const p=$('#prev');p.width=src.width;p.height=src.height;const x=p.getContext('2d');x.drawImage(src,0,0);x.strokeStyle='#1F5FBF';x.lineWidth=4;x.strokeRect(bx,by,ZW,ZH)}
+
+let pic='photo',busy=false,pending=false,resaved=null;
+function err(a,b){const x=a.getContext('2d').getImageData(0,0,a.width,a.height).data,y=b.getContext('2d').getImageData(0,0,a.width,a.height).data;let t=0;for(let i=0;i<x.length;i+=4)t+=Math.abs(x[i]-y[i])+Math.abs(x[i+1]-y[i+1])+Math.abs(x[i+2]-y[i+2]);return(t/(x.length/4)/3).toFixed(2)}
+async function render1(){if(busy){pending=true;return}busy=true;
+ const P=PICS[pic],q=+$('#q').value;$('#qv').textContent=q;
+ const j=await asJPEG(P.c,q),png=asPNG(P.c),src=resaved||j;
+ drawPrev(src.canvas,...P.box);drawZoom($('#zoom'),src.canvas,...P.box);
+ const raw=P.c.width*P.c.height*3;
+ $('#sz').innerHTML=resaved?`After 10 saves at quality ${q}: <span class="size">${kb(resaved.size)}</span>. Average colour error per pixel, compared with the original: one save <b class="mono">${err(P.c,j.canvas)}</b> · ten saves <b class="mono">${err(P.c,resaved.canvas)}</b> (0 = perfect).`:
+  `JPEG quality ${q}: <span class="size">${kb(j.size)}</span> · lossless PNG: <b class="mono">${kb(png.size)}</b> · raw (${P.c.width} × ${P.c.height} × 24 ÷ 8): <b class="mono">${kb(raw)}</b>. This JPEG is <b>${Math.max(1,Math.round(j.size/png.size*100))}%</b> of the PNG size.`;
+ busy=false;if(pending){pending=false;render1()}}
+$('#q').oninput=()=>{resaved=null;$('#resaveReset').hidden=true;say($('#rfb'),'');render1()};
+$$('[data-pic]').forEach(b=>b.onclick=()=>{pic=b.dataset.pic;$$('[data-pic]').forEach(x=>x.setAttribute('aria-pressed',x===b));resaved=null;$('#resaveReset').hidden=true;say($('#rfb'),'');render1()});
+$('#prev').onclick=e=>{const p=$('#prev'),r=p.getBoundingClientRect(),sx=p.width/r.width,P=PICS[pic];
+ P.box=[Math.max(0,Math.min(p.width-ZW,Math.round((e.clientX-r.left)*sx-ZW/2))),Math.max(0,Math.min(p.height-ZH,Math.round((e.clientY-r.top)*sx-ZH/2)))];render1();if(!$('#p2').hidden)render2()};
+$('#resave').onclick=async()=>{const P=PICS[pic],q=+$('#q').value;let cur=P.c,res;
+ $('#resave').disabled=true;
+ for(let g=0;g<10;g++){const c=document.createElement('canvas');c.width=cur.width;c.height=cur.height;const x=c.getContext('2d');
+  x.filter=g%2?'brightness(97%)':'brightness(103%)';x.drawImage(cur,0,0);x.filter='none';
+  res=await asJPEG(c,q);cur=res.canvas}
+ resaved=res;$('#resave').disabled=false;$('#resaveReset').hidden=false;
+ say($('#rfb'),'Each time, the picture was made a tiny bit brighter or darker (a small edit) and saved as JPEG again, at the same quality. Look at the close-up and the error numbers: is it the same, better or worse than after one save? Why? Use the word lossy.');render1()};
+$('#resaveReset').onclick=()=>{resaved=null;$('#resaveReset').hidden=true;say($('#rfb'),'');render1()};
+
+let pic2='photo',sorted=false,picked=new Set(),files=[];
+async function render2(){const P=PICS[pic2];
+ const f=[{k:'PNG',t:'A · PNG',ll:true,...asPNG(P.c)}];
+ for(const [k,q] of [['J90',90],['J50',50],['J10',10]])f.push({k,t:`${'BCD'[[90,50,10].indexOf(q)]} · JPEG ${q}`,ll:false,...await asJPEG(P.c,q)});
+ const g=asGIF(pic2);f.push({k:'GIF',t:'E · GIF',ll:true,gif:true,size:g.size,canvas:g.canvas});
+ files=sorted?[...f].sort((a,b)=>a.size-b.size):f;
+ $('#cmp').innerHTML=files.map((x,i)=>`<button class="cell5 ${picked.has(x.k)?'sel':''}" data-k="${x.k}" aria-pressed="${picked.has(x.k)}"><span class="t">${x.t}</span><canvas class="zoom" width="240" height="180" data-z="${i}"></canvas><span class="s">${kb(x.size)}</span><span class="tag2 ${x.ll?'ll':'ly'}">${x.gif?'lossless, but 256 colours':x.ll?'lossless':'lossy'}</span></button>`).join('');
+ files.forEach((x,i)=>drawZoom($(`[data-z="${i}"]`),x.canvas,...P.box));
+ $$('#cmp [data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;picked.has(k)?picked.delete(k):picked.add(k);b.classList.toggle('sel');b.setAttribute('aria-pressed',picked.has(k));say($('#fb2'),'')})}
+$$('[data-pic2]').forEach(b=>b.onclick=()=>{pic2=b.dataset.pic2;$$('[data-pic2]').forEach(x=>x.setAttribute('aria-pressed',x===b));picked.clear();say($('#fb2'),'');render2()});
+$('#sort').onclick=()=>{sorted=!sorted;$('#sort').textContent=sorted?'Original order':'Sort by size';render2()};
+$('#c2').onclick=()=>{
+ const P=PICS[pic2],orig=P.c.getContext('2d').getImageData(...P.box,ZW,ZH).data;
+ const same=files.filter(x=>{const d=x.canvas.getContext('2d').getImageData(...P.box,ZW,ZH).data;for(let i=0;i<d.length;i++)if(d[i]!==orig[i])return false;return true}).map(x=>x.k);
+ const ok=same.length===picked.size&&same.every(k=>picked.has(k));
+ const names={PNG:'A (PNG)',J90:'B (JPEG 90)',J50:'C (JPEG 50)',J10:'D (JPEG 10)',GIF:'E (GIF)'};
+ say($('#fb2'),(ok?'Yes. ':'Not quite. ')+`Only ${same.map(k=>names[k]).join(' and ')} ${same.length>1?'are':'is'} exactly the same as the original, pixel for pixel. `+(pic2==='photo'?'JPEG throws detail away (lossy). The GIF keeps every pixel it stores, but it can only store 256 colours, so a smooth sky turns into stripes.':(same.includes('GIF')?'This drawing uses only 4 flat colours, so the GIF loses nothing. ':'')+'JPEG blurs the sharp edges and adds speckles of new colours. Compare the sizes: is the JPEG 50 really smaller than the PNG?'),ok?'good':'bad')};
+
+const SC=[
+ {q:'A photo of the school football team for the online newsletter.',a:['JPEG'],why:'It is a photo with millions of colours. JPEG (lossy) makes the file many times smaller, and at a good quality nobody will see the damage.'},
+ {q:'A diagram of a logic circuit with thin lines and small labels, for your revision notes.',a:['PNG'],why:'Thin lines and text have sharp edges. PNG is lossless, so the edges stay sharp. JPEG would blur them.'},
+ {q:'A tiny spinning “loading” icon that uses three flat colours.',a:['GIF'],why:'It is an animation with very few colours. GIF can animate, and three colours fit easily into its 256.'},
+ {q:'A medical X-ray picture where no detail may ever be lost.',a:['PNG'],why:'No detail may be lost, so it must be lossless. PNG keeps every pixel and millions of colours.'},
+ {q:'A sunset photo for a website that must load quickly on slow internet.',a:['JPEG'],why:'A photo with smooth colours: JPEG at a medium quality is small and still looks good. A GIF would turn the sky into stripes.'},
+ {q:'The school logo with five flat colours, for the top of a web page.',a:['PNG','GIF'],why:'Flat colours and sharp edges: a lossless format keeps the logo crisp. PNG is the usual choice; GIF also works because five colours fit into 256.'}];
+let order=[...SC.keys()].sort(()=>Math.random()-.5),si=0,score=0,answered=false;
+function showQ(){const s=SC[order[si]];$('#sq').textContent=`${si+1} of ${SC.length}: ${s.q}`;answered=false;$$('#sopts [data-f]').forEach(b=>{b.disabled=false;b.classList.remove('on')});say($('#fb3'),'');$('#snext').textContent=si===SC.length-1?'Start again':'Next picture';$('#sscore').textContent=`Score: ${score}`}
+$$('#sopts [data-f]').forEach(b=>b.onclick=()=>{if(answered)return;answered=true;const s=SC[order[si]],ok=s.a.includes(b.dataset.f);if(ok)score++;b.classList.add('on');
+ say($('#fb3'),(ok?'Good choice. ':`I would choose ${s.a.join(' or ')}. `)+s.why,ok?'good':'bad');$('#sscore').textContent=`Score: ${score}`});
+$('#snext').onclick=()=>{if(si===SC.length-1){si=0;score=0;order.sort(()=>Math.random()-.5)}else si++;showQ()};
+showQ();
+render1();
+$('#t2').addEventListener('click',()=>render2());
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

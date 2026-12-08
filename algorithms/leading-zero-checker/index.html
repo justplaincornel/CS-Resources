@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leading Zero Checker · Computer Science with Mr Cornel</title>
+<meta name="description" content="See why times need a leading zero, and follow the if-else rule that adds one.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.activity .mode{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px}
+.activity .mode label{font-weight:600;cursor:pointer}
+.activity .f{display:flex;flex-direction:column;gap:3px}
+.activity .f label{font-weight:600;font-size:14px}
+.activity input[type=text]{font:22px ui-monospace,Menlo,Consolas,monospace;width:110px;padding:6px 8px;border:2px solid var(--line);border-radius:8px}
+.activity input#total{width:170px}
+.activity .msg{min-height:1.4em;margin-top:8px;color:var(--bad)}
+.activity .note{font-size:14px;color:var(--mut)}
+.activity .disp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.activity .disp{grid-template-columns:1fr}}
+.activity .clock{border-radius:10px;padding:12px;text-align:center}
+.activity .clock h3{margin:0 0 6px;font-size:16px}
+.activity .clock .t{font:700 44px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:1px}
+.activity .no{background:#fff4f2;border:2px solid #f0c4bd}
+.activity .yes{background:#eef8f1;border:2px solid #b9dfc6}
+.activity .no .miss{color:var(--bad);text-decoration:underline wavy var(--bad);text-underline-offset:6px}
+.activity .yes .t{color:var(--ok)}
+.activity .clock .sub{font-size:14px;color:var(--mut);margin-top:4px}
+.activity table{border-collapse:collapse;width:100%;margin-top:10px;font-size:15px}
+.activity th,.activity td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+.activity th{background:var(--bg)}
+.activity td.m{font-family:ui-monospace,Menlo,Consolas,monospace}
+.activity .rule{background:#fff8e6;border:2px solid var(--hi);border-radius:10px;padding:10px 12px;font-size:18px}
+.activity .rule b{display:block;font-size:14px;color:#8a6d00;margin-bottom:2px}
+.activity .grey{font-size:13px;color:#8b93a3;margin-top:8px}
+.activity .grey code{font-family:ui-monospace,Menlo,Consolas,monospace}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/">Computer systems</a></li>
+        <li><a href="../../algorithms/" aria-current="page">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../algorithms/">Algorithms</a></p>
+<h1>Leading Zero Checker</h1>
+<p class="lead">A clock that shows 14:7:3 looks wrong. I made this checker to show the small if-else rule that fixes it by adding a leading zero.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>Choose <b>Hours, minutes, seconds</b> or <b>One total of seconds</b>.</li>
+      <li>Type a time and press <b>Show the clock</b>.</li>
+      <li>Compare the clock without the rule and with the rule.</li>
+      <li>Read the table: which parts were less than 10?</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Leading Zero Checker">
+<div class="card">
+    <div class="mode" role="radiogroup" aria-label="How do you want to type the time?">
+      <label><input type="radio" name="mode" value="hms" checked> Hours, minutes, seconds</label>
+      <label><input type="radio" name="mode" value="tot"> One total of seconds</label>
+    </div>
+    <div class="row" id="hmsBox">
+      <div class="f"><label for="h">Hours (0–23)</label><input id="h" type="text" inputmode="numeric" autocomplete="off"></div>
+      <div class="f"><label for="m">Minutes (0–59)</label><input id="m" type="text" inputmode="numeric" autocomplete="off"></div>
+      <div class="f"><label for="s">Seconds (0–59)</label><input id="s" type="text" inputmode="numeric" autocomplete="off"></div>
+      <button class="btn go" id="go1">Show the clock</button>
+    </div>
+    <div class="row" id="totBox" hidden>
+      <div class="f"><label for="total">Total seconds (0–86 399)</label><input id="total" type="text" inputmode="numeric" autocomplete="off"></div>
+      <button class="btn go" id="go2">Show the clock</button>
+    </div>
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div class="note" id="split"></div>
+  </div>
+
+  <div class="card">
+    <div class="disp">
+      <div class="clock no"><h3>No rule</h3><div class="t" id="noRule">–:–:–</div><div class="sub">The numbers as they are. <span style="color:var(--bad)">Red</span> = a zero is missing.</div></div>
+      <div class="clock yes"><h3>With the rule</h3><div class="t" id="withRule">––:––:––</div><div class="sub">Every part has two digits.</div></div>
+    </div>
+    <table id="steps" aria-live="polite">
+      <thead><tr><th>Part</th><th>Value</th><th>Less than 10?</th><th>What the rule does</th><th>Shown as</th></tr></thead>
+      <tbody id="tb"><tr><td colspan="5" class="note">Type a time and press <b>Show the clock</b>.</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="rule"><b>The leading-zero rule</b>If a value is less than 10, put a 0 in front. Otherwise leave it.</div>
+    <div class="grey">Scratch words for this: <code>if … else</code> · <code>join</code></div>
+  </div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Algorithms</a></p>
+<script>
+// ~ regula: daca valoarea e mai mica decat 10, pun un 0 in fata
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var mode="hms";
+function pad(v){return v<10?"0"+v:String(v);}
+function parseWhole(s){s=String(s).trim();if(!/^\d+$/.test(s))return null;return parseInt(s,10);}
+function clearOut(){
+  $("noRule").textContent="–:–:–";$("withRule").textContent="––:––:––";
+  $("tb").innerHTML='<tr><td colspan="5" class="note">Type a time and press <b>Show the clock</b>.</td></tr>';
+  $("split").textContent="";
+}
+function show(h,m,s){
+  var parts=[["Hours",h],["Minutes",m],["Seconds",s]];
+  var no=parts.map(function(p){
+    return p[1]<10?'<span class="miss">'+p[1]+'</span>':String(p[1]);
+  }).join(":");
+  $("noRule").innerHTML=no;
+  $("withRule").textContent=parts.map(function(p){return pad(p[1]);}).join(":");
+  $("tb").innerHTML=parts.map(function(p){
+    var less=p[1]<10;
+    return "<tr><td>"+p[0]+'</td><td class="m">'+p[1]+"</td><td>"+(less?"Yes":"No")+"</td><td>"+(less?"Put a 0 in front":"Leave it")+'</td><td class="m"><b>'+pad(p[1])+"</b></td></tr>";
+  }).join("");
+}
+function runHms(){
+  $("msg").textContent="";$("split").textContent="";
+  var h=parseWhole($("h").value),m=parseWhole($("m").value),s=parseWhole($("s").value);
+  if($("h").value.trim()===""||$("m").value.trim()===""||$("s").value.trim()===""){$("msg").textContent="Type a number in all three boxes.";clearOut();return;}
+  if(h===null||m===null||s===null){$("msg").textContent="Use whole numbers only, like 7 or 14.";clearOut();return;}
+  if(h>23){$("msg").textContent="Hours go from 0 to 23.";clearOut();return;}
+  if(m>59){$("msg").textContent="Minutes go from 0 to 59.";clearOut();return;}
+  if(s>59){$("msg").textContent="Seconds go from 0 to 59.";clearOut();return;}
+  show(h,m,s);
+}
+function runTot(){
+  $("msg").textContent="";
+  var raw=$("total").value.replace(/[\s,]/g,"");
+  if(raw===""){$("msg").textContent="Type a total of seconds first.";clearOut();return;}
+  var t=parseWhole(raw);
+  if(t===null){$("msg").textContent="Use a whole number only, like 3725.";clearOut();return;}
+  if(t>86399){$("msg").textContent="That is one day or more. Use a total from 0 to 86 399.";clearOut();return;}
+  var h=Math.floor(t/3600),m=Math.floor((t%3600)/60),s=t%60;
+  show(h,m,s);
+  $("split").textContent=t+" seconds = "+h+" hours, "+m+" minutes and "+s+" seconds.";
+}
+$("go1").addEventListener("click",runHms);
+$("go2").addEventListener("click",runTot);
+["h","m","s"].forEach(function(id){$(id).addEventListener("keydown",function(e){if(e.key==="Enter")runHms();});});
+$("total").addEventListener("keydown",function(e){if(e.key==="Enter")runTot();});
+Array.prototype.forEach.call(document.querySelectorAll('input[name=mode]'),function(r){
+  r.addEventListener("change",function(){
+    mode=r.value;$("hmsBox").hidden=(mode!=="hms");$("totBox").hidden=(mode!=="tot");
+    $("msg").textContent="";clearOut();
+  });
+});
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

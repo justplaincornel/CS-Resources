@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run-Length Lab · Computer Science with Mr Cornel</title>
+<meta name="description" content="Compress black and white pictures with run-length encoding (RLE): encode, decode, and see when it helps.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .pg{display:flex;flex-direction:column;gap:2px;width:fit-content;max-width:100%}
+.activity .pr{display:flex;gap:2px;align-items:center}
+.activity .px{width:40px;height:40px;border:1.5px solid #6B7783;padding:0;cursor:pointer;flex:none}
+.activity .px.w{background:#FFFFFF}
+.activity .px.k{background:#10161C}
+.activity .px.s{width:22px;height:22px;cursor:default}
+.activity .rl{font:700 17px var(--mono);margin-left:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.activity .rl .tot{font:600 13px var(--font);color:var(--muted)}
+.activity .rl .tot.ok{color:var(--good)}
+.activity .ctl{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.activity .ctl label{display:flex;gap:6px;align-items:center;font-weight:600}
+.activity .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.activity .stat{border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.activity .stat b{display:block;font:800 24px var(--mono)}
+.activity .stat span{font-size:13px;color:var(--muted)}
+.activity .cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.activity .cm{border:1px solid var(--line);border-radius:6px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.activity .cm h3{margin:0;font-size:16px}
+.activity .bar{height:16px;border-radius:3px}
+.activity .bar.raw{background:var(--lamp-off)}
+.activity .bar.rle{background:var(--accent-solid)}
+.activity .bl{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.activity .cm.shrink{border-color:var(--good)}
+.activity .cm.grow{border-color:var(--bad)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/" aria-current="page">Data representation</a></li>
+        <li><a href="../../computer-systems/">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../data-representation/">Data representation</a></p>
+<h1>Run-Length Lab</h1>
+<p class="lead">Run-length encoding (RLE) is one of the simplest ways to make a picture smaller. I made this lab so you can encode and decode rows yourself and find out when RLE helps.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>On <b>Draw and encode</b>, click pixels to draw, and watch each row turn into count × value.</li>
+      <li>On <b>Practise</b>, encode a row into a list, or decode a list into a row, then press <b>Check</b>.</li>
+      <li>On <b>When does it help?</b>, compare the pictures. Which one does RLE shrink most?</li>
+      <li>Remember: each row is encoded on its own.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Run-Length Lab">
+<div class="app">
+<div class="tabs" role="tablist" aria-label="Activities">
+<button role="tab" data-p="p1" id="t1">Draw and encode</button><button role="tab" data-p="p2" id="t2">Practise</button><button role="tab" data-p="p3" id="t3">When does it help?</button></div>
+
+<section id="p1" class="card" role="tabpanel" aria-labelledby="t1">
+ <div class="ctl"><label>Width <select id="ew"></select></label><label>Rows <select id="eh"></select></label></div>
+ <div class="opts" id="epre"></div>
+ <div id="egrid" class="pg" role="group" aria-label="Pixel grid"></div>
+ <p class="note">Each row is encoded on its own. Runs never join across two rows, even when a row ends with 1 and the next row starts with 1.</p>
+ <div class="stats" id="estats"></div>
+ <p class="fb" id="efb"></p>
+</section>
+
+<section id="p2" class="card" role="tabpanel" aria-labelledby="t2" hidden>
+ <div class="ctl"><div class="opts" role="group" aria-label="Direction"><button class="btn" id="pm1" aria-pressed="true">Encode: row to list</button><button class="btn" id="pm2" aria-pressed="false">Decode: list to row</button></div><button class="btn" id="pnew">New row</button></div>
+ <div id="pq"></div>
+ <div class="row"><button class="btn go" id="pcheck">Check</button></div>
+ <p class="fb" id="pfb" role="status"></p>
+</section>
+
+<section id="p3" class="card" role="tabpanel" aria-labelledby="t3" hidden>
+ <p class="note">Same size picture, 8 pixels wide and 4 rows. Compare the pixels with the symbols written by RLE. Each run uses 2 symbols: the count and the value. These are simple counts, not real file sizes.</p>
+ <div class="cmp" id="cmp"></div>
+ <p class="fb" id="cfb">Which picture does RLE shrink the most? Which one makes the data longer?</p></section></div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Data representation</a></p>
+<script>
+// ~ fiecare rand este codat separat, ca in exemplul clasic de RLE
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+function initTabs(){const tabs=$$('[role=tab]');
+ function show(id){tabs.forEach(t=>{const on=t.dataset.p===id;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;$('#'+t.dataset.p).hidden=!on})}
+ tabs.forEach(t=>{t.onclick=()=>show(t.dataset.p);t.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const i=tabs.indexOf(t),n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];n.focus();show(n.dataset.p)}}});
+ show(tabs[0].dataset.p)}
+function say(node,text,kind){node.textContent=text;node.className='fb'+(kind?' '+kind:'')}
+
+initTabs();
+function runs(row){const o=[];for(const v of row){if(o.length&&o[o.length-1][1]===v)o[o.length-1][0]++;else o.push([1,v])}return o}
+const txt=r=>runs(r).map(([n,v])=>n+'x'+v).join(' ');
+function pixHTML(row,cls,extra){return row.map((v,i)=>`<button class="px ${v?'k':'w'} ${cls||''}" ${extra?extra(i):''} aria-label="${v?'black':'white'}"></button>`).join('')}
+
+const SZ=[2,3,4,5,6,7,8];
+$('#ew').innerHTML=SZ.map(n=>`<option ${n===4?'selected':''}>${n}</option>`).join('');$('#eh').innerHTML=SZ.map(n=>`<option ${n===4?'selected':''}>${n}</option>`).join('');
+let EW=4,EH=4,E=[];
+const PRE={'Small icon':()=>[[0,0,0,0],[0,0,1,1],[0,0,1,1],[1,1,1,1]],'All white':()=>Array.from({length:EH},()=>Array(EW).fill(0)),'Stripes':()=>Array.from({length:EH},()=>Array.from({length:EW},(_,x)=>x<EW/2?0:1)),'Checkerboard':()=>Array.from({length:EH},(_,y)=>Array.from({length:EW},(_,x)=>(x+y)%2)),'Clear':()=>Array.from({length:EH},()=>Array(EW).fill(0))};
+function resize(){E=Array.from({length:EH},(_,y)=>Array.from({length:EW},(_,x)=>(E[y]&&E[y][x])||0))}
+function rE(){
+ $('#epre').innerHTML=Object.keys(PRE).map(k=>`<button class="btn" data-k="${k}">${k}</button>`).join('');
+ $$('#epre .btn').forEach(b=>b.onclick=()=>{const p=PRE[b.dataset.k]();if(b.dataset.k==='Small icon'){EW=EH=4;$('#ew').value=$('#eh').value=4}E=p;rE()});
+ $('#egrid').innerHTML=E.map((row,y)=>`<div class="pr">${pixHTML(row,'',x=>`data-y="${y}" data-x="${x}"`)}<div class="rl"><span>Row ${y+1}: ${txt(row)}</span><span class="tot ok">counts add to ${EW} ✓</span></div></div>`).join('');
+ $$('#egrid .px').forEach(b=>b.onclick=()=>{const y=+b.dataset.y,x=+b.dataset.x;E[y][x]=1-E[y][x];rE();const n=$(`#egrid [data-y="${y}"][data-x="${x}"]`);if(n)n.focus()});
+ const px=EW*EH,rn=E.reduce((s,r)=>s+runs(r).length,0),sy=rn*2;
+ $('#estats').innerHTML=`<div class="stat"><b>${px}</b><span>pixels</span></div><div class="stat"><b>${rn}</b><span>runs in total</span></div><div class="stat"><b>${sy}</b><span>symbols written (2 per run)</span></div>`;
+ say($('#efb'),sy<px?`RLE writes ${px-sy} fewer symbols than the ${px} raw pixels. Repetition helped.`:sy===px?'RLE writes exactly as many symbols as there are pixels. No saving.':`RLE writes ${sy-px} MORE symbols than the ${px} raw pixels. Alternating pixels make runs short.`,sy<px?'good':sy===px?'':'bad')}
+$('#ew').onchange=e=>{EW=+e.target.value;resize();rE()};$('#eh').onchange=e=>{EH=+e.target.value;resize();rE()};
+E=PRE['Small icon']();rE();
+
+let mode=1,row=[],list=[],mine=[];const PW=8;
+function newRow(){const k=2+rnd(4);let cuts=new Set();while(cuts.size<k-1)cuts.add(1+rnd(PW-1));const c=[0,...[...cuts].sort((a,b)=>a-b),PW];let v=rnd(2);row=[];for(let i=0;i<c.length-1;i++){for(let j=c[i];j<c[i+1];j++)row.push(v);v=1-v}
+ mine=Array(PW).fill(0);rP()}
+function rP(){
+ $('#pm1').setAttribute('aria-pressed',mode===1);$('#pm2').setAttribute('aria-pressed',mode===2);say($('#pfb'),'');
+ if(mode===1)$('#pq').innerHTML=`<div class="lbl">Write the run list for this row</div><div class="pr" style="margin:8px 0">${pixHTML(row,'s')}</div><label class="lbl" for="pin">Your list (for example 4x0 3x1)</label><br><input type="text" id="pin" autocomplete="off" autocapitalize="off" spellcheck="false">`;
+ else $('#pq').innerHTML=`<div class="lbl">Click pixels to build this row</div><div class="rl" style="margin:8px 0 8px 0">${txt(row)}</div><div class="pr" id="pbuild">${pixHTML(mine,'','')}</div>`;
+ if(mode===2)$$('#pbuild .px').forEach((b,i)=>b.onclick=()=>{mine[i]=1-mine[i];rP2()});
+ if(mode===1)$('#pin').onkeydown=e=>{if(e.key==='Enter')$('#pcheck').click()}}
+function rP2(){$('#pbuild').innerHTML=pixHTML(mine,'');$$('#pbuild .px').forEach((b,i)=>b.onclick=()=>{mine[i]=1-mine[i];rP2()})}
+$('#pm1').onclick=()=>{mode=1;newRow()};$('#pm2').onclick=()=>{mode=2;newRow()};$('#pnew').onclick=newRow;
+$('#pcheck').onclick=()=>{
+ if(mode===2){const ok=mine.join('')===row.join('');say($('#pfb'),ok?'Correct. You decoded every pixel in the right order.':`Not yet. You have ${mine.join('')===''?0:mine.filter((v,i)=>v!==row[i]).length} wrong pixel(s). Count each run from left to right.`,ok?'good':'bad');return}
+ const s=$('#pin').value.trim().toLowerCase();
+ if(!s){say($('#pfb'),'Type a run list first, for example 4x0 3x1.','bad');return}
+ const tk=s.split(/\s+/),bad=tk.find(t=>!/^\d+x[01]$/.test(t));
+ if(bad){say($('#pfb'),`"${bad}" is not in count x value form. Write a number, then x, then 0 or 1.`,'bad');return}
+ const ps=tk.map(t=>{const[a,b]=t.split('x');return[+a,+b]});const tot=ps.reduce((s,p)=>s+p[0],0);
+ if(tot!==PW){say($('#pfb'),`Your counts add to ${tot}, but the row has ${PW} pixels. Check your counts.`,'bad');return}
+ for(let i=1;i<ps.length;i++)if(ps[i][1]===ps[i-1][1]){say($('#pfb'),`Runs ${i} and ${i+1} have the same value next to each other. Join them into one run.`,'bad');return}
+ const ok=ps.map(p=>p[0]+'x'+p[1]).join(' ')===txt(row);
+ say($('#pfb'),ok?`Correct: ${txt(row)}.`:`That list decodes to ${ps.map(p=>String(p[1]).repeat(p[0])).join('')}, but the row is ${row.join('')}. Compare them pixel by pixel.`,ok?'good':'bad')};
+newRow();
+
+const CP=[['All white',()=>Array.from({length:4},()=>Array(8).fill(0))],['Wide stripes',()=>Array.from({length:4},()=>[0,0,0,0,1,1,1,1])],['Thin stripes',()=>Array.from({length:4},()=>[0,0,1,1,0,0,1,1])],['Checkerboard',()=>Array.from({length:4},(_,y)=>Array.from({length:8},(_,x)=>(x+y)%2))]];
+$('#cmp').innerHTML=CP.map(([n,f])=>{const g=f(),px=32,sy=g.reduce((s,r)=>s+runs(r).length,0)*2,m=Math.max(px,sy);
+ const cls=sy<px?'shrink':sy>px?'grow':'';
+ return `<div class="cm ${cls}"><h3>${n}</h3><div class="pg">${g.map(r=>`<div class="pr">${pixHTML(r,'s')}</div>`).join('')}</div><div><div class="bl"><span>Raw pixels</span><b>${px}</b></div><div class="bar raw" style="width:${px/m*100}%"></div></div><div><div class="bl"><span>RLE symbols</span><b>${sy}</b></div><div class="bar rle" style="width:${sy/m*100}%"></div></div><div class="note">${sy<px?'RLE is shorter':sy>px?'RLE is longer':'Same length'}</div></div>`}).join('');
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

@@ -88,8 +88,9 @@ main > .panel > :last-child{margin-bottom:0}
 .activity .tabs [role=tab]{min-height:44px;padding:8px 14px;border:0;background:none;cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-2px;font-weight:600;color:var(--muted);border-radius:0}
 .activity .tabs [role=tab][aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent-solid)}
 .activity .tabs [role=tab] .tick{color:var(--good);font-weight:700}
-.activity .card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
-.activity .app .card{margin-bottom:0}
+.activity .card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:14px;min-width:0}
+/* ~ in activitatile de tip .app cardurile sunt coloane cu spatiu intre randuri */
+.activity .app .card{margin-bottom:0;display:flex;flex-direction:column;gap:12px}
 .activity .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .activity .lbl{font:600 12px/1.2 var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .activity .rule{background:var(--accent-bg);border-radius:6px;padding:10px 12px;margin:0}

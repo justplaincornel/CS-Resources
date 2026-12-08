@@ -9,6 +9,24 @@
 <link rel="stylesheet" href="../../assets/css/site.css">
 <style>
 /* ~ stilurile doar pentru activitatea asta */
+.activity .dia{width:100%;height:auto;display:block}
+.activity .dia text{font-family:var(--font);fill:var(--ink)}
+.activity .gate rect{fill:var(--surface);stroke:var(--head);stroke-width:3}
+.activity .gate text{font-weight:800;font-size:17px;text-anchor:middle}
+.activity .wire{fill:none;stroke-width:5;stroke-linecap:round}
+.activity .wire.off{stroke:var(--lamp-off)}
+.activity .wire.on{stroke:var(--lamp)}
+.activity .swg{cursor:pointer}
+.activity .swg rect{fill:var(--surface);stroke:var(--line);stroke-width:3}
+.activity .swg.on rect{fill:var(--lamp);stroke:var(--lamp)}
+.activity .swg text{font:800 17px var(--mono);text-anchor:middle}
+.activity .lampc{fill:var(--lamp-off);stroke:var(--line);stroke-width:3}
+.activity .lampc.on{fill:var(--lamp);stroke:var(--lamp)}
+.activity .lamptx{font:800 20px var(--mono);text-anchor:middle;fill:#fff}
+.activity .lamptx.on{fill:#1B2430}
+.activity .olbl{font-weight:800;font-size:13px;letter-spacing:.06em}
+.activity .grp{fill:none;stroke:var(--line);stroke-width:2;stroke-dasharray:6 6}
+.activity .wl{font:700 13px var(--mono)}
 .activity .mach{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px}
 @media (max-width:620px){.activity .mach{grid-template-columns:1fr}}
 .activity .mem td,.activity .mem th{padding:4px 8px}
@@ -107,9 +125,7 @@
  </div>
  <div class="row"><button class="btn go" id="run3">Run my program</button><button class="btn" id="clear3">Clear</button></div>
  <p class="fb" id="fb3" role="status"></p>
- <div class="scroll"><table class="trace" id="tr3"></table></div>
-</section>
-</div>
+ <div class="scroll"><table class="trace" id="tr3"></table></div></section></div>
 <p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
 </section>
 <!-- ~ aici se termina activitatea -->
