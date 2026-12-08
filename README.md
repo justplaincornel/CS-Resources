@@ -1,4 +1,4 @@
-# Computer Science with Cornel
+# Computer Science with Mr Cornel
 
 This is the code for my computer science site: short explanations and interactive activities, organised by topic.
 
