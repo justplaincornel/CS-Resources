@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Condition Lab · Computer Science with Cornel</title>
+<meta name="description" content="Decide if conditions joined with AND, OR and NOT are true or false, then build and test your own.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .card2{border:2px solid var(--head);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;background:var(--surface)}
+.activity .rulex{font-size:18px;font-weight:700}
+.activity .rulex .op{display:inline-block;background:var(--head);color:#fff;border-radius:4px;padding:0 6px;font-family:var(--mono)}
+.activity .sit{display:flex;gap:8px;flex-wrap:wrap}
+.activity .chip{border-radius:20px;padding:4px 12px;font-weight:700;border:1.5px solid var(--line)}
+.activity .chip.y{background:var(--good-bg);color:var(--good);border-color:var(--good)}
+.activity .chip.n{background:var(--bad-bg);color:var(--bad);border-color:var(--bad)}
+.activity .tf{display:flex;gap:8px}
+.activity .tf .btn{min-width:110px;font-weight:800}
+.activity .streak{font-weight:700}
+.activity .bld{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;align-items:end}
+.activity .bld label{display:flex;flex-direction:column;gap:4px;font-weight:600}
+.activity .bld select{font-size:15px;font-weight:600}
+.activity .pt td .btn.sm{min-width:86px;font-weight:800}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/">Computer systems</a></li>
+        <li><a href="../../algorithms/" aria-current="page">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../algorithms/">Algorithms</a></p>
+<h1>Condition Lab</h1>
+<p class="lead">Programs make decisions with conditions, and AND, OR and NOT let you join them. I made this lab so you can practise with game rules, then build your own condition and test it.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>On <b>Predict the game</b>, read the rule and the situation, then choose TRUE or FALSE.</li>
+      <li>Read the explanation, especially when you get one wrong.</li>
+      <li>Press <b>Next rule</b>. The last rules are challenges.</li>
+      <li>On <b>Build and test</b>, make a condition, predict all four rows, then press <b>Test my predictions</b>.</li>
+      <li>Aim for every prediction to match the test.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Condition Lab">
+<div class="app">
+<div class="tabs" role="tablist" aria-label="Activities">
+<button role="tab" data-p="p1" id="t1">1 · Predict the game</button><button role="tab" data-p="p2" id="t2">2 · Build and test</button></div>
+
+<section id="p1" class="card" role="tabpanel" aria-labelledby="t1">
+ <p class="note">Read the rule and the situation. Decide: is the condition TRUE or FALSE?</p>
+ <div class="card2"><div class="lbl" id="cn"></div><div class="rulex" id="cr"></div><div class="sit" id="cs"></div>
+  <div class="tf"><button class="btn" data-a="1">TRUE</button><button class="btn" data-a="0">FALSE</button></div></div>
+ <p class="fb" id="fb1" role="status"></p>
+ <div class="row"><button class="btn" id="next1">Next rule</button><span class="streak" id="sc1"></span></div>
+</section>
+
+<section id="p2" class="card" role="tabpanel" aria-labelledby="t2" hidden>
+ <p class="note">Make your own condition. Predict all four rows first, then press Test.</p>
+ <div class="bld">
+  <label>First condition <select id="c1"></select></label>
+  <label>Join with <select id="op"><option>AND</option><option>OR</option></select></label>
+  <label>Second condition <select id="c2"></select></label>
+  <label><span><input type="checkbox" id="not2"> put NOT in front of the second condition</span></label>
+ </div>
+ <p class="rule rulex" id="said"></p>
+ <div class="scroll"><table class="pt" id="ptab"></table></div>
+ <div class="row"><button class="btn go" id="test">Test my predictions</button><button class="btn" id="clr">Clear</button></div>
+ <p class="fb" id="fb2" role="status"></p>
+</section>
+</div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Algorithms</a></p>
+<script>
+// ~ regulile simple vin primele, iar provocarile la final
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+function initTabs(){const tabs=$$('[role=tab]');
+ function show(id){tabs.forEach(t=>{const on=t.dataset.p===id;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;$('#'+t.dataset.p).hidden=!on})}
+ tabs.forEach(t=>{t.onclick=()=>show(t.dataset.p);t.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const i=tabs.indexOf(t),n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];n.focus();show(n.dataset.p)}}});
+ show(tabs[0].dataset.p)}
+function say(node,text,kind){node.textContent=text;node.className='fb'+(kind?' '+kind:'')}
+function tog(el,f){el.onclick=f;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}}
+const wd=(x1,y1,x2,y2)=>{const dx=Math.max(30,(x2-x1)*.5);return `M${x1} ${y1} C${x1+dx} ${y1} ${x2-dx} ${y2} ${x2} ${y2}`};
+
+initTabs();
+
+const BANK=[
+ {r:'The bridge goes down if the lever is pulled {AND} the boat has passed.',op:'AND',ins:[['lever pulled',1],['boat passed',0]]},
+ {r:'The bridge goes down if the lever is pulled {AND} the boat has passed.',op:'AND',ins:[['lever pulled',1],['boat passed',1]]},
+ {r:'The alarm rings if the door opens {OR} the window opens.',op:'OR',ins:[['door opens',1],['window opens',1]]},
+ {r:'The alarm rings if the door opens {OR} the window opens.',op:'OR',ins:[['door opens',0],['window opens',0]]},
+ {r:'A bonus star appears if the score is over 50 {OR} the timer is under 10 seconds.',op:'OR',ins:[['score over 50',0],['timer under 10',1]]},
+ {r:'The music plays if the sound is on {OR} the headphones are plugged in.',op:'OR',ins:[['sound on',0],['headphones in',0]]},
+ {r:'The torch lights up if it is {NOT} daytime.',op:'NOT',ins:[['daytime',0]]},
+ {r:'The shop sprite says “Open” if it is {NOT} a holiday.',op:'NOT',ins:[['holiday',1]]},
+ {r:'The cat jumps if the up arrow is pressed {AND} the cat is standing on the ground.',op:'AND',ins:[['up arrow pressed',1],['on the ground',1]]},
+ {r:'The player wins if touching the flag {AND} holding 3 keys.',op:'AND',ins:[['touching the flag',1],['holding 3 keys',0]]},
+ {r:'The player moves right if the right arrow is pressed {AND} {NOT} touching the wall colour.',op:'ANDNOT',ins:[['right arrow pressed',1],['touching the wall colour',1]],ch:1},
+ {r:'The player moves right if the right arrow is pressed {AND} {NOT} touching the wall colour.',op:'ANDNOT',ins:[['right arrow pressed',1],['touching the wall colour',0]],ch:1},
+ {r:'The game saves if the player reached the checkpoint {AND} pressed save {AND} the timer is running.',op:'AND3',ins:[['reached the checkpoint',1],['pressed save',1],['timer running',0]],ch:1}];
+const EV={AND:a=>a[0]&&a[1],OR:a=>a[0]||a[1],NOT:a=>!a[0],ANDNOT:a=>a[0]&&!a[1],AND3:a=>a[0]&&a[1]&&a[2]};
+function why(c,v){const y=c.ins.map(i=>i[1]);
+ if(c.op==='AND')return v?'AND is TRUE because BOTH conditions are YES.':`AND needs BOTH to be YES. “${c.ins[y[0]?1:0][0]}” is NO, so the answer is FALSE.`;
+ if(c.op==='OR')return v?(y[0]&&y[1]?'OR is TRUE when one OR BOTH conditions are YES. Here both are YES — that still counts as TRUE.':'OR needs only ONE condition to be YES. One is YES, so the answer is TRUE.'):'OR is FALSE only when BOTH conditions are NO.';
+ if(c.op==='NOT')return `NOT flips the answer. “${c.ins[0][0]}” is ${y[0]?'YES':'NO'}, so NOT makes it ${v?'TRUE':'FALSE'}.`;
+ if(c.op==='ANDNOT')return `First flip the second condition with NOT: “${c.ins[1][0]}” is ${y[1]?'YES, so NOT gives FALSE':'NO, so NOT gives TRUE'}. Then AND needs both parts TRUE, so the answer is ${v?'TRUE':'FALSE'}.`;
+ return v?'All three conditions are YES, so AND gives TRUE.':'With AND, every condition must be YES. One is NO, so the answer is FALSE.'}
+let order=[],ci=0,right=0,done=0,ans=false;
+function shuffle(){order=[...BANK.keys()].sort((a,b)=>(BANK[a].ch||0)-(BANK[b].ch||0)||Math.random()-.5);ci=0}
+function showC(){const c=BANK[order[ci]];ans=false;
+ $('#cn').textContent=`Rule ${ci+1} of ${BANK.length}`+(c.ch?' · challenge':'');
+ $('#cr').innerHTML=c.r.replace(/\{(AND|OR|NOT)\}/g,'<span class="op">$1</span>');
+ $('#cs').innerHTML=c.ins.map(([l,v])=>`<span class="chip ${v?'y':'n'}">${l}: ${v?'YES':'NO'}</span>`).join('');
+ $$('[data-a]').forEach(b=>{b.disabled=false;b.classList.remove('on')});say($('#fb1'),'');
+ $('#next1').textContent=ci===BANK.length-1?'Start again':'Next rule'}
+$$('[data-a]').forEach(b=>b.onclick=()=>{if(ans)return;ans=true;const c=BANK[order[ci]],v=EV[c.op](c.ins.map(i=>i[1])),ok=(+b.dataset.a===1)===!!v;done++;if(ok)right++;
+ b.classList.add('on');say($('#fb1'),(ok?'Correct. ':`Not this time — it is ${v?'TRUE':'FALSE'}. `)+why(c,!!v),ok?'good':'bad');$('#sc1').textContent=`${right} right out of ${done}`});
+$('#next1').onclick=()=>{if(ci===BANK.length-1){shuffle();right=done=0;$('#sc1').textContent=''}else ci++;showC()};
+shuffle();showC();
+
+const CONDS=['space key pressed','touching the wall colour','left key pressed','right key pressed','timer running','holding the sword','score over 100'];
+$('#c1').innerHTML=CONDS.map((c,i)=>`<option value="${i}">${c}</option>`).join('');$('#c2').innerHTML=$('#c1').innerHTML;$('#c2').value='1';
+let PR={};
+function said(){const a=CONDS[$('#c1').value],b=CONDS[$('#c2').value],n=$('#not2').checked;
+ return `${a} <span class="op">${$('#op').value}</span> ${n?'<span class="op">NOT</span> ':''}${b}`}
+function val(x,y){const n=$('#not2').checked,yy=n?!y:y;return $('#op').value==='AND'?x&&yy:x||yy}
+function drawB(test){
+ $('#said').innerHTML='Condition: '+said();
+ const a=CONDS[$('#c1').value],b=CONDS[$('#c2').value];
+ let h=`<tr><th>${a}</th><th>${b}</th><th>My prediction</th>${test?'<th>Test result</th>':''}</tr>`;let bad=0,miss=0;
+ [[1,1],[1,0],[0,1],[0,0]].forEach(([x,y])=>{const k=x+''+y,p=PR[k],v=!!val(x,y);if(p===undefined)miss++;else if(p!==v)bad++;
+  h+=`<tr><td>${x?'YES':'NO'}</td><td>${y?'YES':'NO'}</td><td><button class="btn sm" data-k="${k}">${p===undefined?'choose':p?'TRUE':'FALSE'}</button></td>${test?`<td class="${p===v?'ok':'no'}">${v?'TRUE 💡':'FALSE'} ${p===v?'✓':'✗'}</td>`:''}</tr>`});
+ $('#ptab').innerHTML=h;
+ $$('#ptab [data-k]').forEach(btn=>btn.onclick=()=>{const k=btn.dataset.k;PR[k]=PR[k]===undefined?true:!PR[k];drawB(false);say($('#fb2'),'')});
+ return{bad,miss}}
+['#c1','#op','#c2','#not2'].forEach(s=>$(s).onchange=()=>{PR={};drawB(false);say($('#fb2'),'')});
+$('#clr').onclick=()=>{PR={};drawB(false);say($('#fb2'),'')};
+$('#test').onclick=()=>{const {miss}=drawB(false);if(miss){say($('#fb2'),`Predict all four rows first (${miss} still to choose). A prediction made after testing does not count.`);return}
+ const {bad}=drawB(true);say($('#fb2'),bad?`${bad} prediction${bad>1?'s were':' was'} wrong. Pick one ✗ row and work out why the test gave that answer.`:'Every prediction matched the test. Try a harder one: switch on NOT, or change AND to OR.',bad?'bad':'good')};
+drawB(false);
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

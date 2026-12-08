@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flowchart Tracer · Computer Science with Cornel</title>
+<meta name="description" content="Trace four flowcharts step by step beside the same program in Python, and check you know the flowchart symbols.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:12px}
+@media (max-width:720px){.activity .grid{grid-template-columns:1fr}}
+.activity svg.fc{width:100%;height:auto;max-height:560px;background:var(--bg);border-radius:8px}
+.activity .node rect,.activity .node polygon,.activity .node ellipse{fill:#fff;stroke:#44506a;stroke-width:1.6}
+.activity .node.on rect,.activity .node.on polygon,.activity .node.on ellipse{fill:#fff2cf;stroke:#d48a00;stroke-width:3}
+.activity .node text{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;fill:var(--ink)}
+.activity .edge{fill:none;stroke:#44506a;stroke-width:1.6}
+.activity .elab{font:12px -apple-system,Arial,sans-serif;fill:#44506a;font-weight:700}
+.activity h2{font-size:18px;margin:0 0 6px}
+.activity .note{font-size:14px;color:var(--mut)}
+.activity .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.activity input[type=number]{font:inherit;width:90px;padding:5px 7px;border:1px solid var(--line);border-radius:6px}
+.activity pre.code{margin:0;background:#1f2533;color:#e6e9f0;border-radius:8px;padding:8px 0;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto}
+.activity pre.code span{display:block;padding:0 12px;white-space:pre}
+.activity pre.code span.on{background:#5a4a12;color:#fff}
+.activity .panel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.activity .box{background:var(--bg);border-radius:8px;padding:8px;min-height:70px}
+.activity .box h3{font-size:13px;margin:0 0 4px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.activity .box .v{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap}
+.activity .msg{min-height:1.4em;margin-top:6px}
+.activity .tried{font-size:14px;color:var(--mut)}
+.activity .tried.done{color:var(--ok);font-weight:600}
+.activity .q{font-size:17px;font-weight:600;margin:6px 0 10px}
+.activity .sopts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media (max-width:560px){.activity .sopts{grid-template-columns:repeat(2,1fr)}}
+.activity .sopts button{background:#fff;border:2px solid var(--line);border-radius:8px;padding:6px;cursor:pointer}
+.activity .sopts button svg{width:100%;height:64px}
+.activity .sopts button.right{border-color:var(--ok);background:#e8f5ee}
+.activity .sopts button.wrong{border-color:var(--bad);background:#fbeaea}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/">Computer systems</a></li>
+        <li><a href="../../algorithms/" aria-current="page">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../algorithms/">Algorithms</a></p>
+<h1>Flowchart Tracer</h1>
+<p class="lead">I made this tracer so you can follow a flowchart one arrow at a time and see the same program in Python next to it. Each flowchart adds one new idea: a decision, a loop, or both.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>Choose a flowchart from the tabs.</li>
+      <li>Type an input and press <b>Step</b>. Follow the highlighted shape and the highlighted line of Python.</li>
+      <li>Watch the variables and the output change.</li>
+      <li>Trace each flowchart with two different inputs, so you see both paths.</li>
+      <li>Finish with <b>Symbol check</b>. Aim for 5 out of 5.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Flowchart Tracer">
+<div class="tabs" role="tablist" id="tabs"></div>
+
+<section id="tracer">
+  <div class="grid">
+    <div class="card">
+      <h2 id="fcTitle"></h2>
+      <p class="note" id="fcDesc" style="margin:0 0 6px"></p>
+      <div id="fcSvg"></div>
+    </div>
+    <div class="card">
+      <div class="ctl">
+        <label for="inp" id="inpLab">Input:</label>
+        <input id="inp" type="number">
+        <button class="btn go" id="step">Step</button>
+        <button class="btn" id="runall">Run to Stop</button>
+        <button class="btn" id="reset">Reset</button>
+      </div>
+      <div class="note" id="inpHelp"></div>
+      <h3 class="note" style="margin:10px 0 4px">The same program in Python</h3>
+      <pre class="code" id="code"></pre>
+      <div class="panel">
+        <div class="box"><h3>Variables</h3><div class="v" id="vars">–</div></div>
+        <div class="box"><h3>Output</h3><div class="v" id="out"></div></div>
+      </div>
+      <div class="msg" id="msg" aria-live="polite"></div>
+      <div class="tried" id="tried"></div>
+    </div>
+  </div>
+</section>
+
+<section id="symbols" class="hidden">
+  <div class="card">
+    <div class="note" id="sProg"></div>
+    <p class="q" id="sQ"></p>
+    <div class="sopts" id="sOpts"></div>
+    <p class="fb" id="sFb" aria-live="polite" style="min-height:1.4em"></p>
+    <div class="ctl">
+      <button class="btn go hidden" id="sNext">Next question →</button>
+      <button class="btn hidden" id="sAgain">Try again</button>
+    </div>
+  </div>
+</section>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Algorithms</a></p>
+<script>
+// ~ fiecare forma din schema logica stie ce linie de Python ii corespunde
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var NS="http://www.w3.org/2000/svg";
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+
+var CHARTS=[
+{title:"Flowchart 1 · One decision",desc:"Check a test score.",inLab:"Score:",min:0,max:100,help:"Type a score from 0 to 100, then press Step.",vb:[380,360],
+ code:['score = int(input("Score: "))','if score >= 50:','    print("Pass")','else:','    print("Try again")'],
+ nodes:[
+  {id:"s",k:"start",x:190,y:28,t:"Start",run:function(){return "i";}},
+  {id:"i",k:"io",x:190,y:88,w:150,t:"Input score",line:[0],run:function(s){s.v.score=s.input;return "d";}},
+  {id:"d",k:"dec",x:190,y:160,w:150,t:"score >= 50?",line:[1],run:function(s){var r=s.v.score>=50;s.note=s.v.score+" >= 50 is "+(r?"True → Yes":"False → No");return r?"p":"f";}},
+  {id:"p",k:"io",x:300,y:240,w:120,t:'Print "Pass"',line:[2],run:function(s){s.o.push("Pass");return "e";}},
+  {id:"f",k:"io",x:95,y:240,w:140,t:'Print "Try again"',line:[3,4],run:function(s){s.o.push("Try again");return "e";}},
+  {id:"e",k:"stop",x:190,y:322,t:"Stop"}],
+ edges:[[[190,46],[190,70]],[[190,106],[190,128]],[[265,160],[300,160],[300,222],"Yes",[272,152]],[[115,160],[95,160],[95,222],"No",[98,152]],
+  [[300,258],[300,322],[230,322]],[[95,258],[95,322],[150,322]]]},
+
+{title:"Flowchart 2 · One loop",desc:"Keep doubling a number until it reaches the limit.",inLab:"Limit:",min:1,max:2000,help:"Type a limit from 1 to 2000, then press Step.",vb:[380,470],
+ code:['limit = int(input("Limit: "))','x = 1','while x < limit:','    print(x)','    x = x * 2','print("Stop")'],
+ nodes:[
+  {id:"s",k:"start",x:180,y:26,t:"Start",run:function(){return "i";}},
+  {id:"i",k:"io",x:180,y:80,w:140,t:"Input limit",line:[0],run:function(s){s.v.limit=s.input;return "a";}},
+  {id:"a",k:"proc",x:180,y:134,w:110,t:"x = 1",line:[1],run:function(s){s.v.x=1;return "d";}},
+  {id:"d",k:"dec",x:180,y:205,w:140,t:"x < limit?",line:[2],run:function(s){var r=s.v.x<s.v.limit;s.note=s.v.x+" < "+s.v.limit+" is "+(r?"True → Yes":"False → No");return r?"p":"q";}},
+  {id:"p",k:"io",x:180,y:282,w:110,t:"Print x",line:[3],run:function(s){s.o.push(String(s.v.x));return "m";}},
+  {id:"m",k:"proc",x:180,y:340,w:120,t:"x = x * 2",line:[4],run:function(s){s.v.x=s.v.x*2;return "d";}},
+  {id:"q",k:"io",x:305,y:282,w:116,t:'Print "Stop"',line:[5],run:function(s){s.o.push("Stop");return "e";}},
+  {id:"e",k:"stop",x:305,y:430,t:"Stop"}],
+ edges:[[[180,44],[180,62]],[[180,98],[180,116]],[[180,152],[180,175]],[[180,235],[180,264],null,"Yes",[188,252]],[[180,300],[180,322]],
+  [[180,358],[180,392],[40,392],[40,205],[110,205],null,"↑ loop",[44,300]],[[250,205],[305,205],[305,264],"No",[265,197]],[[305,300],[305,412]]]},
+
+{title:"Flowchart 3 · A decision inside a loop",desc:"Call out each lap of a race.",inLab:"Laps:",min:1,max:10,help:"Type a number of laps from 1 to 10, then press Step.",vb:[400,560],
+ code:['laps = int(input("Laps: "))','lap = 1','while lap <= laps:','    if lap == laps:','        print("Last lap!")','    else:','        print("Lap", lap)','    lap = lap + 1'],
+ nodes:[
+  {id:"s",k:"start",x:200,y:26,t:"Start",run:function(){return "i";}},
+  {id:"i",k:"io",x:200,y:80,w:140,t:"Input laps",line:[0],run:function(s){s.v.laps=s.input;return "a";}},
+  {id:"a",k:"proc",x:200,y:134,w:110,t:"lap = 1",line:[1],run:function(s){s.v.lap=1;return "d";}},
+  {id:"d",k:"dec",x:200,y:205,w:150,t:"lap <= laps?",line:[2],run:function(s){var r=s.v.lap<=s.v.laps;s.note=s.v.lap+" <= "+s.v.laps+" is "+(r?"True → Yes":"False → No");return r?"d2":"e";}},
+  {id:"d2",k:"dec",x:200,y:292,w:150,t:"lap == laps?",line:[3],run:function(s){var r=s.v.lap===s.v.laps;s.note=s.v.lap+" == "+s.v.laps+" is "+(r?"True → Yes":"False → No");return r?"y":"n";}},
+  {id:"y",k:"io",x:295,y:370,w:124,t:'Print "Last lap!"',line:[4],run:function(s){s.o.push("Last lap!");return "m";}},
+  {id:"n",k:"io",x:95,y:370,w:130,t:'Print "Lap", lap',line:[5,6],run:function(s){s.o.push("Lap "+s.v.lap);return "m";}},
+  {id:"m",k:"proc",x:200,y:440,w:130,t:"lap = lap + 1",line:[7],run:function(s){s.v.lap=s.v.lap+1;return "d";}},
+  {id:"e",k:"stop",x:330,y:525,t:"Stop"}],
+ edges:[[[200,44],[200,62]],[[200,98],[200,116]],[[200,152],[200,175]],[[200,235],[200,262],null,"Yes",[208,252]],
+  [[275,292],[295,292],[295,352],"Yes",[282,284]],[[125,292],[95,292],[95,352],"No",[100,284]],
+  [[295,388],[295,440],[265,440]],[[95,388],[95,440],[135,440]],
+  [[200,458],[200,490],[14,490],[14,205],[125,205],null,"↑ loop",[18,420]],
+  [[275,205],[390,205],[390,525],[370,525],"No",[290,197]]]},
+
+{title:"Flowchart 4 · Two decisions in a chain",desc:"Give advice about a phone battery.",inLab:"Battery %:",min:0,max:100,help:"Type a battery level from 0 to 100, then press Step.",vb:[400,440],
+ code:['battery = int(input("Battery %: "))','if battery < 10:','    print("Charge now!")','elif battery < 50:','    print("Charge soon")','else:','    print("Battery fine")'],
+ nodes:[
+  {id:"s",k:"start",x:140,y:26,t:"Start",run:function(){return "i";}},
+  {id:"i",k:"io",x:140,y:82,w:150,t:"Input battery",line:[0],run:function(s){s.v.battery=s.input;return "d1";}},
+  {id:"d1",k:"dec",x:140,y:156,w:150,t:"battery < 10?",line:[1],run:function(s){var r=s.v.battery<10;s.note=s.v.battery+" < 10 is "+(r?"True → Yes":"False → No");return r?"a":"d2";}},
+  {id:"a",k:"io",x:300,y:156,w:130,t:'Print "Charge now!"',line:[2],run:function(s){s.o.push("Charge now!");return "e";}},
+  {id:"d2",k:"dec",x:140,y:250,w:150,t:"battery < 50?",line:[3],run:function(s){var r=s.v.battery<50;s.note=s.v.battery+" < 50 is "+(r?"True → Yes":"False → No");return r?"b":"c";}},
+  {id:"b",k:"io",x:300,y:250,w:130,t:'Print "Charge soon"',line:[4],run:function(s){s.o.push("Charge soon");return "e";}},
+  {id:"c",k:"io",x:140,y:334,w:150,t:'Print "Battery fine"',line:[5,6],run:function(s){s.o.push("Battery fine");return "e";}},
+  {id:"e",k:"stop",x:300,y:404,t:"Stop"}],
+ edges:[[[140,44],[140,64]],[[140,100],[140,126]],[[215,156],[236,156],"Yes",[214,146]],[[140,186],[140,220],null,"No",[148,206]],
+  [[215,250],[236,250],"Yes",[214,240]],[[140,280],[140,316],null,"No",[148,302]],
+  [[365,156],[392,156],[392,404],[340,404]],[[300,268],[300,386]],[[140,352],[140,404],[260,404]]]}
+];
+
+
+function el(n,a){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);return e;}
+function shape(k,x,y,w){
+  var g=[];
+  if(k==="start"||k==="stop"){w=w||80;g.push(el("rect",{x:x-w/2,y:y-18,width:w,height:36,rx:18}));}
+  else if(k==="proc"){g.push(el("rect",{x:x-w/2,y:y-18,width:w,height:36}));}
+  else if(k==="io"){var s=12;g.push(el("polygon",{points:[(x-w/2+s)+","+(y-18),(x+w/2+s)+","+(y-18),(x+w/2-s)+","+(y+18),(x-w/2-s)+","+(y+18)].join(" ")}));}
+  else if(k==="dec"){g.push(el("polygon",{points:[x+","+(y-30),(x+w/2)+","+y,x+","+(y+30),(x-w/2)+","+y].join(" ")}));}
+  return g;
+}
+var cur=0,S=null,svgNodes={};
+function draw(ci){
+  var C=CHARTS[ci];var svg=el("svg",{viewBox:"0 0 "+C.vb[0]+" "+C.vb[1],"class":"fc",role:"img","aria-label":C.title});
+  var defs=el("defs",{});var m=el("marker",{id:"ah"+ci,viewBox:"0 0 10 10",refX:"9",refY:"5",markerWidth:"7",markerHeight:"7",orient:"auto-start-reverse"});
+  m.appendChild(el("path",{d:"M0,0 L10,5 L0,10 z",fill:"#44506a"}));defs.appendChild(m);svg.appendChild(defs);
+  C.edges.forEach(function(e){
+    var pts=[],lab=null,lp=null;e.forEach(function(p){if(p===null)return;if(typeof p==="string")lab=p;else if(lab===null)pts.push(p);else lp=p;});
+    svg.appendChild(el("polyline",{points:pts.map(function(p){return p.join(",");}).join(" "),"class":"edge","marker-end":"url(#ah"+ci+")"}));
+    if(lab){var t=el("text",{x:lp[0],y:lp[1],"class":"elab"});t.textContent=lab;svg.appendChild(t);}
+  });
+  svgNodes={};
+  C.nodes.forEach(function(n){var g=el("g",{"class":"node"});shape(n.k,n.x,n.y,n.w).forEach(function(s){g.appendChild(s);});
+    var t=el("text",{x:n.x,y:n.y+4,"text-anchor":"middle"});t.textContent=n.t;g.appendChild(t);svg.appendChild(g);svgNodes[n.id]=g;});
+  $("fcSvg").innerHTML="";$("fcSvg").appendChild(svg);
+  $("code").innerHTML="";C.code.forEach(function(l){var s=document.createElement("span");s.textContent=l;$("code").appendChild(s);});
+  $("fcTitle").textContent=C.title;$("fcDesc").textContent=C.desc;$("inpLab").textContent=C.inLab;$("inpHelp").textContent=C.help;
+  $("inp").min=C.min;$("inp").max=C.max;
+}
+function nodeById(id){var C=CHARTS[cur];for(var i=0;i<C.nodes.length;i++)if(C.nodes[i].id===id)return C.nodes[i];return null;}
+function highlight(id){
+  for(var k in svgNodes)svgNodes[k].classList.toggle("on",k===id);
+  var n=nodeById(id),spans=$("code").children;
+  for(var i=0;i<spans.length;i++)spans[i].classList.toggle("on",!!(n&&n.line&&n.line.indexOf(i)>=0));
+}
+function render(){
+  var keys=Object.keys(S.v);
+  $("vars").textContent=keys.length?keys.map(function(k){return k+" = "+S.v[k];}).join("\n"):"–";
+  $("out").textContent=S.o.join("\n");
+}
+
+var traced=[{},{},{},{}];
+function reset(){S={cur:null,v:{},o:[],steps:0,done:false,input:null};highlight(null);render();$("msg").textContent="";$("inp").disabled=false;$("step").disabled=false;$("runall").disabled=false;showTried();}
+function readInput(){
+  var C=CHARTS[cur],raw=$("inp").value.trim();
+  if(raw===""||!/^-?\d+$/.test(raw)){$("msg").textContent="Type a whole number first.";return null;}
+  var v=parseInt(raw,10);if(v<C.min||v>C.max){$("msg").textContent="Use a number from "+C.min+" to "+C.max+".";return null;}
+  return v;
+}
+function step(){
+  if(S.done)return false;
+  if(S.cur===null){var v=readInput();if(v===null)return false;S.input=v;$("inp").disabled=true;S.cur="s";highlight("s");$("msg").textContent="Start. Press Step to follow the next arrow.";return true;}
+  var n=nodeById(S.cur);
+  if(n.k==="stop"){return false;}
+  S.note="";var nx=n.run(S);S.steps++;
+  if(S.steps>400){$("msg").textContent="Stopped: too many steps.";S.done=true;return false;}
+  S.cur=nx;highlight(nx);render();
+  var nn=nodeById(nx);
+  if(nn.k==="stop"){S.done=true;$("step").disabled=true;$("runall").disabled=true;
+    traced[cur][S.input]=1;showTried();
+    $("msg").textContent="Stop. The program has finished."+(S.note?" ("+S.note+")":"")+" Press Reset to try another input.";}
+  else $("msg").textContent=S.note?S.note:"";
+  return true;
+}
+function showTried(){
+  var k=Object.keys(traced[cur]);var ok=k.length>=2;
+  $("tried").textContent=ok?"Traced with "+k.length+" different inputs ✓ ("+k.join(", ")+")":"Inputs traced to Stop: "+(k.length?k.join(", "):"none yet")+" – the target is two different inputs.";
+  $("tried").classList.toggle("done",ok);drawTabs();
+}
+$("step").addEventListener("click",step);
+$("runall").addEventListener("click",function(){var guard=0;if(S.cur===null&&!step())return;while(!S.done&&guard++<500){if(!step())break;}});
+$("reset").addEventListener("click",function(){reset();$("inp").focus();});
+$("inp").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();step();}});
+
+
+var view=0; 
+function drawTabs(){
+  var t=$("tabs");t.innerHTML="";
+  ["Flowchart 1","Flowchart 2","Flowchart 3","Flowchart 4","Symbol check"].forEach(function(name,i){
+    var b=document.createElement("button");b.setAttribute("role","tab");b.setAttribute("aria-selected",view===i);
+    var done=i<4?Object.keys(traced[i]).length>=2:(sq&&sq.best===5);
+    b.innerHTML=name+(done?' <span class="tick">✓</span>':"");
+    b.addEventListener("click",function(){go(i);});
+    b.addEventListener("keydown",function(e){if(e.key==="ArrowRight"||e.key==="ArrowLeft"){var j=(i+(e.key==="ArrowRight"?1:4))%5;go(j);$("tabs").children[j].focus();}});
+    t.appendChild(b);});
+}
+function go(i){view=i;
+  $("tracer").classList.toggle("hidden",i===4);$("symbols").classList.toggle("hidden",i!==4);
+  if(i<4){cur=i;draw(i);reset();$("inp").value="";}
+  else if(!sq||sq.i===null)startS();
+  drawTabs();}
+
+
+var SYM={
+ term:'<rect x="10" y="20" width="80" height="30" rx="15" fill="#fff" stroke="#44506a" stroke-width="2"/>',
+ proc:'<rect x="12" y="18" width="76" height="34" fill="#fff" stroke="#44506a" stroke-width="2"/>',
+ io:'<polygon points="22,18 92,18 78,52 8,52" fill="#fff" stroke="#44506a" stroke-width="2"/>',
+ dec:'<polygon points="50,6 88,35 50,64 12,35" fill="#fff" stroke="#44506a" stroke-width="2"/>',
+ arrow:'<line x1="12" y1="35" x2="82" y2="35" stroke="#44506a" stroke-width="3"/><polygon points="80,27 94,35 80,43" fill="#44506a"/>'};
+var NAMES={term:"oval (Start / Stop)",proc:"rectangle (process)",io:"parallelogram (input / output)",dec:"diamond (decision)",arrow:"arrow (the next step)"};
+var SQ=[
+ {q:"Which shape is a decision?",a:"dec",why:"A diamond asks a Yes / No question. It always has two arrows out."},
+ {q:"Which shape starts or stops a flowchart?",a:"term",why:"The oval is Start or Stop."},
+ {q:"Which shape is used for input or output (like print)?",a:"io",why:"The parallelogram is for input and output."},
+ {q:"Which shape is a process (do something, like x = x + 1)?",a:"proc",why:"The rectangle means do something, such as a calculation."},
+ {q:"Which symbol shows the next step?",a:"arrow",why:"An arrow shows the next step. An arrow back up makes a loop."}];
+var sq=null;
+function startS(){sq={qs:shuffle(SQ.slice()),i:0,score:0,best:sq?sq.best:0};$("sAgain").classList.add("hidden");showS();}
+function showS(){
+  var q=sq.qs[sq.i];$("sProg").textContent="Question "+(sq.i+1)+" of 5 · Score: "+sq.score;$("sQ").textContent=q.q;
+  $("sFb").textContent="";$("sFb").className="fb";$("sNext").classList.add("hidden");
+  var keys=Object.keys(SYM).filter(function(k){return k!==q.a;});keys=shuffle(keys).slice(0,3);keys.push(q.a);shuffle(keys);
+  var box=$("sOpts");box.innerHTML="";
+  keys.forEach(function(k){var b=document.createElement("button");b.setAttribute("aria-label",NAMES[k]);b.innerHTML='<svg viewBox="0 0 100 70" aria-hidden="true">'+SYM[k]+'</svg>';
+    b.addEventListener("click",function(){ansS(b,k);});box.appendChild(b);});
+}
+function ansS(b,k){
+  var q=sq.qs[sq.i];
+  Array.prototype.forEach.call($("sOpts").children,function(x){x.disabled=true;if(x.getAttribute("aria-label")===NAMES[q.a])x.classList.add("right");});
+  if(k===q.a){sq.score++;$("sFb").textContent="✓ Correct. "+q.why;$("sFb").className="fb ok";}
+  else{b.classList.add("wrong");$("sFb").textContent="✗ That is the "+NAMES[k]+". "+q.why;$("sFb").className="fb no";}
+  $("sProg").textContent="Question "+(sq.i+1)+" of 5 · Score: "+sq.score;
+  if(sq.i<4){$("sNext").classList.remove("hidden");$("sNext").focus();}
+  else{sq.best=Math.max(sq.best,sq.score);$("sFb").textContent+=" · You got "+sq.score+" out of 5."+(sq.score===5?" Perfect – that is the target.":" The target is 5 out of 5.");
+    $("sAgain").classList.remove("hidden");$("sAgain").focus();drawTabs();}
+}
+$("sNext").addEventListener("click",function(){sq.i++;showS();$("sOpts").firstChild.focus();});
+$("sAgain").addEventListener("click",function(){startS();$("sOpts").firstChild.focus();});
+
+go(0);
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

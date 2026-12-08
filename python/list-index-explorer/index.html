@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>List Index Explorer · Computer Science with Cornel</title>
+<meta name="description" content="Practise Python list indexes, including negative indexes and IndexError, with a list drawn as boxes.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.activity label{font-weight:600}
+.activity select,.activity input[type=text]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
+.activity .mono,.activity code,.activity pre{font-family:ui-monospace,Menlo,Consolas,monospace}
+.activity pre.code{margin:10px 0 0;background:#1f2533;color:#e6e9f0;border-radius:8px;padding:10px 14px;font-size:15px;white-space:pre-wrap;word-break:break-word}
+.activity .custom{margin-top:10px}
+.activity .custom input{width:min(100%,520px)}
+.activity .note{font-size:14px;color:var(--mut)}
+.activity .boxes{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
+.activity .b{display:flex;flex-direction:column;align-items:center;min-width:76px}
+.activity .b .i{font:700 15px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+.activity .b .n{font:13px ui-monospace,Menlo,Consolas,monospace;color:#8a6d00}
+.activity .b .v{border:2px solid #9fb3d6;background:#fff;border-radius:8px;padding:10px 8px;min-width:76px;text-align:center;font:15px ui-monospace,Menlo,Consolas,monospace;margin:3px 0;word-break:break-word;cursor:pointer}
+.activity .b.on .v{background:var(--hi);border-color:#c98a00;font-weight:700}
+.activity .len{font-size:16px;margin-top:6px}
+.activity .len code{background:var(--bg);border-radius:5px;padding:1px 6px}
+.activity input#idx{font:20px ui-monospace,Menlo,Consolas,monospace;width:110px;padding:6px 8px;border:2px solid var(--line);border-radius:8px}
+.activity .out{margin-top:10px;background:#1f2533;color:#e6e9f0;border-radius:8px;padding:10px 14px;font:16px/1.6 ui-monospace,Menlo,Consolas,monospace;min-height:3.4em;white-space:pre-wrap}
+.activity .out .err{color:#ff8a80;font-weight:700}
+.activity .out .lab{color:#8fa3c4}
+.activity .msg{min-height:1.4em;margin-top:6px;color:var(--bad)}
+.activity .key{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mut)}
+.activity .key b.i{color:var(--acc)}
+.activity .key b.n{color:#8a6d00}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/" aria-current="page">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../python/">Python practice</a></p>
+<h1>List Index Explorer</h1>
+<p class="lead">A Python list counts from 0, and it can also count back from the end. I made this explorer so you can try any index and see what Python would print.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>Choose a list, or make your own.</li>
+      <li>Type an index, for example 0, 3 or -1, and press <b>Print it</b>. You can also click a box.</li>
+      <li>Look at both numbers above and below each box: the index and the negative index.</li>
+      <li>Try an index that is too big. Read the IndexError.</li>
+      <li>Make your own list and predict the answer before you press the button.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="List Index Explorer">
+<div class="card">
+    <div class="row">
+      <label for="preset">List</label>
+      <select id="preset">
+        <option value="planets">planets (8 items)</option>
+        <option value="colours">colours (5 items)</option>
+        <option value="own">Make your own</option>
+      </select>
+    </div>
+    <div class="custom" id="customBox" hidden>
+      <label for="own">Your items, separated by commas (up to 10)</label><br>
+      <input type="text" id="own" placeholder="e.g. Lima, Oslo, Cairo, Hanoi" autocomplete="off">
+      <button class="btn" id="useOwn">Use my list</button>
+      <div class="note">Your list is called <code>my_list</code>. Nothing is saved.</div>
+    </div>
+    <pre class="code" id="listCode"></pre>
+    <div class="key"><span><b class="i">blue</b> = index (counts from 0)</span><span><b class="n">brown</b> = negative index (counts back from the end)</span></div>
+    <div class="boxes" id="boxes" aria-label="The list drawn as boxes"></div>
+    <div class="len" id="len"></div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <label for="idx">Index</label>
+      <input id="idx" type="text" inputmode="text" autocomplete="off" placeholder="e.g. 3">
+      <button class="btn go" id="go">Print it</button>
+    </div>
+    <div class="note">Type a whole number, for example 0, 5 or -2. You can also click a box.</div>
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div class="out" id="out" aria-live="polite"><span class="lab"># The code and its output will appear here.</span></div>
+  </div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Python practice</a></p>
+<script>
+// ~ lista e desenata ca un rand de cutii, fiecare cu indexul ei pozitiv si negativ
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var PRESETS={
+  planets:{name:"planets",items:["Mercury","Venus","Earth","Mars","Jupiter","Saturn","Uranus","Neptune"]},
+  colours:{name:"colours",items:["red","orange","yellow","green","blue"]}
+};
+var cur=PRESETS.planets;
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function pyStr(s){return '"'+String(s).replace(/\\/g,"\\\\").replace(/"/g,'\\"')+'"';}
+function drawList(on){
+  $("listCode").textContent=cur.name+" = ["+cur.items.map(pyStr).join(", ")+"]";
+  var bx=$("boxes");bx.innerHTML="";var n=cur.items.length;
+  cur.items.forEach(function(v,i){
+    var d=document.createElement("div");d.className="b"+(i===on?" on":"");
+    d.innerHTML='<span class="i">'+i+'</span><button type="button" class="v"></button><span class="n">'+(i-n)+'</span>';
+    d.querySelector(".v").textContent=v;
+    d.querySelector(".v").addEventListener("click",function(){$("idx").value=String(i);run();});
+    bx.appendChild(d);
+  });
+  $("len").innerHTML="<code>len("+esc(cur.name)+")</code> is <b>"+n+"</b>, so the indexes go from 0 to "+(n-1)+" (or −1 to −"+n+").";
+}
+function parseIdx(s){s=String(s).trim().replace(/[−–—]/g,"-");if(!/^[+-]?\d+$/.test(s))return null;return parseInt(s,10);}
+function run(){
+  $("msg").textContent="";
+  var raw=$("idx").value;var i=parseIdx(raw);
+  if(raw.trim()===""){$("msg").textContent="Type an index first.";return;}
+  if(i===null){$("msg").textContent="An index must be a whole number, like 2 or -1.";drawList(null);clearOut();$("msg").textContent="An index must be a whole number, like 2 or -1.";return;}
+  var n=cur.items.length,code="print("+cur.name+"["+i+"])";
+  var html='<span class="lab">&gt;&gt;&gt; </span>'+esc(code)+"\n";
+  if(i>=n||i<-n){
+    drawList(null);
+    html+='<span class="err">IndexError: list index out of range</span>\n<span class="lab"># '+esc(cur.name)+" has "+n+" items: indexes 0 to "+(n-1)+".</span>";
+  } else {
+    var k=i<0?n+i:i;drawList(k);
+    html+=esc(cur.items[k]);
+    if(i<0)html+='\n<span class="lab"># index '+i+" is the same box as index "+k+".</span>";
+  }
+  $("out").innerHTML=html;
+}
+$("go").addEventListener("click",run);
+$("idx").addEventListener("keydown",function(e){if(e.key==="Enter")run();});
+$("preset").addEventListener("change",function(){
+  var v=$("preset").value;$("customBox").hidden=(v!=="own");
+  if(v!=="own"){cur=PRESETS[v];drawList(null);clearOut();}
+  else{$("own").focus();}
+});
+function clearOut(){$("out").innerHTML='<span class="lab"># The code and its output will appear here.</span>';$("msg").textContent="";}
+$("useOwn").addEventListener("click",function(){
+  var items=$("own").value.split(",").map(function(s){return s.trim();}).filter(function(s){return s.length;});
+  if(!items.length){$("msg").textContent="Type at least one item, with commas between items.";return;}
+  if(items.length>10){items=items.slice(0,10);$("msg").textContent="Only the first 10 items are used.";}
+  items=items.map(function(s){return s.slice(0,20);});
+  cur={name:"my_list",items:items};drawList(null);$("out").innerHTML='<span class="lab"># Now type an index.</span>';
+});
+$("own").addEventListener("keydown",function(e){if(e.key==="Enter")$("useOwn").click();});
+drawList(null);
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>
