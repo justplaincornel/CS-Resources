@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Packet Journey · Computer Science with Cornel</title>
+<meta name="description" content="Put the stops of a web request in order, then follow a request through the router, ISP, DNS server and web server.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity h2{font-size:18px;margin:0 0 6px}
+.activity .note{font-size:14px;color:var(--mut)}
+.activity .kw{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;background:var(--bg);border-radius:8px;padding:8px 10px;margin-bottom:12px}
+.activity .kw b{color:var(--acc)}
+.activity button{font:inherit;cursor:pointer;color:var(--ink)}
+.activity .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.activity .order{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px;max-width:460px}
+.activity .order li{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 8px}
+.activity .order li.drag{opacity:.4}
+.activity .order li.over{border-color:var(--acc);box-shadow:0 0 0 2px #cfe0fa}
+.activity .order li.ok{border-color:var(--ok);background:#eef8f2}
+.activity .order li.no{border-color:var(--bad);background:#fdecea}
+.activity .order .pos{width:22px;height:22px;border-radius:50%;background:var(--bg);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.activity .order .name{flex:1;font-weight:600;cursor:grab}
+.activity .order button.mv{border:1px solid var(--line);background:var(--bg);border-radius:6px;width:34px;height:30px;padding:0}
+.activity .fb{min-height:1.4em;margin-top:6px}
+.activity .stage{position:relative;height:300px;background:var(--bg);border-radius:10px;margin-top:10px;overflow:hidden}
+.activity .stop{position:absolute;width:118px;transform:translate(-50%,-50%);border:2px solid #9fb3d6;background:#fff;border-radius:10px;padding:6px 4px;text-align:center;font-weight:600;font-size:15px}
+.activity .stop .ic{display:block;font-size:22px;line-height:1.1}
+.activity .stop.active{border-color:var(--hi);box-shadow:0 0 0 4px #fbe3b0}
+.activity .stop.broken{border-color:var(--bad);background:#fdecea}
+.activity .stop.sel{outline:3px solid var(--acc)}
+.activity .token{position:absolute;transform:translate(-50%,-50%);padding:3px 9px;border-radius:12px;font-size:13px;font-weight:700;white-space:nowrap;pointer-events:none;transition:left .9s ease-in-out,top .9s ease-in-out;z-index:3}
+.activity .token.req{background:var(--acc);color:#fff}
+.activity .token.ip{background:#6a3fb5;color:#fff}
+.activity .token.page{background:var(--ok);color:#fff}
+.activity .token.err{background:var(--bad);color:#fff}
+.activity .caption{min-height:3em;margin-top:10px;font-size:17px;border-left:4px solid var(--hi);padding:4px 10px;background:#fffaf0}
+.activity .job{min-height:1.6em;margin-top:8px;font-size:15px}
+.activity .switch{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.activity .switch input{width:20px;height:20px}
+@media (max-width:620px){.activity .stage{height:430px}
+.activity .stop{width:100px;font-size:14px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/" aria-current="page">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../computer-systems/">Computer systems</a></p>
+<h1>Packet Journey</h1>
+<p class="lead">I made this activity to show what really happens when you type a web address. First you put the stops in order, then you follow the request hop by hop.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>In part 1, put the five stops in order. Drag the cards, or use the ▲ ▼ buttons.</li>
+      <li>Press <b>Check</b>. Green means the card is in the right place.</li>
+      <li>In part 2, press <b>Send</b>, or <b>One hop at a time</b> to go slowly.</li>
+      <li>Click any stop to read its job.</li>
+      <li>Tick <b>Break DNS</b> and send again. Can you explain why the page never arrives?</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Packet Journey">
+<div class="kw" aria-label="Key words">
+    <span><b>request</b> – “please send me this page”</span>
+    <span><b>IP address</b> – the number address of a computer</span>
+    <span><b>DNS</b> – turns a name into an IP address</span>
+    <span><b>server</b> – a computer that stores pages and sends them out</span>
+  </div>
+
+  <div class="card" id="orderCard">
+    <h2>1 · Put the stops in order</h2>
+    <div class="note">Your page request starts at the first stop and ends at the web server. Drag the cards, or use ▲ ▼. Then press Check.</div>
+    <ol class="order" id="order"></ol>
+    <div class="row">
+      <button class="btn go" id="check">Check</button>
+      <button class="btn hidden" id="reveal">Show the right order</button>
+    </div>
+    <div class="fb" id="fb" aria-live="polite"></div>
+  </div>
+
+  <div class="card" id="journeyCard">
+    <h2>2 · Send a request for example.com</h2>
+    <div class="row">
+      <button class="btn go" id="send" disabled>Send</button>
+      <button class="btn" id="stepBtn" disabled>One hop at a time</button>
+      <button class="btn" id="resetBtn">Reset</button>
+      <label class="switch"><input type="checkbox" id="breakDns"> Break DNS</label>
+    </div>
+    <div class="note" id="lock">Put the stops in the right order first (part 1).</div>
+    <div class="stage" id="stage"></div>
+    <div class="caption" id="cap" aria-live="polite">Press Send to start the journey.</div>
+    <div class="job" id="job" aria-live="polite"><span class="note">Click a stop to see its job.</span></div>
+  </div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Computer systems</a></p>
+<script>
+// ~ calatoria se construieste din lista de opriri, asa ca ordinea e mereu aceeasi
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var STOPS=[
+  {id:"device",name:"Device",ic:"💻",job:"Device: your laptop or phone. It makes the request and shows the page when it arrives."},
+  {id:"router",name:"Router",ic:"📶",job:"Router: the Wi-Fi box. It sends the request out of the building, and brings the answer back in."},
+  {id:"isp",name:"ISP",ic:"🏢",job:"ISP (Internet Service Provider): the internet company. It carries your request onto the internet."},
+  {id:"dns",name:"DNS server",ic:"📖",job:"DNS server: it looks up the name (example.com) and answers with an IP address – a number. It never sends the page."},
+  {id:"web",name:"Web server",ic:"🗄️",job:"Web server: the computer that stores the page. It sends the page back to you."}
+];
+var BY={};STOPS.forEach(function(s){BY[s.id]=s;});
+var IP="203.0.113.25";
+
+
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+var cur;
+do{cur=shuffle(STOPS.map(function(s){return s.id;}));}while(cur.join()===STOPS.map(function(s){return s.id;}).join());
+var tries=0, solved=false, dragFrom=null;
+function drawOrder(){
+  var ol=$("order");ol.innerHTML="";
+  cur.forEach(function(id,i){
+    var li=document.createElement("li");li.draggable=!solved;li.dataset.i=i;
+    li.innerHTML='<span class="pos">'+(i+1)+'</span><span class="name"></span>';
+    li.querySelector(".name").textContent=BY[id].name;
+    var up=document.createElement("button");up.className="mv";up.textContent="▲";up.setAttribute("aria-label","Move "+BY[id].name+" up");up.disabled=solved||i===0;
+    var dn=document.createElement("button");dn.className="mv";dn.textContent="▼";dn.setAttribute("aria-label","Move "+BY[id].name+" down");dn.disabled=solved||i===cur.length-1;
+    up.addEventListener("click",function(){move(i,i-1,"up");});
+    dn.addEventListener("click",function(){move(i,i+1,"down");});
+    li.appendChild(up);li.appendChild(dn);
+    li.addEventListener("dragstart",function(e){dragFrom=i;li.classList.add("drag");try{e.dataTransfer.setData("text/plain",String(i));}catch(x){}});
+    li.addEventListener("dragend",function(){li.classList.remove("drag");});
+    li.addEventListener("dragover",function(e){e.preventDefault();li.classList.add("over");});
+    li.addEventListener("dragleave",function(){li.classList.remove("over");});
+    li.addEventListener("drop",function(e){e.preventDefault();li.classList.remove("over");if(dragFrom!==null&&dragFrom!==i){var x=cur.splice(dragFrom,1)[0];cur.splice(i,0,x);dragFrom=null;clearFb();drawOrder();}});
+    if(solved)li.classList.add("ok");
+    ol.appendChild(li);
+  });
+}
+function move(a,b,dir){if(b<0||b>=cur.length)return;var t=cur[a];cur[a]=cur[b];cur[b]=t;clearFb();drawOrder();
+  var btns=$("order").children[b].querySelectorAll("button.mv");var f=dir==="up"?btns[0]:btns[1];if(f.disabled)f=dir==="up"?btns[1]:btns[0];f.focus();}
+function clearFb(){$("fb").textContent="";$("fb").className="fb";}
+$("check").addEventListener("click",function(){
+  var right=0,lis=$("order").children;
+  cur.forEach(function(id,i){var ok=id===STOPS[i].id;if(ok)right++;lis[i].classList.toggle("ok",ok);lis[i].classList.toggle("no",!ok);});
+  if(right===5){solveOrder("✓ All 5 in the right order. Now press Send.");}
+  else{tries++;$("fb").className="fb no";$("fb").textContent="✗ "+right+" of 5 are in the right place (green). Hint: the request leaves your building before it reaches the internet company, and the name is looked up before the page is found.";
+    if(tries>=3)$("reveal").classList.remove("hidden");}
+});
+$("reveal").addEventListener("click",function(){cur=STOPS.map(function(s){return s.id;});solveOrder("Here is the right order. Read it top to bottom, then press Send.");});
+function solveOrder(t){solved=true;drawOrder();$("fb").className="fb ok";$("fb").textContent=t;$("check").disabled=true;$("reveal").classList.add("hidden");
+  $("send").disabled=false;$("stepBtn").disabled=false;$("lock").classList.add("hidden");}
+
+
+var POS={wide:{device:[10,62],router:[29,62],isp:[50,62],dns:[71,24],web:[89,62]},
+         narrow:{device:[25,12],router:[25,36],isp:[50,58],dns:[75,36],web:[75,86]}};
+function layout(){return window.innerWidth<=620?"narrow":"wide";}
+var stopEls={}, token=null;
+function drawStage(){
+  var st=$("stage");st.innerHTML="";stopEls={};var P=POS[layout()];
+  STOPS.forEach(function(s){
+    var b=document.createElement("button");b.className="stop";b.id="stop-"+s.id;
+    b.innerHTML='<span class="ic" aria-hidden="true">'+s.ic+'</span>'+s.name;
+    b.style.left=P[s.id][0]+"%";b.style.top=P[s.id][1]+"%";
+    b.addEventListener("click",function(){showJob(s.id);});
+    st.appendChild(b);stopEls[s.id]=b;
+  });
+  token=document.createElement("div");token.className="token hidden";token.id="token";st.appendChild(token);
+}
+function showJob(id){Object.keys(stopEls).forEach(function(k){stopEls[k].classList.toggle("sel",k===id);});$("job").textContent=BY[id].job;}
+function place(id){var P=POS[layout()][id];token.style.left=P[0]+"%";token.style.top=(P[1]-(layout()==="narrow"?9:17))+"%";}
+function active(id){Object.keys(stopEls).forEach(function(k){stopEls[k].classList.toggle("active",k===id);});}
+
+function plan(broken){
+  var h=[
+    {from:"device",to:"router",kind:"req",label:"request: example.com",cap:"Your device sends a request: “Please send me example.com.”"},
+    {from:"router",to:"isp",kind:"req",label:"request: example.com",cap:"The router sends the request out of the building to the ISP."},
+    {from:"isp",to:"dns",kind:"req",label:"what is the IP of example.com?",cap:"The ISP asks the DNS server: “What is the IP address of example.com?”"}
+  ];
+  if(broken){
+    h.push({from:"dns",to:"dns",kind:"err",label:"✗ no answer",cap:"DNS is broken. Nobody can turn the name example.com into an IP address. The request stops here: it does not know where the web server is.",end:"fail"});
+    return h;
+  }
+  h.push({from:"dns",to:"isp",kind:"ip",label:"IP address "+IP,cap:"The DNS server answers with an IP address: "+IP+". This is a number, not the page."});
+  h.push({from:"isp",to:"web",kind:"req",label:"request → "+IP,cap:"Now the request goes to the web server at "+IP+"."});
+  h.push({from:"web",to:"isp",kind:"page",label:"the web page",cap:"The web server sends the page back."});
+  h.push({from:"isp",to:"router",kind:"page",label:"the web page",cap:"The ISP carries the page back to your router."});
+  h.push({from:"router",to:"device",kind:"page",label:"the web page",cap:"The router passes the page to your device. Your browser shows example.com.",end:"ok"});
+  return h;
+}
+var hops=[],hi=0,timer=null,auto=false,busy=false;
+function reset(){
+  clearTimeout(timer);auto=false;busy=false;hi=0;hops=plan($("breakDns").checked);
+  drawStage();active(null);$("cap").textContent="Press Send to start the journey.";
+  $("send").textContent="Send";$("send").disabled=!solved;$("stepBtn").disabled=!solved;
+  $("job").innerHTML='<span class="note">Click a stop to see its job.</span>';
+}
+function doHop(){
+  if(hi>=hops.length){return false;}
+  var h=hops[hi];busy=true;
+  token.className="token "+h.kind;token.textContent=h.label;
+  if(hi===0){token.style.transition="none";place(h.from);void token.offsetWidth;token.style.transition="";}
+  token.classList.remove("hidden");active(h.from);
+  $("cap").textContent=(hi+1)+" · "+h.cap;
+  setTimeout(function(){
+    place(h.to);
+    setTimeout(function(){
+      active(h.to);
+      if(h.end==="fail"){stopEls.dns.classList.add("broken");stopEls.device.classList.add("broken");}
+      hi++;busy=false;
+      if(hi>=hops.length){
+        $("send").textContent="Send again";$("send").disabled=false;$("stepBtn").disabled=true;auto=false;
+        if(h.end==="fail"){$("cap").textContent+=" Your browser shows: “This site can’t be reached.”";}
+        setTimeout(function(){token.classList.add("hidden");},1600);
+      } else if(auto){timer=setTimeout(doHop,900);}
+    },950);
+  },60);
+  return true;
+}
+$("send").addEventListener("click",function(){
+  if(busy)return;
+  if(hi>=hops.length||$("send").textContent==="Send again")reset();
+  auto=true;$("send").disabled=true;$("stepBtn").disabled=true;doHop();
+});
+$("stepBtn").addEventListener("click",function(){if(busy)return;auto=false;$("send").disabled=false;$("send").textContent="Send";doHop();if(hi>=hops.length)$("stepBtn").disabled=true;});
+$("resetBtn").addEventListener("click",reset);
+$("breakDns").addEventListener("change",reset);
+var lastLayout=layout();window.addEventListener("resize",function(){if(layout()!==lastLayout){lastLayout=layout();reset();}});
+
+drawOrder();reset();
+
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

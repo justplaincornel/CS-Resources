@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sound File Size Calculator · Computer Science with Cornel</title>
+<meta name="description" content="Work out the size of a sound file from its sampling rate, bit depth, channels and length, and compare WAV, FLAC and MP3.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity h2{font-size:18px;margin:0 0 8px}
+.activity .note{font-size:14px;color:var(--mut)}
+.activity .inputs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:640px){.activity .inputs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.activity .inputs label{display:block;font-weight:600;font-size:15px;margin-bottom:3px}
+.activity select,.activity input[type=number]{font:inherit;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:#fff;max-width:100%}
+.activity .len{display:flex;gap:6px}
+.activity .len input{width:80px}
+.activity .calc{white-space:pre;font:15px/1.8 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border-radius:8px;padding:10px;overflow-x:auto}
+.activity .calc b{color:var(--acc)}
+.activity table{border-collapse:collapse;width:100%;margin-top:10px;font-size:15px}
+.activity th,.activity td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.activity td.num{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.activity .tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:10px;background:#eef1f6;color:var(--mut);margin-left:4px}
+.activity .chart{margin-top:12px}
+.activity .bar{display:grid;grid-template-columns:130px 1fr 92px;gap:8px;align-items:center;margin:6px 0}
+.activity .bar .tr{height:24px;background:var(--bg);border-radius:6px;overflow:hidden}
+.activity .bar .fill{height:100%;border-radius:6px;transition:width .3s}
+.activity .bar .lb{font-weight:600;font-size:15px}
+.activity .bar .vl{font-variant-numeric:tabular-nums;font-size:15px;text-align:right}
+@media (max-width:520px){.activity .bar{grid-template-columns:96px 1fr 76px}}
+.activity .q{font-size:17px;font-weight:600;margin:6px 0 10px}
+.activity .fmts{display:flex;gap:8px;flex-wrap:wrap}
+.activity .fmts button{font:inherit;font-weight:700;padding:10px 22px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+.activity .fmts button.right{border-color:var(--ok);background:#e8f5ee}
+.activity .fmts button.wrong{border-color:var(--bad);background:#fbeaea}
+.activity .fb{margin-top:10px;min-height:1.4em}
+.activity .key{font-size:14px;color:var(--mut);margin-top:10px;line-height:1.6}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/" aria-current="page">Data representation</a></li>
+        <li><a href="../../computer-systems/">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../data-representation/">Data representation</a></p>
+<h1>Sound File Size Calculator</h1>
+<p class="lead">I built this calculator to show where the size of a sound file comes from. Change the settings and watch every step of the working, then test yourself on which format suits which job.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>On <b>Calculator</b>, change one setting at a time: sampling rate, bit depth, channels or length.</li>
+      <li>Follow the working: rate × depth × channels × seconds gives bits, and bits ÷ 8 gives bytes.</li>
+      <li>Compare the four formats in the table and the bar chart.</li>
+      <li>Open <b>Choose the format</b> and pick the best format for each job.</li>
+      <li>Aim for 4 out of 5.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Sound File Size Calculator">
+<div class="tabs" role="tablist">
+  <button role="tab" id="t0" aria-selected="true">Calculator</button>
+  <button role="tab" id="t1" aria-selected="false">Choose the format</button>
+</div>
+
+<section id="p0">
+  <div class="card">
+    <div class="inputs">
+      <div><label for="rate">Sampling rate</label>
+        <select id="rate"><option>8000</option><option>11025</option><option>16000</option><option>22050</option><option selected>32000</option><option>44100</option><option>48000</option><option>96000</option></select> <span class="note">Hz</span></div>
+      <div><label for="depth">Bit depth</label>
+        <select id="depth"><option>8</option><option selected>16</option><option>24</option></select> <span class="note">bits</span></div>
+      <div><label for="ch">Channels</label>
+        <select id="ch"><option value="1">Mono (1)</option><option value="2" selected>Stereo (2)</option></select></div>
+      <div><label for="len">Length</label>
+        <div class="len"><input id="len" type="number" min="1" max="600" value="2"><select id="unit" aria-label="Unit"><option value="1">seconds</option><option value="60" selected>minutes</option></select></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Uncompressed (WAV) – the working</h2>
+    <div class="calc" id="calc" aria-live="polite"></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Format</th><th>Kind</th><th>Size</th><th>How we get it</th></tr></thead>
+      <tbody id="tbl"></tbody>
+    </table></div>
+    <div class="chart" id="chart" aria-label="Bar chart of the four sizes"></div>
+    <p class="note">1 byte = 8 bits · 1 KB = 1,000 bytes · 1 MB = 1,000,000 bytes. FLAC sizes vary with the sound: noisy recordings squeeze less.</p>
+  </div>
+</section>
+
+<section id="p1" class="hidden">
+  <div class="card">
+    <div class="note" id="prog"></div>
+    <p class="q" id="qText"></p>
+    <div class="fmts" id="fmts"></div>
+    <div class="fb" id="fb" aria-live="polite"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <button class="btn go hidden" id="next">Next job →</button>
+      <button class="btn hidden" id="again">Try 5 new jobs</button>
+    </div>
+    <div class="key"><b>WAV</b> – uncompressed: every sample kept, biggest file.<br><b>FLAC</b> – lossless: smaller, but you get a perfect copy back.<br><b>MP3</b> – lossy: some detail thrown away, smallest file.</div>
+  </div>
+</section>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Data representation</a></p>
+<script>
+// ~ calculatorul refoloseste aceeasi formula pentru tabel si pentru grafic
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+function fmt(n){return Math.round(n).toLocaleString("en-US");}
+function size(B){if(B>=1e6)return (B/1e6).toLocaleString("en-US",{maximumFractionDigits:2})+" MB";if(B>=1e3)return (B/1e3).toLocaleString("en-US",{maximumFractionDigits:1})+" KB";return fmt(B)+" bytes";}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+var T=["t0","t1"],P=["p0","p1"];
+T.forEach(function(id,i){$(id).addEventListener("click",function(){sel(i);});
+ $(id).addEventListener("keydown",function(e){if(e.key==="ArrowRight"||e.key==="ArrowLeft"){var j=1-i;sel(j);$(T[j]).focus();}});});
+function sel(i){T.forEach(function(id,j){$(id).setAttribute("aria-selected",i===j);$(P[j]).classList.toggle("hidden",i!==j);});if(i===1&&!qz)startQ();}
+
+function calc(){
+  var r=+$("rate").value,d=+$("depth").value,c=+$("ch").value,u=+$("unit").value;
+  var L=parseFloat($("len").value);if(!(L>0)){$("calc").textContent="Type a length bigger than 0.";return;}
+  L=Math.min(L,u===60?60:3600);var s=L*u;
+  var bits=r*d*c*s,B=bits/8;
+  var lenTxt=u===60?(L+" min × 60 = "+fmt(s)+" s"):(fmt(s)+" s");
+  $("calc").innerHTML="seconds = "+lenTxt+"<br>bits = rate × depth × channels × seconds<br>     = "+fmt(r)+" × "+d+" × "+c+" × "+fmt(s)+" = <b>"+fmt(bits)+" bits</b><br>bytes = bits ÷ 8 = <b>"+fmt(B)+" bytes</b> = <b>"+size(B)+"</b>";
+  var flacLo=B*0.5,flacHi=B*0.6,flac=B*0.55,m320=320000*s/8,m128=128000*s/8;
+  var rows=[
+   ["WAV","Uncompressed",size(B),"rate × depth × channels × seconds ÷ 8"],
+   ["FLAC","Lossless",size(flacLo)+" – "+size(flacHi)+'<span class="tag">typical</span>',"about 50–60% of the WAV size"],
+   ["MP3 320 kbps","Lossy",size(m320),"320,000 × "+fmt(s)+" ÷ 8"],
+   ["MP3 128 kbps","Lossy",size(m128),"128,000 × "+fmt(s)+" ÷ 8"]];
+  $("tbl").innerHTML=rows.map(function(r){return "<tr><td><b>"+r[0]+"</b></td><td>"+r[1]+"</td><td class=num>"+r[2]+"</td><td>"+r[3]+"</td></tr>";}).join("");
+  var bars=[["WAV",B,"var(--wav)"],["FLAC (typical)",flac,"var(--flac)"],["MP3 320 kbps",m320,"var(--m320)"],["MP3 128 kbps",m128,"var(--m128)"]];
+  var max=Math.max.apply(null,bars.map(function(b){return b[1];}));
+  $("chart").innerHTML=bars.map(function(b){return '<div class="bar"><span class="lb">'+b[0]+'</span><div class="tr"><div class="fill" style="width:'+(b[1]/max*100).toFixed(1)+'%;background:'+b[2]+'"></div></div><span class="vl">'+size(b[1])+'</span></div>';}).join("");
+}
+["rate","depth","ch","unit"].forEach(function(id){$(id).addEventListener("change",calc);});
+$("len").addEventListener("input",calc);
+
+var JOBS=[
+ {t:"You want to send a voice note to a friend, but your mobile data is slow.",a:"MP3",why:"MP3 is the smallest, so it sends fastest. A voice still sounds clear."},
+ {t:"A game needs short sound effects that play instantly, with no time spent unpacking them. File size is not a problem.",a:"WAV",why:"WAV is uncompressed, so there is nothing to unpack before it plays."},
+ {t:"A band wants to back up a live concert recording. Nothing may be lost, but they want to save some disk space.",a:"FLAC",why:"FLAC is lossless: smaller than WAV, and you get a perfect copy back."},
+ {t:"You want to fit 500 songs on an old music player that has very little space.",a:"MP3",why:"MP3 is the smallest, so the most songs fit."},
+ {t:"A website plays background music. It must load quickly for every visitor.",a:"MP3",why:"A small MP3 downloads fastest."},
+ {t:"A film editor will cut and mix the sound many times before the film is finished. Size does not matter.",a:"WAV",why:"WAV is uncompressed: no quality is lost each time it is edited and saved again."},
+ {t:"A music fan wants their CD songs on a computer with nothing lost, but smaller than the original files.",a:"FLAC",why:"FLAC keeps every detail and is smaller than WAV."},
+ {t:"A teacher shares a one-hour recorded talk by email. The email has a size limit.",a:"MP3",why:"An hour of WAV is far too big for email. MP3 is small enough."},
+ {t:"A scientist records bird song and will later study the exact wave. She wants it smaller than WAV but with nothing lost.",a:"FLAC",why:"FLAC is lossless, so the wave comes back exactly, in a smaller file."}];
+var qz=null;
+function startQ(){
+  var by={WAV:[],FLAC:[],MP3:[]};JOBS.forEach(function(j){by[j.a].push(j);});
+  var pick=[shuffle(by.WAV)[0],shuffle(by.FLAC)[0],shuffle(by.MP3)[0]];
+  var rest=shuffle(JOBS.filter(function(j){return pick.indexOf(j)<0;})).slice(0,2);
+  qz={qs:shuffle(pick.concat(rest)),i:0,score:0};$("again").classList.add("hidden");showQ();
+}
+function showQ(){
+  var q=qz.qs[qz.i];$("prog").textContent="Job "+(qz.i+1)+" of 5 · Score so far: "+qz.score;$("qText").textContent=q.t;
+  $("fb").textContent="";$("fb").className="fb";$("next").classList.add("hidden");
+  var box=$("fmts");box.innerHTML="";["WAV","FLAC","MP3"].forEach(function(f){var b=document.createElement("button");b.textContent=f;b.addEventListener("click",function(){ans(b,f);});box.appendChild(b);});
+}
+function ans(b,f){
+  var q=qz.qs[qz.i];
+  Array.prototype.forEach.call($("fmts").children,function(x){x.disabled=true;if(x.textContent===q.a)x.classList.add("right");});
+  if(f===q.a){qz.score++;$("fb").textContent="✓ Correct. "+q.why;$("fb").className="fb ok";}
+  else{b.classList.add("wrong");$("fb").textContent="✗ Best choice: "+q.a+". "+q.why;$("fb").className="fb no";}
+  $("prog").textContent="Job "+(qz.i+1)+" of 5 · Score so far: "+qz.score;
+  if(qz.i<4){$("next").classList.remove("hidden");$("next").focus();}
+  else{$("fb").textContent+=" · You got "+qz.score+" out of 5."+(qz.score>=4?" Well done – that is the target (4 out of 5).":" The target is 4 out of 5. Try 5 new jobs.");
+    $("again").classList.remove("hidden");$("again").focus();}
+}
+$("next").addEventListener("click",function(){qz.i++;showQ();$("fmts").firstChild.focus();});
+$("again").addEventListener("click",function(){startQ();$("fmts").firstChild.focus();});
+calc();
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

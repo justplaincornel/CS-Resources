@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CPU Cycle Stepper · Computer Science with Cornel</title>
+<meta name="description" content="Step through the fetch-decode-execute cycle of a small CPU, predict the registers, and write your own program.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .mach{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px}
+@media (max-width:620px){.activity .mach{grid-template-columns:1fr}}
+.activity .mem td,.activity .mem th{padding:4px 8px}
+.activity .mem tr.pcrow td{background:var(--warn-bg);font-weight:700}
+.activity .mem tr.hit td{background:var(--accent-bg)}
+.activity .regs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.activity .reg{border:2px solid var(--head);border-radius:6px;padding:8px;text-align:center;background:var(--surface)}
+.activity .reg .lbl{display:block}
+.activity .reg b{display:block;font:800 22px var(--mono);margin-top:4px;min-height:30px}
+.activity .reg.flash{background:var(--warn-bg)}
+.activity .stages{display:flex;gap:6px;flex-wrap:wrap}
+.activity .stg{flex:1;min-width:90px;text-align:center;padding:8px;border-radius:6px;border:1.5px solid var(--line);font-weight:700;color:var(--muted)}
+.activity .stg.now{background:var(--head);color:var(--head-ink);border-color:var(--head)}
+.activity .ask{background:var(--accent-bg);border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.activity .trace td{text-align:left}
+.activity .trace td:nth-child(-n+3){text-align:center;white-space:nowrap}
+.activity .prog td{padding:4px}
+.activity .prog select{font-size:16px;min-height:40px}
+.activity .memin{width:4em}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/" aria-current="page">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../computer-systems/">Computer systems</a></p>
+<h1>CPU Cycle Stepper</h1>
+<p class="lead">I made this stepper so you can watch a tiny CPU run a program one stage at a time. Before every stage, I ask you to predict what will change.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>On <b>Predict and step</b>, read the question, type your prediction and press <b>Check and step</b>.</li>
+      <li>Watch the memory, the registers (PC, IR, ACC) and the trace table change.</li>
+      <li>On <b>What if…?</b>, change one thing about the machine, predict what will happen, then run it.</li>
+      <li>On <b>Write a program</b>, choose a goal, build a program with LOAD, ADD, STORE and JUMP, and run it.</li>
+      <li>Aim to predict every stage of the first program correctly.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="CPU Cycle Stepper">
+<div class="app">
+<div class="tabs" role="tablist" aria-label="Activities">
+<button role="tab" data-p="p1" id="t1">1 · Predict and step</button><button role="tab" data-p="p2" id="t2">2 · What if…?</button><button role="tab" data-p="p3" id="t3">3 · Write a program</button></div>
+
+<section id="p1" class="card" role="tabpanel" aria-labelledby="t1">
+ <div class="mach">
+  <div><div class="lbl">Memory</div><div class="scroll"><table class="mem" id="mem1"></table></div></div>
+  <div style="display:flex;flex-direction:column;gap:10px">
+   <div class="regs"><div class="reg" id="rpc1"><span class="lbl">PC</span><b></b></div><div class="reg" id="rir1"><span class="lbl">IR</span><b></b></div><div class="reg" id="racc1"><span class="lbl">ACC</span><b></b></div></div>
+   <div class="stages" id="stg1"><div class="stg">FETCH</div><div class="stg">DECODE</div><div class="stg">EXECUTE</div></div>
+   <div class="ask" id="ask1"></div>
+  </div>
+ </div>
+ <p class="fb" id="fb1" role="status"></p>
+ <div class="lbl">Trace table</div>
+ <div class="scroll"><table class="trace" id="tr1"></table></div>
+ <div class="row"><button class="btn" id="reset1">Start again</button></div>
+</section>
+
+<section id="p2" class="card" role="tabpanel" aria-labelledby="t2" hidden>
+ <p class="note">Change one thing about the machine. Predict what will happen, then run the program and read the trace.</p>
+ <div class="row" role="radiogroup" aria-label="Program counter"><span class="lbl">The PC in FETCH</span>
+  <button class="btn sm" data-pcs="1" aria-pressed="true">goes up by 1 (normal)</button><button class="btn sm" data-pcs="0" aria-pressed="false">never moves</button><button class="btn sm" data-pcs="2" aria-pressed="false">goes up by 2</button></div>
+ <div class="row"><span class="lbl">Address 13</span><button class="btn sm" id="jmp" aria-pressed="false">empty</button></div>
+ <div class="mach">
+  <div><div class="lbl">Memory</div><div class="scroll"><table class="mem" id="mem2"></table></div></div>
+  <div style="display:flex;flex-direction:column;gap:10px">
+   <div class="regs"><div class="reg" id="rpc2"><span class="lbl">PC</span><b></b></div><div class="reg" id="rir2"><span class="lbl">IR</span><b></b></div><div class="reg" id="racc2"><span class="lbl">ACC</span><b></b></div></div>
+   <div class="row"><button class="btn go" id="step2">Next stage</button><button class="btn" id="run2">Run 6 instructions</button><button class="btn" id="reset2">Start again</button></div>
+  </div>
+ </div>
+ <p class="fb" id="fb2" role="status"></p>
+ <div class="scroll"><table class="trace" id="tr2"></table></div>
+</section>
+
+<section id="p3" class="card" role="tabpanel" aria-labelledby="t3" hidden>
+ <p class="note">Use LOAD, ADD and STORE (and JUMP if you want). The PC starts at 10. Set the numbers in the data addresses, then run your program.</p>
+ <div class="row"><span class="lbl">Goal</span><select id="goal" aria-label="Goal"><option value="">No goal — just experiment</option><option value="95:20">Leave 20 at address 95</option><option value="95:0">Leave 0 at address 95</option><option value="94:30">Leave 30 at address 94, using ADD twice</option></select></div>
+ <div class="mach">
+  <div><div class="lbl">Program</div><table class="prog" id="prog"></table></div>
+  <div><div class="lbl">Data</div><table class="prog" id="data"></table></div>
+ </div>
+ <div class="row"><button class="btn go" id="run3">Run my program</button><button class="btn" id="clear3">Clear</button></div>
+ <p class="fb" id="fb3" role="status"></p>
+ <div class="scroll"><table class="trace" id="tr3"></table></div>
+</section>
+</div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Computer systems</a></p>
+<script>
+// ~ masina are doar trei registre ca sa se vada clar fiecare etapa
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+function initTabs(){const tabs=$$('[role=tab]');
+ function show(id){tabs.forEach(t=>{const on=t.dataset.p===id;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;$('#'+t.dataset.p).hidden=!on})}
+ tabs.forEach(t=>{t.onclick=()=>show(t.dataset.p);t.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const i=tabs.indexOf(t),n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];n.focus();show(n.dataset.p)}}});
+ show(tabs[0].dataset.p)}
+function say(node,text,kind){node.textContent=text;node.className='fb'+(kind?' '+kind:'')}
+function tog(el,f){el.onclick=f;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}}
+const wd=(x1,y1,x2,y2)=>{const dx=Math.max(30,(x2-x1)*.5);return `M${x1} ${y1} C${x1+dx} ${y1} ${x2-dx} ${y2} ${x2} ${y2}`};
+
+initTabs();
+
+const PROGRAM_P={10:['LOAD',90],11:['ADD',91],12:['STORE',92],90:7,91:5,92:null};
+function machine(memInit,opts={}){
+ const m={mem:JSON.parse(JSON.stringify(memInit)),pc:10,ir:null,acc:null,stage:0,n:0,halted:false,opts};
+ return m}
+const isIns=v=>Array.isArray(v),show=v=>v===null||v===undefined?'':isIns(v)?v.join(' '):String(v);
+
+function stepM(m){
+ if(m.halted)return null;
+ const st=['FETCH','DECODE','EXECUTE'][m.stage];let row={n:m.n+1,stage:st,pc:String(m.pc),what:'',chg:[]};
+ if(m.stage===0){
+  const a=m.pc,v=m.mem[a];
+  if(!isIns(v)){row.what=`Address ${a} is sent to memory. There is no instruction there${v!=null&&v!==undefined?' (it holds the number '+v+')':''}. The CPU has nothing to run.`;row.n=m.n+1;m.halted=true;row.end=true;return row}
+  const inc=m.opts.pcStep===undefined?1:m.opts.pcStep;m.ir=v;m.pc=a+inc;
+  row.pc=inc?`${a} → ${m.pc}`:`${a}`;row.what=`Address ${a} is sent to memory. ${show(v)} comes back into the IR. `+(inc===1?`The PC goes up to ${m.pc}.`:inc===0?`The PC stays at ${a}.`:`The PC goes up by 2, to ${m.pc}.`);row.chg=['pc','ir'];row.fetchAddr=a;
+ }else if(m.stage===1){
+  row.what=`The IR is split: operation = ${m.ir[0]}, operand = ${m.ir[1]}.`;
+ }else{
+  const [op,x]=m.ir;m.n++;
+  if(op==='LOAD'){const v=m.mem[x]??0;m.acc=v;row.what=(m.mem[x]==null?`Address ${x} is empty, so the CPU copies 0 into the ACC. ACC = 0.`:`The number at address ${x} is ${v}. It is copied into the ACC. ACC = ${v}.`);row.chg=['acc'];row.memHit=x}
+  else if(op==='ADD'){const v=m.mem[x]??0,wasEmpty=m.acc===null,old=m.acc??0;m.acc=old+v;row.what=(m.mem[x]==null?`Address ${x} is empty, so the CPU adds 0. `:`The number at address ${x} is ${v}. `)+(wasEmpty?'The ACC was empty, so it starts from 0. ':'')+`The adder adds it to the ACC: ${old} + ${v} = ${m.acc}. ACC = ${m.acc}.`;row.chg=['acc'];row.memHit=x}
+  else if(op==='STORE'){m.mem[x]=m.acc;row.what=`The ACC (${m.acc}) is copied into address ${x}. Address ${x} now holds ${m.acc}.`;row.chg=['mem'];row.memHit=x}
+  else if(op==='JUMP'){const old=m.pc;m.pc=x;row.pc=`${old} → ${x}`;row.what=`JUMP puts its operand into the PC. The PC is now ${x}.`;row.chg=['pc']}
+ }
+ m.stage=(m.stage+1)%3;return row}
+function drawMem(id,m,hl){
+ const addrs=Object.keys(m.mem).map(Number).sort((a,b)=>a-b);
+ let h='<tr><th>Address</th><th>Holds</th></tr>';
+ addrs.forEach(a=>{const c=a===m.pc&&!m.halted&&m.stage===0?'pcrow':hl===a?'hit':'';h+=`<tr class="${c}"><td class="mono">${a}</td><td class="mono">${show(m.mem[a])||'<span class="note">empty</span>'}</td></tr>`});
+ $('#'+id).innerHTML=h}
+function drawRegs(sfx,m,chg){
+ $('#rpc'+sfx+' b').textContent=m.pc;$('#rir'+sfx+' b').textContent=show(m.ir)||'–';$('#racc'+sfx+' b').textContent=m.acc===null?'–':m.acc;
+ ['pc','ir','acc'].forEach(r=>$('#r'+r+sfx).classList.toggle('flash',!!chg&&chg.includes(r)))}
+function drawTrace(id,rows){let h='<tr><th>Instr.</th><th>Stage</th><th>PC</th><th>What happens</th></tr>';
+ rows.forEach(r=>h+=`<tr><td>${r.n}</td><td>${r.stage}</td><td class="mono">${r.pc}</td><td>${r.what}</td></tr>`);
+ if(!rows.length)h+='<tr><td colspan="4" class="note">No rows yet</td></tr>';$('#'+id).innerHTML=h}
+
+let M1,R1;
+function peek(m){const c=JSON.parse(JSON.stringify(m));c.opts=m.opts;return stepM(c)?c:null}
+function question(m){
+ if(m.halted)return null;
+ const st=m.stage;
+ if(st===0){if(!isIns(m.mem[m.pc]))return{kind:'num',q:`FETCH: the PC holds ${m.pc}. Is there an instruction at address ${m.pc}? Type yes or no.`,ans:'no',yesno:true};
+  return{kind:'num',q:'FETCH is next. After FETCH, what number will be in the PC?',ans:String(m.pc+1)}}
+ if(st===1)return{kind:'pick',q:`DECODE is next. In ${show(m.ir)}, the operand ${m.ir[1]} is…`,opts:['an address — a place in memory','the number the CPU will use'],ans:0};
+ const [op,x]=m.ir,after=peek(m);
+ if(op==='STORE')return{kind:'num',q:`EXECUTE is next. After EXECUTE, what number will be at address ${x}?`,ans:String(after.mem[x])};
+ return{kind:'num',q:'EXECUTE is next. After EXECUTE, what number will be in the ACC?',ans:String(after.acc)};
+}
+function drawAsk(){
+ const q=question(M1),box=$('#ask1');
+ [0,1,2].forEach(i=>$$('#stg1 .stg')[i].classList.toggle('now',!M1.halted&&M1.stage===i));
+ if(!q){box.innerHTML='<b>The program has stopped.</b><span class="note">Check your trace table against this one, row by row. Then press Start again to try once more.</span>';return}
+ let h=`<b>${q.q}</b>`;
+ if(q.kind==='num')h+=`<div class="row"><input type="text" class="cell" id="pred" aria-label="Your prediction" autocomplete="off"><button class="btn go" id="go1">Check and step</button><button class="btn" id="skip1">Step without predicting</button></div>`;
+ else h+=`<div class="opts">${q.opts.map((o,i)=>`<button class="btn" data-o="${i}">${o}</button>`).join('')}</div>`;
+ box.innerHTML=h;
+ const doStep=(ok,said)=>{const row=stepM(M1);R1.push(row);drawAll(row);
+  if(ok===null)say($('#fb1'),row.what);
+  else say($('#fb1'),(ok?'Yes — ':`Not quite: you said ${said}. `)+row.what,ok?'good':'bad')};
+ if(q.kind==='num'){const go=()=>{const v=$('#pred').value.trim().toLowerCase();if(!v){$('#pred').focus();return}doStep(v===q.ans,v)};
+  $('#go1').onclick=go;$('#pred').onkeydown=e=>{if(e.key==='Enter')go()};$('#skip1').onclick=()=>doStep(null)}
+ else $$('#ask1 [data-o]').forEach(b=>b.onclick=()=>doStep(+b.dataset.o===q.ans,q.opts[+b.dataset.o]));
+}
+function drawAll(row){drawMem('mem1',M1,row&&row.memHit);drawRegs(1,M1,row&&row.chg);drawTrace('tr1',R1);drawAsk()}
+function reset1(){M1=machine(PROGRAM_P);R1=[];say($('#fb1'),'');drawAll(null)}
+$('#reset1').onclick=reset1;reset1();
+
+let pcs=1,jump=false,M2,R2;
+function mem2(){const m=JSON.parse(JSON.stringify(PROGRAM_P));if(jump)m[13]=['JUMP',10];return m}
+function reset2(){M2=machine(mem2(),{pcStep:pcs});R2=[];draw2(null);say($('#fb2'),'Predict first: what will the machine do? Then press Next stage or Run.')}
+function draw2(row){drawMem('mem2',M2,row&&row.memHit);drawRegs(2,M2,row&&row.chg);drawTrace('tr2',R2);$('#step2').disabled=$('#run2').disabled=M2.halted}
+function summary(){
+ let execs=[];let lastIns=null;R2.forEach(r=>{if(r.stage==='FETCH'&&r.what.includes('comes back'))lastIns=r.what.split('. ')[1].replace(' comes back into the IR','');if(r.stage==='EXECUTE')execs.push(lastIns)});
+ const cnt={};execs.forEach(e=>cnt[e]=(cnt[e]||0)+1);
+ return 'Instructions run so far: '+(execs.length?Object.entries(cnt).map(([k,v])=>`${k} ×${v}`).join(' · '):'none')+`. Address 92 holds ${M2.mem[92]===null?'nothing':M2.mem[92]}.`}
+$('#step2').onclick=()=>{const r=stepM(M2);if(r){R2.push(r);draw2(r);say($('#fb2'),r.what+(M2.halted?' '+summary():''))}};
+$('#run2').onclick=()=>{let k=0,r;while(k<18&&(r=stepM(M2))){R2.push(r);k++}draw2(r);say($('#fb2'),(M2.halted?'The machine stopped. ':'Still running after 6 more instructions. ')+summary(),'')};
+$('#reset2').onclick=reset2;
+$$('[data-pcs]').forEach(b=>b.onclick=()=>{pcs=+b.dataset.pcs;$$('[data-pcs]').forEach(x=>x.setAttribute('aria-pressed',x===b));reset2()});
+$('#jmp').onclick=()=>{jump=!jump;$('#jmp').setAttribute('aria-pressed',jump);$('#jmp').textContent=jump?'JUMP 10':'empty';reset2()};
+reset2();
+
+const SLOTS=[10,11,12,13],DATA=[90,91,92,93,94,95];
+function progUI(){
+ let h='<tr><th>Address</th><th>Operation</th><th>Operand</th></tr>';
+ SLOTS.forEach(a=>{h+=`<tr><td class="mono">${a}</td><td><select data-op="${a}" aria-label="Operation at ${a}"><option value="">—</option><option>LOAD</option><option>ADD</option><option>STORE</option><option>JUMP</option></select></td><td><select data-x="${a}" aria-label="Operand at ${a}"></select></td></tr>`});
+ $('#prog').innerHTML=h;
+ let d='<tr><th>Address</th><th>Holds</th></tr>';
+ DATA.forEach(a=>d+=`<tr><td class="mono">${a}</td><td><input type="text" class="cell memin" data-m="${a}" inputmode="numeric" aria-label="Number at address ${a}" placeholder="empty"></td></tr>`);
+ $('#data').innerHTML=d;
+ $$('[data-op]').forEach(s=>{s.onchange=()=>fillX(s.dataset.op);fillX(s.dataset.op)})}
+function fillX(a){const op=$(`[data-op="${a}"]`).value,sel=$(`[data-x="${a}"]`),keep=sel.value;
+ const list=op==='JUMP'?SLOTS:op?DATA:[];sel.innerHTML=list.map(v=>`<option>${v}</option>`).join('');sel.disabled=!op;if(list.map(String).includes(keep))sel.value=keep}
+$('#clear3').onclick=()=>{progUI();$('#tr3').innerHTML='';say($('#fb3'),'')};
+$('#run3').onclick=()=>{
+ const mem={};SLOTS.forEach(a=>{const op=$(`[data-op="${a}"]`).value;if(op)mem[a]=[op,+$(`[data-x="${a}"]`).value]});
+ let bad=null;DATA.forEach(a=>{const v=$(`[data-m="${a}"]`).value.trim();if(v==='')mem[a]=null;else if(/^\d{1,3}$/.test(v))mem[a]=+v;else bad=a});
+ if(bad){say($('#fb3'),`Address ${bad} must hold a whole number from 0 to 999, or be left empty.`,'bad');return}
+ if(!SLOTS.some(a=>mem[a])){say($('#fb3'),'Write at least one instruction, starting at address 10.','bad');return}
+ const m=machine(mem),rows=[];let r,k=0;while(k<60&&(r=stepM(m))){rows.push(r);k++}
+ drawTrace('tr3',rows);
+ const loop=!m.halted;let t=loop?'Your program is still running after 20 instructions — it never stops. Is there a JUMP that sends the PC back for ever? ':'Your program finished. ';
+ const g=$('#goal').value;
+ if(g){const [ga,gv]=g.split(':').map(Number),got=m.mem[ga],adds=rows.filter(x=>x.stage==='DECODE'&&x.what.includes('operation = ADD')).length;
+  const okG=got===gv&&(g!=='94:30'||adds>=2);
+  t+=okG?`Goal reached: address ${ga} holds ${gv}.`:`Goal not reached yet: address ${ga} holds ${got===null||got===undefined?'nothing':got}, not ${gv}`+(g==='94:30'&&got===gv&&adds<2?' — and this goal needs ADD twice':'')+'. Read your trace to find out why.';
+  say($('#fb3'),t,okG&&!loop?'good':'bad')}
+ else say($('#fb3'),t+'Read your trace table from the top.','')};
+progUI();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>
