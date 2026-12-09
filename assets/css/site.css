@@ -20,14 +20,19 @@ a:hover{color:#0E2440}
 .skip:focus{top:8px}
 
 /* ~ bara de sus */
-.site-head{background:var(--navy);color:var(--navy-ink)}
+.site-head{background:var(--navy);color:var(--navy-ink);position:sticky;top:0;z-index:20;transition:transform .3s ease,box-shadow .3s ease}
+/* ~ bara de sus se ascunde cand cobori in pagina si revine imediat ce urci putin */
+.site-head.ascuns{transform:translateY(-100%)}
+.site-head.umbra{box-shadow:0 2px 12px rgba(15,30,50,.25)}
 .site-head .inner{max-width:1040px;margin:0 auto;padding:14px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px}
 .brand{color:var(--navy-ink);text-decoration:none;font-weight:700;font-size:19px;letter-spacing:.01em}
 .brand span{font-weight:400;opacity:.85}
 .brand:hover{color:var(--navy-ink)}
 .site-nav ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 18px}
-.site-nav a{color:var(--navy-ink);text-decoration:none;font-size:15px;padding:6px 0;display:inline-block;border-bottom:2px solid transparent}
-.site-nav a:hover,.site-nav a[aria-current="page"]{border-bottom-color:#9CC9A0}
+.site-nav a{color:var(--navy-ink);text-decoration:none;font-size:15px;padding:6px 0;display:inline-block;position:relative}
+/* ~ linia de sub link creste de la stanga la dreapta cand treci cu mouse-ul */
+.site-nav a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:#9CC9A0;transform:scaleX(0);transform-origin:left;transition:transform .25s ease}
+.site-nav a:hover::after,.site-nav a:focus-visible::after,.site-nav a[aria-current="page"]::after{transform:scaleX(1)}
 .site-head :focus-visible{outline-color:#FFD166}
 
 main{max-width:1040px;margin:0 auto;padding:24px 20px 48px}
@@ -43,14 +48,24 @@ p{margin:0 0 14px}
 
 /* ~ cardurile pentru capitole si activitati */
 .cards{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
-.cards li{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:6px;position:relative}
-.cards li:hover{border-color:var(--navy)}
+.cards li{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:6px;position:relative;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;animation:apare .45s ease-out backwards}
+/* ~ cardul se ridica putin cand il alegi cu mouse-ul sau cu tastatura */
+.cards li:hover,.cards li:focus-within{border-color:var(--navy);transform:translateY(-3px);box-shadow:0 8px 20px rgba(31,58,95,.12)}
+.cards h3 a{transition:color .2s ease}
+.cards li:hover h3 a{color:var(--green)}
+/* ~ cardurile apar unul dupa altul cand se incarca pagina */
+.cards li:nth-child(2){animation-delay:.06s}
+.cards li:nth-child(3){animation-delay:.12s}
+.cards li:nth-child(4){animation-delay:.18s}
+.cards li:nth-child(5){animation-delay:.24s}
+.cards li:nth-child(n+6){animation-delay:.3s}
+@keyframes apare{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .cards h3 a{text-decoration:none}
 .cards h3 a::after{content:"";position:absolute;inset:0;border-radius:var(--radius)}
 .cards p{margin:0;color:var(--muted);font-size:16px}
 .cards .kicker{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--green)}
 
-main > .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin:18px 0}
+main > .panel{animation:apare .45s ease-out .1s backwards;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin:18px 0}
 main > .panel > :last-child{margin-bottom:0}
 .howto ol,.howto ul{margin:0;padding-left:22px}
 .howto li{margin:4px 0}
@@ -59,7 +74,15 @@ main > .panel > :last-child{margin-bottom:0}
 
 /* ~ adresa de contact apare doar dupa un clic */
 .contact-btn{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:var(--radius);border:1.5px solid var(--navy);background:var(--surface);color:var(--navy);cursor:pointer}
+.contact-btn{transition:background-color .2s ease,transform .1s ease}
 .contact-btn:hover{background:var(--green-bg)}
+.contact-btn:active{transform:scale(.97)}
+
+/* ~ butonul care te duce sus apare doar dupa ce ai coborat destul */
+.sus{position:fixed;right:16px;bottom:16px;z-index:15;width:48px;height:48px;border-radius:50%;border:0;background:var(--navy);color:var(--navy-ink);font-size:22px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(15,30,50,.3);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .25s ease,transform .25s ease,background-color .2s ease}
+.sus.vizibil{opacity:1;transform:none;pointer-events:auto}
+.sus:hover{background:#0E2440}
+.sus:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 
 .site-foot{border-top:1px solid var(--line);background:var(--surface)}
 .site-foot .inner{max-width:1040px;margin:0 auto;padding:18px 20px;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px;color:var(--muted)}
@@ -78,7 +101,9 @@ main > .panel > :last-child{margin-bottom:0}
 .activity .app{display:flex;flex-direction:column;gap:14px}
 .activity button{font:inherit;color:inherit}
 .activity .btn{min-height:44px;padding:8px 14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:6px;cursor:pointer}
+.activity .btn{transition:background-color .15s ease,border-color .15s ease,color .15s ease,transform .1s ease}
 .activity .btn:hover{border-color:var(--head)}
+.activity .btn:active:not(:disabled){transform:scale(.97)}
 .activity .btn[aria-pressed="true"],.activity .btn.on{background:var(--head);color:var(--head-ink);border-color:var(--head)}
 .activity .btn.go{background:var(--accent-solid);border-color:var(--accent-solid);color:#fff;font-weight:600}
 .activity .btn:disabled{opacity:.5;cursor:default}

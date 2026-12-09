@@ -21,4 +21,59 @@
       a.focus();
     });
   });
+
+  // ~ bara de sus se ascunde cand cobori si revine cand urci, ca sa ai mai mult loc pentru activitate
+  var cap = document.querySelector(".site-head");
+  var miscareRedusa = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var sus = document.createElement("button");
+  sus.type = "button";
+  sus.className = "sus";
+  sus.setAttribute("aria-label", "Back to the top of the page");
+  sus.title = "Back to the top";
+  sus.textContent = "\u2191";
+  // ~ il scot din ordinea Tab cat timp nu se vede, ca sa nu ajungi pe un buton invizibil
+  sus.tabIndex = -1;
+  document.body.appendChild(sus);
+  sus.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: miscareRedusa ? "auto" : "smooth" });
+    // ~ mut focusul sus ca cei care folosesc tastatura sa porneasca de la inceput
+    var tinta = document.querySelector(".brand");
+    if (tinta) tinta.focus({ preventScroll: true });
+  });
+
+  var ultimul = window.pageYOffset;
+  var asteapta = false;
+  function laDerulare() {
+    asteapta = false;
+    var y = Math.max(window.pageYOffset, 0);
+    if (cap) {
+      var inalt = cap.offsetHeight;
+      var focusInCap = cap.contains(document.activeElement);
+      if (y <= inalt || focusInCap) {
+        cap.classList.remove("ascuns");
+      } else if (y > ultimul + 4) {
+        cap.classList.add("ascuns");
+      } else if (y < ultimul - 4) {
+        cap.classList.remove("ascuns");
+      }
+      cap.classList.toggle("umbra", y > 0);
+    }
+    var arata = y > 600;
+    sus.classList.toggle("vizibil", arata);
+    sus.tabIndex = arata ? 0 : -1;
+    if (Math.abs(y - ultimul) > 4) ultimul = y;
+  }
+  window.addEventListener("scroll", function () {
+    if (!asteapta) {
+      asteapta = true;
+      window.requestAnimationFrame(laDerulare);
+    }
+  }, { passive: true });
+  // ~ daca ajungi cu Tab in meniu, bara apare imediat
+  if (cap) {
+    cap.addEventListener("focusin", function () {
+      cap.classList.remove("ascuns");
+    });
+  }
+  laDerulare();
 })();
