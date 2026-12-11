@@ -199,23 +199,41 @@ $("secs").addEventListener("input",calc);
 window.addEventListener("resize",resize);
 
 
-var AC=null,src=null;
+// ~ pe iPhone sunetul din Web Audio nu se auzea deloc, asa ca acum fac din esantioane un fisier WAV mic, direct in pagina,
+// ~ si il cant cu un element audio: merge in orice browser de pe iPhone, chiar si cu butonul de silentios pornit
+var player=null;
 function melody(t){ 
   var notes=[523.25,659.25,783.99,1046.5,987.77,783.99,659.25,880];var d=0.3;var i=Math.floor(t/d);if(i>=notes.length)return 0;
   var lt=t-i*d,f=notes[i],env=Math.min(1,lt/0.01)*Math.exp(-lt*4.5);
   return env*(0.55*Math.sin(2*Math.PI*f*t)+0.25*Math.sin(2*Math.PI*2*f*t)+0.12*Math.sin(2*Math.PI*3*f*t)+0.08*Math.sin(2*Math.PI*5*f*t));
 }
+// ~ scriu antetul WAV (mono, 16 biti) si esantioanele; totul ramane in memoria paginii, nimic nu pleaca nicaieri
+function wavData(s,sr){
+  var n=s.length,b=new ArrayBuffer(44+n*2),v=new DataView(b);
+  function str(o,x){for(var k=0;k<x.length;k++)v.setUint8(o+k,x.charCodeAt(k));}
+  str(0,"RIFF");v.setUint32(4,36+n*2,true);str(8,"WAVE");str(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);
+  v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);
+  str(36,"data");v.setUint32(40,n*2,true);
+  for(var i=0;i<n;i++){var x=Math.max(-1,Math.min(1,s[i]));v.setInt16(44+i*2,Math.round(x*32767),true);}
+  // ~ transform in base64 pe bucati, ca sa nu depasesc limita de argumente a functiei
+  var u=new Uint8Array(b),bin="";for(i=0;i<u.length;i+=8192)bin+=String.fromCharCode.apply(null,u.subarray(i,i+8192));
+  return "data:audio/wav;base64,"+btoa(bin);
+}
 function play(copy){
   try{
-    var C=window.AudioContext||window.webkitAudioContext;if(!C){$("audioNote").textContent="Sound is not available in this browser.";return;}
-    if(!AC)AC=new C();if(AC.state==="suspended")AC.resume();
-    if(src){try{src.stop();}catch(e){}}
-    var sr=AC.sampleRate,dur=2.5,N=Math.floor(sr*dur),buf=AC.createBuffer(1,N,sr),d=buf.getChannelData(0);
+    if(!window.Audio||!window.DataView||!window.btoa){$("audioNote").textContent="Sound is not available in this browser.";return;}
+    // ~ un singur element audio pentru toata pagina; il opresc inainte sa pornesc altceva
+    if(!player)player=new Audio();
+    player.pause();
+    var sr=44100,dur=2.5,N=Math.floor(sr*dur),d=new Float32Array(N);
     var rate=RATES[+$("rate").value],bits=+$("depth").value;
     for(var i=0;i<N;i++){var t=i/sr,v;
       if(copy){var ts=Math.floor(t*rate)/rate;v=quant(melody(ts)*0.95,bits);}else v=melody(t)*0.95;
-      d[i]=v*0.35;}
-    src=AC.createBufferSource();src.buffer=buf;src.connect(AC.destination);src.start();
+      d[i]=v*0.5;}
+    player.src=wavData(d,sr);
+    // ~ apelez play() chiar in clic, altfel iPhone-ul il blocheaza
+    var p=player.play();
+    if(p&&p.catch)p.catch(function(){$("audioNote").textContent="Sound could not play here. Check that your volume is up, then press the button again.";});
     $("audioNote").textContent=copy?"Playing the stored copy: "+fmt(rate)+" Hz, "+bits+"-bit.":"Playing the original.";
   }catch(e){$("audioNote").textContent="Sound could not play here. Try headphones or another browser.";}
 }
