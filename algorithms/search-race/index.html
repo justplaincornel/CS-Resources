@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search Race · Computer Science with Mr Cornel</title>
+<meta name="description" content="Find a hidden number in a sorted list with linear search and with binary search, and count how many checks each one needs.">
+<link rel="canonical" href="https://justplaincornel.co.uk/algorithms/search-race/">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../assets/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .tiles{display:flex;flex-wrap:wrap;gap:6px}
+.activity .tile{width:46px;height:52px;border:1.5px solid var(--line);border-radius:6px;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--mono);font-weight:700;font-size:16px;position:relative;transition:background-color .2s ease,opacity .2s ease}
+.activity .tile small{font:600 10px/1 var(--font);color:var(--muted);position:absolute;top:3px;left:4px}
+.activity .tile.hid{background:#E8EDF2;color:#6B7785}
+.activity .tile.seen{background:var(--warn-bg);border-color:#E0B54A}
+.activity .tile.out{opacity:.35}
+.activity .tile.mid{outline:3px solid var(--head);outline-offset:1px}
+.activity .tile.hit{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+.activity .target{font:700 22px var(--mono);background:var(--head);color:var(--head-ink);border-radius:6px;padding:4px 12px}
+.activity .score{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.activity .score div{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.activity .score b{display:block;font-size:26px;color:var(--head)}
+.activity .ptr{font:15px var(--mono);color:var(--muted)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/">Computer systems</a></li>
+        <li><a href="../../algorithms/" aria-current="page">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../algorithms/">Algorithms</a></p>
+<h1>Search Race</h1>
+<p class="lead">Searching is one of the most common jobs a computer does. I made this race so you can feel the difference between checking every item in turn and cutting the list in half each time.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>Choose the list size, then press <b>New list</b>. The cards are sorted, from smallest to largest.</li>
+      <li>On <b>Linear search</b>, press <b>Check next</b> to look at one card at a time, from left to right.</li>
+      <li>On <b>Binary search</b>, press <b>Check middle</b>. The cards that cannot hold the target turn grey.</li>
+      <li>Compare the two counters. Try a list of 64 or 128 cards and see how the gap grows.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Search Race">
+<div class="app">
+  <div class="card">
+    <div class="row">
+      <label class="lbl" for="size">List size</label>
+      <select id="size">
+        <option value="16">16 cards</option>
+        <option value="32" selected>32 cards</option>
+        <option value="64">64 cards</option>
+        <option value="128">128 cards</option>
+      </select>
+      <button class="btn" id="newList" type="button">New list</button>
+      <span>Find this number: <span class="target" id="target">0</span></span>
+    </div>
+    <p class="note">The cards are sorted from smallest to largest. Their values stay hidden until a search checks them.</p>
+  </div>
+
+  <div class="card">
+    <div class="tabs" role="tablist" aria-label="Search method">
+      <button role="tab" id="tabLin" aria-controls="pLin" aria-selected="true" type="button">Linear search</button>
+      <button role="tab" id="tabBin" aria-controls="pBin" aria-selected="false" tabindex="-1" type="button">Binary search</button>
+    </div>
+    <div role="tabpanel" id="pLin" aria-labelledby="tabLin">
+      <p class="rule">Linear search checks the cards one by one, from the first to the last, until it finds the target.</p>
+      <div class="row" style="margin:10px 0">
+        <button class="btn go" id="linStep" type="button">Check next</button>
+        <button class="btn" id="linRun" type="button">Run to the end</button>
+        <button class="btn" id="linReset" type="button">Start again</button>
+      </div>
+      <div class="tiles" id="linTiles"></div>
+      <p class="fb" id="linFb" aria-live="polite" style="margin-top:10px"></p>
+    </div>
+    <div role="tabpanel" id="pBin" aria-labelledby="tabBin" hidden>
+      <p class="rule">Binary search only works on a sorted list. It checks the middle card, then throws away the half that cannot hold the target.</p>
+      <div class="row" style="margin:10px 0">
+        <button class="btn go" id="binStep" type="button">Check middle</button>
+        <button class="btn" id="binRun" type="button">Run to the end</button>
+        <button class="btn" id="binReset" type="button">Start again</button>
+      </div>
+      <p class="ptr" id="binPtr"></p>
+      <div class="tiles" id="binTiles"></div>
+      <p class="fb" id="binFb" aria-live="polite" style="margin-top:10px"></p>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="lbl">The race</span>
+    <div class="score">
+      <div>Linear search checks<b id="sLin">0</b></div>
+      <div>Binary search checks<b id="sBin">0</b></div>
+      <div>Most checks linear could need<b id="wLin">32</b></div>
+      <div>Most checks binary could need<b id="wBin">6</b></div>
+    </div>
+    <p class="note" id="sumNote">Run both searches on the same list and compare.</p>
+  </div>
+</div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Algorithms</a></p>
+<script>
+// ~ aceeasi lista si acelasi numar pentru ambele cautari, ca sa fie o comparatie cinstita
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var list=[], target=0, lin={i:0,checks:0,done:false}, bin={lo:0,hi:0,checks:0,done:false,seen:{},mid:-1};
+
+function makeList(){
+  var n=+$("size").value, set={}, out=[];
+  // ~ aleg numere diferite intre 1 si 999, apoi le sortez
+  while(out.length<n){var v=1+Math.floor(Math.random()*999); if(!set[v]){set[v]=1;out.push(v);}}
+  out.sort(function(a,b){return a-b;});
+  list=out; target=list[Math.floor(Math.random()*n)];
+  $("target").textContent=target;
+  $("wLin").textContent=n;
+  $("wBin").textContent=Math.ceil(Math.log2(n+1));
+  resetLin(); resetBin();
+}
+
+function tile(i,cls,show){
+  return '<div class="tile '+cls+'"><small>'+i+'</small>'+(show?list[i]:"?")+'</div>';
+}
+
+function drawLin(){
+  var h="";
+  for(var i=0;i<list.length;i++){
+    var cls="hid", show=false;
+    if(i<lin.i){cls="seen";show=true;}
+    if(lin.done&&i===lin.i-1){cls="hit";}
+    h+=tile(i,cls,show);
+  }
+  $("linTiles").innerHTML=h; $("sLin").textContent=lin.checks; summary();
+}
+function resetLin(){lin={i:0,checks:0,done:false}; $("linFb").textContent=""; $("linFb").className="fb"; drawLin();}
+function stepLin(){
+  if(lin.done){$("linFb").textContent="I already found it. Press Start again, or make a new list."; return;}
+  var i=lin.i, v=list[i]; lin.i++; lin.checks++;
+  if(v===target){
+    lin.done=true;
+    $("linFb").className="fb good";
+    $("linFb").textContent="Card "+i+" is "+v+". Found it after "+lin.checks+" check"+(lin.checks>1?"s":"")+".";
+   
+  } else {
+    $("linFb").className="fb";
+    $("linFb").textContent="Card "+i+" is "+v+". That is not "+target+", so I move on to the next card.";
+  }
+  drawLin();
+}
+
+function drawBin(){
+  var h="";
+  for(var i=0;i<list.length;i++){
+    var cls="hid", show=!!bin.seen[i];
+    if(show) cls="seen";
+    if(i<bin.lo||i>bin.hi) cls+=" out";
+    if(i===bin.mid) cls+=" mid";
+    if(bin.done&&i===bin.mid) cls="hit";
+    h+=tile(i,cls,show);
+  }
+  $("binTiles").innerHTML=h; $("sBin").textContent=bin.checks;
+  $("binPtr").textContent=bin.done?"":"Still possible: cards "+bin.lo+" to "+bin.hi+" ("+(bin.hi-bin.lo+1)+" cards)";
+  summary();
+}
+function resetBin(){bin={lo:0,hi:list.length-1,checks:0,done:false,seen:{},mid:-1}; $("binFb").textContent=""; $("binFb").className="fb"; drawBin();}
+function stepBin(){
+  if(bin.done){$("binFb").textContent="I already found it. Press Start again, or make a new list."; return;}
+  var mid=Math.floor((bin.lo+bin.hi)/2), v=list[mid];
+  bin.mid=mid; bin.seen[mid]=1; bin.checks++;
+  var start="The middle of cards "+bin.lo+" to "+bin.hi+" is card "+mid+". It is "+v+". ";
+  if(v===target){
+    bin.done=true;
+    $("binFb").className="fb good";
+    $("binFb").textContent=start+"Found it after "+bin.checks+" check"+(bin.checks>1?"s":"")+".";
+   
+  } else if(v<target){
+    bin.lo=mid+1;
+    $("binFb").className="fb";
+    $("binFb").textContent=start+v+" is smaller than "+target+", so the target must be to the right. I throw away card "+mid+" and everything to its left.";
+  } else {
+    bin.hi=mid-1;
+    $("binFb").className="fb";
+    $("binFb").textContent=start+v+" is bigger than "+target+", so the target must be to the left. I throw away card "+mid+" and everything to its right.";
+  }
+  drawBin();
+}
+
+function summary(){
+  var n=list.length, msg;
+  if(lin.done&&bin.done){
+    if(bin.checks<lin.checks) msg="Binary search won this time: "+bin.checks+" checks against "+lin.checks+". On a list of "+n+" cards, binary search never needs more than "+Math.ceil(Math.log2(n+1))+".";
+    else if(bin.checks>lin.checks) msg="Linear search won this time, because the target was near the start. That is luck. On average, linear search needs about "+Math.round(n/2)+" checks on this list.";
+    else msg="A draw this time! Try a new list, or a bigger one.";
+  } else msg="Run both searches on the same list and compare.";
+  $("sumNote").textContent=msg;
+}
+
+// ~ filele merg si cu sagetile, ca la orice lista de file
+var tabs=[$("tabLin"),$("tabBin")];
+function pick(t){
+  tabs.forEach(function(x){var on=x===t; x.setAttribute("aria-selected",on); x.tabIndex=on?0:-1; $(x.getAttribute("aria-controls")).hidden=!on;});
+}
+tabs.forEach(function(t,k){
+  t.addEventListener("click",function(){pick(t);});
+  t.addEventListener("keydown",function(e){
+    if(e.key==="ArrowRight"||e.key==="ArrowLeft"){var n=tabs[(k+(e.key==="ArrowRight"?1:tabs.length-1))%tabs.length]; pick(n); n.focus(); e.preventDefault();}
+  });
+});
+
+$("newList").addEventListener("click",makeList);
+$("size").addEventListener("change",makeList);
+$("linStep").addEventListener("click",stepLin);
+$("linRun").addEventListener("click",function(){while(!lin.done) stepLin();});
+$("linReset").addEventListener("click",resetLin);
+$("binStep").addEventListener("click",stepBin);
+$("binRun").addEventListener("click",function(){while(!bin.done) stepBin();});
+$("binReset").addEventListener("click",resetBin);
+makeList();
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Huffman Tree Builder · Computer Science with Mr Cornel</title>
+<meta name="description" content="Build a Huffman tree from a short phrase, read off the codes, and compare the size in bits with ASCII.">
+<link rel="canonical" href="https://justplaincornel.co.uk/data-representation/huffman-tree-builder/">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../assets/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .roots{display:flex;flex-wrap:wrap;gap:6px}
+.activity .roots .btn{font-family:var(--mono);font-weight:700}
+.activity .roots .btn[aria-pressed="true"]{background:var(--hi);color:var(--ink);border-color:#C98A00}
+.activity .tree{display:block;height:auto;margin:0 auto}
+.activity .tree text{font:700 14px var(--mono);fill:var(--ink)}
+.activity .tree .el{font:600 12px var(--font);fill:var(--accent)}
+.activity .tree line{stroke:#7A8C9E;stroke-width:2}
+.activity .tree circle{fill:#fff;stroke:var(--head);stroke-width:2}
+.activity .tree rect{fill:var(--accent-bg);stroke:var(--accent);stroke-width:2}
+.activity .tree .root circle,.activity .tree .root rect{stroke-width:3.5}
+.activity .tree .sel circle,.activity .tree .sel rect{fill:#FFE7A8;stroke:#C98A00}
+.activity .tree .root{cursor:pointer}
+.activity .sumrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.activity .sumrow div{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.activity .sumrow b{display:block;font-size:24px;color:var(--head)}
+.activity .enc{font:14px var(--mono);overflow-wrap:anywhere;background:var(--bg);border-radius:6px;padding:8px 10px;margin:0}
+.activity input#phrase{font-family:var(--mono);text-transform:uppercase;width:16em}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/" aria-current="page">Data representation</a></li>
+        <li><a href="../../computer-systems/">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../data-representation/">Data representation</a></p>
+<h1>Huffman Tree Builder</h1>
+<p class="lead">Huffman coding makes text smaller without losing anything. Common letters get short codes and rare letters get long ones. I made this builder so you can make the tree yourself, one join at a time.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>Type a short phrase, or choose one of mine, then press <b>Start</b>.</li>
+      <li>Click the two nodes with the smallest counts to join them.</li>
+      <li>Keep joining until only one node is left: that is the tree.</li>
+      <li>Read the code for each letter and compare the total bits with ASCII.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Huffman Tree Builder">
+<div class="app">
+  <div class="card">
+    <div class="row">
+      <label class="lbl" for="phrase">Phrase</label>
+      <input id="phrase" type="text" maxlength="30" autocomplete="off" spellcheck="false" value="BANANA BANDANA">
+      <button class="btn go" id="start" type="button">Start</button>
+    </div>
+    <div class="row">
+      <span class="lbl">Or try</span>
+      <button class="btn sm" type="button" data-p="MISSISSIPPI RIVER">MISSISSIPPI RIVER</button>
+      <button class="btn sm" type="button" data-p="PEPPER PIZZA">PEPPER PIZZA</button>
+      <button class="btn sm" type="button" data-p="ABRACADABRA">ABRACADABRA</button>
+    </div>
+    <p class="note">Letters, digits, spaces and simple punctuation only, up to 30 characters. I turn letters into capitals.</p>
+    <p class="fb" id="pfb" aria-live="polite"></p>
+  </div>
+  <div class="card">
+    <span class="lbl" id="rl">Nodes you can join (smallest counts first)</span>
+    <div class="roots" id="roots" role="group" aria-labelledby="rl"></div>
+    <div class="row">
+      <button class="btn" id="auto" type="button">Do the next join for me</button>
+      <button class="btn" id="restart" type="button">Start again</button>
+    </div>
+    <p class="fb" id="fb" aria-live="polite"></p>
+    <div class="scroll"><svg class="tree" id="tree" aria-hidden="true"></svg></div>
+  </div>
+  <div class="card" id="result" hidden>
+    <span class="lbl">The codes</span>
+    <div class="scroll"><table id="codes"></table></div>
+    <div class="sumrow">
+      <div>ASCII, 8 bits per character<b id="ascii">0</b></div>
+      <div>Huffman coding<b id="huff">0</b></div>
+      <div>Saving<b id="save">0</b></div>
+    </div>
+    <span class="lbl">The phrase in Huffman code</span>
+    <p class="enc" id="enc"></p>
+    <p class="note">To decode, start at the top of the tree. Go left for 0 and right for 1 until you reach a letter, then start again at the top. No code is the start of another code, so there is never any doubt.</p>
+  </div>
+</div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Data representation</a></p>
+<script>
+// ~ padurea de noduri: la fiecare pas unesc doua radacini cu cele mai mici frecvente
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var forest=[], sel=[], text="", uid=0, joins=0, slips=0;
+function show(c){return c===" "?"␣":c;}
+
+function start(){
+  var t=$("phrase").value.toUpperCase();
+  if(!/^[A-Z0-9 .,!?'-]{2,30}$/.test(t)){$("pfb").className="fb bad";$("pfb").textContent="Use 2 to 30 letters, digits, spaces or simple punctuation.";return;}
+  var counts={}; for(var i=0;i<t.length;i++) counts[t[i]]=(counts[t[i]]||0)+1;
+  if(Object.keys(counts).length<2){$("pfb").className="fb bad";$("pfb").textContent="Use at least two different characters.";return;}
+  $("pfb").textContent=""; $("pfb").className="fb";
+  text=t; uid=0; joins=0; slips=0; sel=[];
+  forest=Object.keys(counts).map(function(c){return {id:uid++,c:c,n:counts[c]};});
+  sortF(); $("result").hidden=true;
+  $("fb").className="fb"; $("fb").textContent="Find the two nodes with the smallest counts and click them.";
+  draw();
+}
+function sortF(){forest.sort(function(a,b){return a.n-b.n||a.id-b.id;});}
+function name(t){return t.c!==undefined?show(t.c)+" "+t.n:"node "+t.n;}
+
+function draw(){
+  $("roots").innerHTML=forest.map(function(t){
+    return '<button class="btn" type="button" data-id="'+t.id+'" aria-pressed="'+(sel.indexOf(t.id)>=0)+'">'+(t.c!==undefined?show(t.c)+" : "+t.n:"( "+t.n+" )")+'</button>';
+  }).join("");
+  drawTree();
+}
+
+// ~ desenez toti arborii unul langa altul; frunzele primesc pozitii la rand, parintii stau la mijloc
+function drawTree(){
+  var U=46, H=62, x=0, items=[], maxD=0;
+  function lay(t,d,root){
+    if(t.c!==undefined){t.x=x*U+U/2; x++;} else {lay(t.l,d+1); lay(t.r,d+1); t.x=(t.l.x+t.r.x)/2;}
+    t.y=24+d*H; t.root=root; maxD=Math.max(maxD,d); items.push(t);
+  }
+  forest.forEach(function(t){lay(t,0,true); x+=0.4;});
+  var W=Math.max(x*U,200), Ht=48+maxD*H, s="";
+  items.forEach(function(t){
+    if(t.c===undefined){
+      s+='<line x1="'+t.x+'" y1="'+t.y+'" x2="'+t.l.x+'" y2="'+t.l.y+'"/><line x1="'+t.x+'" y1="'+t.y+'" x2="'+t.r.x+'" y2="'+t.r.y+'"/>';
+      s+='<text class="el" x="'+((t.x+t.l.x)/2-8)+'" y="'+((t.y+t.l.y)/2)+'" text-anchor="middle">0</text>';
+      s+='<text class="el" x="'+((t.x+t.r.x)/2+8)+'" y="'+((t.y+t.r.y)/2)+'" text-anchor="middle">1</text>';
+    }
+  });
+  items.forEach(function(t){
+    var cls=(t.root?"root":"")+(sel.indexOf(t.id)>=0?" sel":"");
+    s+='<g class="'+cls+'" data-id="'+(t.root?t.id:"")+'">';
+    if(t.c!==undefined) s+='<rect x="'+(t.x-20)+'" y="'+(t.y-16)+'" width="40" height="32" rx="5"/><text x="'+t.x+'" y="'+(t.y+5)+'" text-anchor="middle">'+show(t.c)+':'+t.n+'</text>';
+    else s+='<circle cx="'+t.x+'" cy="'+t.y+'" r="17"/><text x="'+t.x+'" y="'+(t.y+5)+'" text-anchor="middle">'+t.n+'</text>';
+    s+='</g>';
+  });
+  var svg=$("tree"); svg.setAttribute("viewBox","0 0 "+W+" "+Ht); svg.setAttribute("width",W); svg.style.maxWidth=W+"px"; svg.innerHTML=s;
+}
+
+function smallestTwo(){return forest[0].n+forest[1].n;}
+function pickId(id){
+  if(forest.length<2) return;
+  var k=sel.indexOf(id);
+  if(k>=0){sel.splice(k,1); draw(); refocus(id); return;}
+  sel.push(id);
+  if(sel.length<2){draw(); refocus(id); return;}
+  var a=byId(sel[0]), b=byId(sel[1]);
+  if(a.n+b.n!==smallestTwo()){
+    slips++; sel=[]; draw();
+    $("fb").className="fb bad";
+    $("fb").textContent="Not those two. "+name(a)+" and "+name(b)+" add up to "+(a.n+b.n)+", but the two smallest counts are "+forest[0].n+" and "+forest[1].n+". Always join the two smallest.";
+    refocus(id); return;
+  }
+  join(a,b);
+}
+function byId(id){for(var i=0;i<forest.length;i++) if(forest[i].id===id) return forest[i];}
+function join(a,b){
+  var l=a.n<=b.n?a:b, r=l===a?b:a;
+  var p={id:uid++,n:a.n+b.n,l:l,r:r};
+  forest=forest.filter(function(t){return t!==a&&t!==b;}); forest.push(p); sortF(); sel=[]; joins++;
+  draw();
+  if(forest.length===1){finish(); return;}
+  $("fb").className="fb good";
+  $("fb").textContent="Joined "+name(l)+" and "+name(r)+" into a new node of "+p.n+". "+forest.length+" nodes left. Keep going.";
+  var f=$("roots").querySelector("button"); if(f) f.focus();
+}
+function refocus(id){var b=$("roots").querySelector('[data-id="'+id+'"]'); if(b) b.focus();}
+
+function finish(){
+  var codes={};
+  (function walk(t,c){if(t.c!==undefined){codes[t.c]=c||"0";return;} walk(t.l,c+"0"); walk(t.r,c+"1");})(forest[0],"");
+  var counts={}; for(var i=0;i<text.length;i++) counts[text[i]]=(counts[text[i]]||0)+1;
+  var keys=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a]||(a<b?-1:1);});
+  var total=0, h='<thead><tr><th scope="col">Character</th><th scope="col">Count</th><th scope="col">Code</th><th scope="col">Bits used</th></tr></thead><tbody>';
+  keys.forEach(function(c){var b=counts[c]*codes[c].length; total+=b; h+='<tr><td>'+show(c)+'</td><td>'+counts[c]+'</td><td class="mono">'+codes[c]+'</td><td>'+counts[c]+' × '+codes[c].length+' = '+b+'</td></tr>';});
+  $("codes").innerHTML=h+'</tbody>';
+  var asc=text.length*8;
+  $("ascii").textContent=asc+" bits"; $("huff").textContent=total+" bits";
+  $("save").textContent=Math.round(100*(asc-total)/asc)+"%";
+  $("enc").textContent=text.split("").map(function(c){return codes[c];}).join(" ");
+  $("result").hidden=false;
+  $("fb").className="fb good";
+  $("fb").textContent="The tree is finished"+(slips?"":" and every join was right")+"! Read each letter's code by following the branches from the top: 0 for left, 1 for right. The most common letters have the shortest codes.";
+  $("restart").focus();
+}
+
+$("roots").addEventListener("click",function(e){var b=e.target.closest("button"); if(b) pickId(+b.getAttribute("data-id"));});
+$("tree").addEventListener("click",function(e){var g=e.target.closest("g"); if(g&&g.getAttribute("data-id")!=="") pickId(+g.getAttribute("data-id"));});
+$("auto").addEventListener("click",function(){if(forest.length>1){sel=[]; slips++; join(forest[0],forest[1]);}});
+$("start").addEventListener("click",start);
+$("restart").addEventListener("click",start);
+$("phrase").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();start();}});
+document.querySelectorAll("[data-p]").forEach(function(b){b.addEventListener("click",function(){$("phrase").value=b.getAttribute("data-p"); start();});});
+start();
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>
