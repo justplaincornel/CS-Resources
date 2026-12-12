@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Register Walkthrough · Computer Science with Mr Cornel</title>
+<meta name="description" content="Follow the fetch-decode-execute cycle through the PC, MAR, MDR, CIR and ACC, and the address and data buses.">
+<link rel="canonical" href="https://justplaincornel.co.uk/computer-systems/register-walkthrough/">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../assets/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .machine{display:grid;grid-template-columns:minmax(0,1.3fr) 120px minmax(0,1fr);gap:10px;align-items:stretch}
+@media (max-width:720px){.activity .machine{grid-template-columns:1fr}}
+.activity .box{border:2px solid var(--head);border-radius:8px;padding:10px;background:var(--surface)}
+.activity .box h3{font-size:15px;margin:0 0 8px;color:var(--head)}
+.activity .regs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.activity .reg{border:1.5px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--bg);transition:background-color .3s ease,border-color .3s ease}
+.activity .reg b{display:block;font-size:13px;color:var(--muted)}
+.activity .reg span{font:700 18px var(--mono)}
+.activity .reg.hot,.activity .mem tr.hot td{background:var(--hi);border-color:#C98A00}
+.activity .reg.cu{grid-column:1 / -1}
+.activity .reg.cu span{font-size:15px}
+.activity .buses{display:flex;flex-direction:column;justify-content:center;gap:16px}
+.activity .bus{border:2px dashed var(--line);border-radius:6px;padding:6px;text-align:center;font-size:13px;color:var(--muted);transition:background-color .3s ease}
+.activity .bus b{display:block;font:700 16px var(--mono);color:var(--ink);min-height:1.3em}
+.activity .bus.on{border-style:solid;border-color:#C98A00;background:var(--warn-bg);color:var(--warn)}
+.activity .mem td{font-family:var(--mono);padding:3px 8px}
+.activity .mem td:first-child{color:var(--muted)}
+.activity .stage{display:inline-block;background:var(--head);color:var(--head-ink);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
+.activity .askbox .btn{font-family:var(--mono)}
+.activity .q{font-size:18px;font-weight:600;margin:0}
+.activity .prog{font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/" aria-current="page">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../computer-systems/">Computer systems</a></p>
+<h1>Register Walkthrough</h1>
+<p class="lead">Inside the processor, special registers pass each instruction along, one small step at a time. I made this walkthrough so you can see exactly which register holds what, and which bus carries it.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>Press <b>Next step</b> to move one small step. The register that changes lights up.</li>
+      <li>Read the sentence under the diagram: it says what happened and why.</li>
+      <li>Tick <b>Ask me first</b> to predict which register changes before each step.</li>
+      <li>On <b>Which register?</b>, match each job to the right register.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Register Walkthrough">
+<div class="app">
+  <div class="card">
+    <div class="tabs" role="tablist" aria-label="Register Walkthrough">
+      <button role="tab" id="t1" aria-controls="p1" aria-selected="true" type="button">Step through</button>
+      <button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1" type="button">Which register?</button>
+    </div>
+    <div role="tabpanel" id="p1" aria-labelledby="t1">
+      <div class="machine">
+        <div class="box">
+          <h3>Processor (CPU)</h3>
+          <div class="regs">
+            <div class="reg" id="rPC"><b>PC · program counter</b><span>0</span></div>
+            <div class="reg" id="rMAR"><b>MAR · memory address register</b><span>–</span></div>
+            <div class="reg" id="rMDR"><b>MDR · memory data register</b><span>–</span></div>
+            <div class="reg" id="rCIR"><b>CIR · current instruction register</b><span>–</span></div>
+            <div class="reg" id="rACC"><b>ACC · accumulator</b><span>0</span></div>
+            <div class="reg" id="rALU"><b>ALU · arithmetic logic unit</b><span>–</span></div>
+            <div class="reg cu" id="rCU"><b>CU · control unit</b><span>–</span></div>
+          </div>
+        </div>
+        <div class="buses">
+          <div class="bus" id="bA">Address bus →<b></b></div>
+          <div class="bus" id="bD">Data bus ⇄<b></b></div>
+        </div>
+        <div class="box">
+          <h3>Memory (RAM)</h3>
+          <table class="mem" id="mem"></table>
+        </div>
+      </div>
+      <p style="margin:10px 0 0"><span class="stage" id="stage">Ready</span></p>
+      <p class="fb" id="msg" aria-live="polite"></p>
+      <label><input type="checkbox" id="ask"> Ask me first: predict what changes before each step</label>
+      <div class="askbox" id="askbox" hidden>
+        <p class="q">What changes in the next step?</p>
+        <div class="opts" id="askOpts"></div>
+      </div>
+      <div class="row">
+        <button class="btn go" id="next" type="button">Next step</button>
+        <button class="btn" id="reset" type="button">Start again</button>
+        <span class="prog" id="count"></span>
+      </div>
+    </div>
+    <div role="tabpanel" id="p2" aria-labelledby="t2" hidden>
+      <div class="row" style="justify-content:space-between"><span class="prog" id="wProg"></span><span class="prog" id="wScore"></span></div>
+      <p class="q" id="wQ"></p>
+      <div class="opts" id="wOpts"></div>
+      <p class="fb" id="wFb" aria-live="polite"></p>
+      <div class="row"><button class="btn go" id="wNext" type="button" hidden>Next</button></div>
+    </div>
+  </div>
+</div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Computer systems</a></p>
+<script>
+// ~ pasii mici ai ciclului sunt generati din program, ca sa se potriveasca mereu cu memoria
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var START={0:"LOAD 5",1:"ADD 6",2:"STORE 7",3:"HALT",4:"",5:"12",6:"30",7:"0"};
+var steps=[], at=0, S=null, waiting=false;
+
+function build(){
+  var mem=Object.assign({},START), pc=0, acc=0, out=[];
+  function add(o){out.push(o);}
+  while(true){
+    add({stage:"Fetch",ch:{MAR:pc},hot:"MAR",ans:"MAR",bus:null,msg:"The PC holds "+pc+", the address of the next instruction. It is copied into the MAR."});
+    var ins=mem[pc];
+    add({stage:"Fetch",ch:{MDR:ins},hot:"MDR",ans:"MDR",bus:["A",pc,"D",ins],memHot:pc,msg:"The address "+pc+" goes along the address bus. Memory sends back what is stored there, "+ins+", along the data bus into the MDR."});
+    pc++;
+    add({stage:"Fetch",ch:{PC:pc},hot:"PC",ans:"PC",bus:null,msg:"The PC goes up by 1 to "+pc+", so it points to the next instruction."});
+    add({stage:"Fetch",ch:{CIR:ins},hot:"CIR",ans:"CIR",bus:null,msg:"The instruction is copied from the MDR into the CIR."});
+    var parts=ins.split(" "), opc=parts[0], addr=+parts[1];
+    var meaning={LOAD:"copy the value at address "+addr+" into the ACC",ADD:"add the value at address "+addr+" to the ACC",STORE:"store the ACC at address "+addr,HALT:"stop"}[opc];
+    add({stage:"Decode",ch:{CU:opc+": "+meaning},hot:"CU",ans:"CU",bus:null,msg:"The control unit decodes "+ins+". It means: "+meaning+"."});
+    if(opc==="HALT"){add({stage:"Done",ch:{},hot:null,ans:null,bus:null,msg:"HALT: the program has finished. Memory address 7 now holds "+mem[7]+"."});break;}
+    add({stage:"Execute",ch:{MAR:addr},hot:"MAR",ans:"MAR",bus:null,msg:"The address part of the instruction, "+addr+", is copied into the MAR."});
+    if(opc==="LOAD"||opc==="ADD"){
+      var v=mem[addr];
+      add({stage:"Execute",ch:{MDR:v},hot:"MDR",ans:"MDR",bus:["A",addr,"D",v],memHot:addr,msg:"Address "+addr+" goes along the address bus, and the value "+v+" comes back along the data bus into the MDR."});
+      if(opc==="LOAD"){acc=+v; add({stage:"Execute",ch:{ACC:acc},hot:"ACC",ans:"ACC",bus:null,msg:"The value in the MDR, "+v+", is copied into the ACC."});}
+      else {var old=acc; acc+= +v; add({stage:"Execute",ch:{ALU:old+" + "+v,ACC:acc},hot:"ACC",ans:"ACC",bus:null,msg:"The ALU adds the ACC ("+old+") and the MDR ("+v+"). The answer, "+acc+", goes into the ACC."});}
+    } else {
+      add({stage:"Execute",ch:{MDR:String(acc)},hot:"MDR",ans:"MDR",bus:null,msg:"The value in the ACC, "+acc+", is copied into the MDR, ready to be written."});
+      mem[addr]=String(acc);
+      add({stage:"Execute",ch:{mem:[addr,String(acc)]},hot:null,ans:"Memory",bus:["A",addr,"D",String(acc)],memHot:addr,msg:"Address "+addr+" goes along the address bus, and the MDR value "+acc+" goes along the data bus into memory."});
+    }
+  }
+  return out;
+}
+
+function fresh(){S={PC:0,MAR:"–",MDR:"–",CIR:"–",ACC:0,ALU:"–",CU:"–",mem:Object.assign({},START)}; at=0; waiting=false;}
+function draw(st){
+  ["PC","MAR","MDR","CIR","ACC","ALU","CU"].forEach(function(r){var el=$("r"+r); el.querySelector("span").textContent=S[r]; el.classList.toggle("hot",!!st&&(st.hot===r||(st.ch&&r in st.ch)));});
+  $("mem").innerHTML='<tbody>'+Object.keys(S.mem).map(function(a){return '<tr class="'+(st&&st.memHot==+a&&st.bus?"hot":"")+'"><td>'+a+'</td><td>'+(S.mem[a]||"")+'</td></tr>';}).join("")+'</tbody>';
+  var bA=$("bA"), bD=$("bD");
+  bA.classList.toggle("on",!!(st&&st.bus)); bD.classList.toggle("on",!!(st&&st.bus));
+  bA.querySelector("b").textContent=st&&st.bus?st.bus[1]:""; bD.querySelector("b").textContent=st&&st.bus?st.bus[3]:"";
+  $("count").textContent="Step "+at+" of "+steps.length;
+}
+function apply(){
+  var st=steps[at]; at++;
+  for(var k in st.ch){if(k==="mem") S.mem[st.ch.mem[0]]=st.ch.mem[1]; else S[k]=st.ch[k];}
+  $("stage").textContent=st.stage; draw(st);
+  return st;
+}
+function next(){
+  if(at>=steps.length){$("msg").className="fb"; $("msg").textContent="The program has finished. Press Start again to watch it again."; return;}
+  if($("ask").checked&&steps[at].ans&&!waiting){
+    waiting=true; $("askbox").hidden=false;
+    $("askOpts").innerHTML=["PC","MAR","MDR","CIR","ACC","CU","Memory"].map(function(r){return '<button class="btn" type="button" data-r="'+r+'">'+r+'</button>';}).join("");
+    $("msg").className="fb"; $("msg").textContent="Predict first: what changes in the next step?";
+    $("askOpts").querySelector("button").focus();
+    return;
+  }
+  var st=apply();
+  $("msg").className="fb"+(st.stage==="Done"?" good":""); $("msg").textContent=st.msg;
+}
+$("askOpts").addEventListener("click",function(e){
+  var b=e.target.closest("button"); if(!b||!waiting) return;
+  var want=steps[at].ans, ok=b.getAttribute("data-r")===want;
+  waiting=false; $("askbox").hidden=true;
+  var st=apply();
+  $("msg").className="fb "+(ok?"good":"bad");
+  $("msg").textContent=(ok?"Right! ":"Not quite: it was the "+want+". ")+st.msg;
+  $("next").focus();
+});
+$("next").addEventListener("click",next);
+$("reset").addEventListener("click",function(){fresh(); $("stage").textContent="Ready"; $("askbox").hidden=true; $("msg").textContent="Press Next step to start the fetch stage."; $("msg").className="fb"; draw(null);});
+$("ask").addEventListener("change",function(){if(!$("ask").checked){waiting=false; $("askbox").hidden=true;}});
+
+var W=[
+ ["Which register holds the address of the next instruction to fetch?","PC","The program counter goes up by 1 after each fetch, unless a jump changes it."],
+ ["Which register holds the address that is about to be read from or written to?","MAR","The memory address register sends its address along the address bus."],
+ ["Which register holds the data that has just been read from memory, or is about to be written?","MDR","The memory data register sits at the end of the data bus."],
+ ["Which register holds the instruction that is being decoded and run?","CIR","The current instruction register keeps the instruction while the control unit works on it."],
+ ["Which register holds the result of a calculation?","ACC","The accumulator keeps results from the ALU."],
+ ["Which bus only carries addresses, from the processor to memory?","Address bus","Addresses only go one way: from the MAR to memory."],
+ ["Which bus carries data in both directions?","Data bus","Data goes to memory when storing and comes back when loading."],
+ ["Which part decodes each instruction and sends signals to the other parts?","CU","The control unit is in charge of the whole cycle."]
+];
+var OPTS=["PC","MAR","MDR","CIR","ACC","CU","Address bus","Data bus"], wi=0, wr=0, wDone=false;
+function loadW(){
+  wDone=false;
+  $("wProg").textContent="Question "+(wi+1)+" of "+W.length; $("wScore").textContent="Correct: "+wr;
+  $("wQ").textContent=W[wi][0];
+  $("wOpts").innerHTML=OPTS.map(function(o){return '<button class="btn" type="button" data-o="'+o+'">'+o+'</button>';}).join("");
+  $("wFb").textContent=""; $("wFb").className="fb"; $("wNext").hidden=true;
+}
+$("wOpts").addEventListener("click",function(e){
+  var b=e.target.closest("button"); if(!b||wDone) return; wDone=true;
+  var ok=b.getAttribute("data-o")===W[wi][1]; if(ok) wr++;
+  $("wScore").textContent="Correct: "+wr;
+  $("wFb").className="fb "+(ok?"good":"bad"); $("wFb").textContent=(ok?"Yes. ":"It is the "+W[wi][1]+". ")+W[wi][2];
+  $("wNext").hidden=false; $("wNext").textContent=wi<W.length-1?"Next":"Start again"; $("wNext").focus();
+});
+$("wNext").addEventListener("click",function(){if(wi<W.length-1) wi++; else {wi=0; wr=0;} loadW(); $("wOpts").querySelector("button").focus();});
+
+var tabs=[$("t1"),$("t2")];
+function pick(t){tabs.forEach(function(x){var on=x===t;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1;$(x.getAttribute("aria-controls")).hidden=!on;});}
+tabs.forEach(function(t,k){
+  t.addEventListener("click",function(){pick(t);});
+  t.addEventListener("keydown",function(e){if(e.key==="ArrowRight"||e.key==="ArrowLeft"){var n=tabs[1-k];pick(n);n.focus();e.preventDefault();}});
+});
+steps=build(); fresh(); draw(null);
+$("msg").textContent="Press Next step to start the fetch stage.";
+loadW();
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

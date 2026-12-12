@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Threats and Defences · Computer Science with Mr Cornel</title>
+<meta name="description" content="Read short cases, name the threat, from malware to SQL injection, and choose the best way to defend against it.">
+<link rel="canonical" href="https://justplaincornel.co.uk/computer-systems/threats-and-defences/">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../assets/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .case{font-size:18px;background:var(--bg);border-left:5px solid var(--head);border-radius:6px;padding:12px 14px;margin:0}
+.activity .opts .btn{text-align:left}
+.activity .opts .btn.right{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+.activity .opts .btn.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.activity .defs{display:flex;flex-direction:column;gap:8px}
+.activity .step{font-weight:600;margin:0}
+.activity .prog{font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/" aria-current="page">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../computer-systems/">Computer systems</a></p>
+<h1>Threats and Defences</h1>
+<p class="lead">Computers face many kinds of attack, and each one needs a different defence. I made these short cases so you can practise naming the threat and choosing the best protection.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>Read the case carefully.</li>
+      <li>Choose the threat it describes.</li>
+      <li>Then choose the best defence against it.</li>
+      <li>Read the explanation, then press <b>Next case</b>. Every name in the cases is made up.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Threats and Defences">
+<div class="app">
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <span class="prog" id="prog"></span>
+      <span class="prog" id="score"></span>
+    </div>
+    <p class="case" id="case"></p>
+  </div>
+  <div class="card">
+    <p class="step" id="s1">Step 1: what is the threat?</p>
+    <div class="opts" id="threats" role="group" aria-labelledby="s1"></div>
+    <p class="fb" id="fb1" aria-live="polite"></p>
+  </div>
+  <div class="card" id="part2" hidden>
+    <p class="step" id="s2">Step 2: what is the best defence?</p>
+    <div class="opts defs" id="defs" role="group" aria-labelledby="s2"></div>
+    <p class="fb" id="fb2" aria-live="polite"></p>
+    <div class="row"><button class="btn go" id="next" type="button" hidden>Next case</button></div>
+  </div>
+</div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Computer systems</a></p>
+<script>
+// ~ fiecare caz are o amenintare corecta si trei aparari, din care una e cea mai buna
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var THREATS=["Malware","Phishing","Brute-force attack","Denial of service","Data interception","SQL injection","Shoulder surfing","Blagging","Pharming"];
+var CASES=[
+ {c:"Ravi downloads a free 'game booster' from a site he has never used. Soon his files are locked, and a message demands money to unlock them.",t:"Malware",
+  tw:"This is ransomware, a kind of malware: harmful software that got in with the download.",
+  d:[["Only install software from trusted places, keep anti-malware up to date, and keep backups",1],["Use a longer password",0],["Cover the keyboard when typing",0]],
+  dw:"Trusted sources and anti-malware stop it getting in; a backup means the files can be restored without paying."},
+ {c:"A website's login page receives thousands of password guesses a minute for one account, until one of them works.",t:"Brute-force attack",
+  tw:"Trying password after password until one works is a brute-force attack.",
+  d:[["Lock the account after a few wrong tries, and ask for strong passwords",1],["Encrypt the hard disk",0],["Train staff to spot fake emails",0]],
+  dw:"A lock-out stops the guessing, and a long password would take far too long to guess anyway."},
+ {c:"An online shop's website is flooded with millions of fake requests from thousands of computers, so real customers cannot load the page.",t:"Denial of service",
+  tw:"Flooding a server so that it cannot answer real users is a denial of service attack.",
+  d:[["Use a firewall or filtering service that spots and blocks the flood of requests",1],["Make every customer change their password",0],["Install anti-malware on the office printer",0]],
+  dw:"The problem is too much traffic, so the defence is to filter it out before it reaches the server."},
+ {c:"Someone types ' OR '1'='1 into the username box of a login form, and the website shows every user's details.",t:"SQL injection",
+  tw:"Typing database code into an input box so that it runs on the server is SQL injection.",
+  d:[["Validate all input and use parameterised queries, so typed text is never run as code",1],["Lock the account after three tries",0],["Use encryption on the Wi-Fi",0]],
+  dw:"If input is checked and kept separate from the query, the typed code is treated as plain text."},
+ {c:"At a café, someone on the same open Wi-Fi uses a program to read the data other customers send.",t:"Data interception",
+  tw:"Reading data while it travels across a network is data interception.",
+  d:[["Use encryption, such as websites with HTTPS or a VPN",1],["Keep regular backups",0],["Use a CAPTCHA on forms",0]],
+  dw:"Encrypted data can still be captured, but it cannot be read without the key."},
+ {c:"While Mia types her PIN at a cash machine, a stranger stands close behind her and watches.",t:"Shoulder surfing",
+  tw:"Watching someone type a password or PIN is shoulder surfing, a kind of social engineering.",
+  d:[["Cover the keypad and notice who is nearby",1],["Install a firewall",0],["Update the operating system",0]],
+  dw:"No software can stop someone looking; the defence is what the person does."},
+ {c:"A caller says he is from the IT help desk and asks Tom for his password so he can 'fix a problem with the account'.",t:"Blagging",
+  tw:"Inventing a story to trick someone into giving information is blagging (also called pretexting). It is social engineering.",
+  d:[["Never share a password, and check the caller by ringing the official number yourself",1],["Run a virus scan",0],["Choose a longer password",0]],
+  dw:"Real help desks never need your password. Checking through an official number exposes the lie."},
+ {c:"Lena gets an email that looks like it comes from a delivery company. It asks her to click a link and type her bank details to pay a small fee.",t:"Phishing",
+  tw:"A fake message that tries to make you hand over details is phishing.",
+  d:[["Check the sender and the real link address, and go to the company's website yourself",1],["Make a backup of her emails",0],["Turn on a firewall",0]],
+  dw:"Going to the real website yourself means a fake link cannot trick you."},
+ {c:"Sam types his bank's correct address, but harmful code on his computer quietly sends him to a fake copy of the bank's website.",t:"Pharming",
+  tw:"Sending people to a fake website even when they type the right address is pharming.",
+  d:[["Use up-to-date anti-malware, and check the address and padlock before logging in",1],["Use a stronger Wi-Fi password",0],["Lock the screen when away",0]],
+  dw:"Anti-malware removes the code that redirects him, and checking the address can reveal the fake site."},
+ {c:"A program copies itself from computer to computer across an office network on its own, slowing everything down.",t:"Malware",
+  tw:"A program that spreads by itself is a worm, which is a kind of malware.",
+  d:[["Install security updates and use anti-malware on every computer",1],["Teach staff to cover their screens",0],["Ask for longer passwords",0]],
+  dw:"Worms use security holes to spread; updates close the holes and anti-malware removes the worm."}
+];
+var at=0, firstTry=0, slip=false, done1=false, done2=false;
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x;}return a;}
+function load(){
+  var C=CASES[at]; slip=false; done1=false; done2=false;
+  $("prog").textContent="Case "+(at+1)+" of "+CASES.length; $("score").textContent="Right first time: "+firstTry;
+  $("case").textContent=C.c;
+  $("threats").innerHTML=THREATS.map(function(t){return '<button class="btn" type="button" data-t="'+t+'">'+t+'</button>';}).join("");
+  $("defs").innerHTML=shuffle(C.d.slice()).map(function(d){return '<button class="btn" type="button" data-ok="'+d[1]+'">'+d[0]+'</button>';}).join("");
+  $("part2").hidden=true; $("next").hidden=true;
+  ["fb1","fb2"].forEach(function(id){$(id).textContent=""; $(id).className="fb";});
+}
+$("threats").addEventListener("click",function(e){
+  var b=e.target.closest("button"); if(!b||done1) return;
+  var C=CASES[at];
+  if(b.getAttribute("data-t")===C.t){
+    done1=true; b.classList.add("right");
+    $("fb1").className="fb good"; $("fb1").textContent="Yes. "+C.tw;
+    $("part2").hidden=false; $("defs").querySelector("button").focus();
+  } else {
+    slip=true; b.classList.add("wrong");
+    $("fb1").className="fb bad"; $("fb1").textContent="Not "+b.getAttribute("data-t").toLowerCase()+". Read the case again: how does the attacker get in, or what do they trick someone into doing?";
+  }
+});
+$("defs").addEventListener("click",function(e){
+  var b=e.target.closest("button"); if(!b||done2) return;
+  var C=CASES[at];
+  if(b.getAttribute("data-ok")==="1"){
+    done2=true; b.classList.add("right"); if(!slip) firstTry++;
+    $("score").textContent="Right first time: "+firstTry;
+    $("fb2").className="fb good"; $("fb2").textContent="Yes. "+C.dw;
+    $("next").hidden=false; $("next").textContent=at<CASES.length-1?"Next case":"Start again"; $("next").focus();
+  } else {
+    slip=true; b.classList.add("wrong");
+    $("fb2").className="fb bad"; $("fb2").textContent="That would not stop this attack. Think about how this threat works, and what would block it.";
+  }
+});
+$("next").addEventListener("click",function(){if(at<CASES.length-1) at++; else {at=0; firstTry=0;} load(); $("threats").querySelector("button").focus();});
+load();
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>
