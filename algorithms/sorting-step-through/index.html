@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorting Step-Through · Computer Science with Mr Cornel</title>
+<meta name="description" content="Step through bubble sort, insertion sort and merge sort on a row of bars, with every comparison and swap counted.">
+<link rel="canonical" href="https://justplaincornel.co.uk/algorithms/sorting-step-through/">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../assets/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .bars{display:flex;align-items:flex-end;gap:6px;height:230px;padding:10px 8px 0;background:var(--bg);border:1px solid var(--line);border-radius:6px}
+.activity .bar{flex:1 1 0;min-width:0;background:#9DB3CC;border-radius:4px 4px 0 0;display:flex;align-items:flex-start;justify-content:center;color:#10243D;font:700 14px var(--mono);padding-top:4px;transition:height .25s ease,background-color .2s ease}
+.activity .bar.cmp{background:var(--hi)}
+.activity .bar.swp{background:#E07A6F}
+.activity .bar.done{background:#7FBF8A}
+.activity .bar.rng{box-shadow:inset 0 0 0 3px var(--head)}
+.activity .idx{display:flex;gap:6px;padding:0 8px}
+.activity .idx span{flex:1 1 0;text-align:center;font:12px var(--mono);color:var(--muted)}
+.activity .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--muted)}
+.activity .legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.activity .counts{display:flex;gap:10px;flex-wrap:wrap}
+.activity .counts div{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 14px;min-width:150px}
+.activity .counts b{display:block;font-size:24px;color:var(--head)}
+.activity .algo{font-size:15px;margin:0}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/">Computer systems</a></li>
+        <li><a href="../../algorithms/" aria-current="page">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../algorithms/">Algorithms</a></p>
+<h1>Sorting Step-Through</h1>
+<p class="lead">There is more than one way to put a list in order. I made this page so you can step through three famous sorting algorithms and see exactly what each one compares and moves.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>Choose an algorithm: bubble, insertion or merge sort.</li>
+      <li>Press <b>Step</b> to do one comparison. Read the sentence under the bars: it explains the step.</li>
+      <li>Press <b>Play</b> to run it on its own, and <b>Shuffle</b> for a new list.</li>
+      <li>Compare the counters for the same list. Which algorithm needed the fewest comparisons?</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Sorting Step-Through">
+<div class="app">
+  <div class="card">
+    <span class="lbl" id="algoLbl">Algorithm</span>
+    <div class="opts" role="group" aria-labelledby="algoLbl">
+      <button class="btn" type="button" data-a="bubble" aria-pressed="true">Bubble sort</button>
+      <button class="btn" type="button" data-a="insertion" aria-pressed="false">Insertion sort</button>
+      <button class="btn" type="button" data-a="merge" aria-pressed="false">Merge sort</button>
+    </div>
+    <p class="rule algo" id="algoInfo"></p>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <button class="btn go" id="step" type="button">Step</button>
+      <button class="btn" id="play" type="button" aria-pressed="false">Play</button>
+      <button class="btn" id="reset" type="button">Start again</button>
+      <button class="btn" id="shuffle" type="button">Shuffle</button>
+    </div>
+    <div>
+      <div class="bars" id="bars" aria-hidden="true"></div>
+      <div class="idx" id="idx" aria-hidden="true"></div>
+    </div>
+    <p class="note">The list now: <span class="mono" id="listText"></span></p>
+    <div class="legend">
+      <span><i style="background:var(--hi)"></i>being compared</span>
+      <span><i style="background:#E07A6F"></i>just moved</span>
+      <span><i style="background:#7FBF8A"></i>in its final place</span>
+      <span><i style="background:#fff;box-shadow:inset 0 0 0 3px var(--head)"></i>part being merged</span>
+    </div>
+    <p class="fb" id="msg" aria-live="polite"></p>
+    <div class="counts">
+      <div>Comparisons<b id="cComp">0</b></div>
+      <div><span id="moveLbl">Swaps</span><b id="cMove">0</b></div>
+      <div>Steps left<b id="cLeft">0</b></div>
+    </div>
+  </div>
+</div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Algorithms</a></p>
+<script>
+// ~ calculez dinainte toti pasii algoritmului, apoi doar ii arat unul cate unul
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var N=10, start=[], steps=[], pos=0, algo="bubble", timer=null;
+var INFO={
+  bubble:"Bubble sort compares neighbours and swaps them if they are in the wrong order. After each pass, the biggest value left has bubbled to the end.",
+  insertion:"Insertion sort takes the next value and slides it left, past every bigger value, until it sits in the right place among the sorted ones.",
+  merge:"Merge sort splits the list into halves until each part has one value, then merges the parts back together in order, always taking the smaller front value."
+};
+
+function shuffle(){
+  start=[];
+  for(var i=0;i<N;i++) start.push(1+Math.floor(Math.random()*20));
+  build();
+}
+
+function snap(a,o){o.arr=a.slice(); steps.push(o);}
+
+function buildBubble(){
+  var a=start.slice(), n=a.length, c=0, m=0, done={};
+  for(var p=0;p<n-1;p++){
+    var swapped=false;
+    for(var j=0;j<n-1-p;j++){
+      c++;
+      var big=a[j]>a[j+1];
+      snap(a,{cmp:[j,j+1],done:Object.assign({},done),c:c,m:m,msg:"Compare "+a[j]+" and "+a[j+1]+". "+(big?a[j]+" is bigger, so they swap.":"They are already in order, so nothing moves.")});
+      if(big){var t=a[j];a[j]=a[j+1];a[j+1]=t;m++;swapped=true;
+        snap(a,{swp:[j,j+1],done:Object.assign({},done),c:c,m:m,msg:"Swapped. "+a[j+1]+" moves one place to the right."});}
+    }
+    done[n-1-p]=1;
+    if(!swapped){
+      for(var k=0;k<n;k++) done[k]=1;
+      snap(a,{done:Object.assign({},done),c:c,m:m,msg:"Sorted! A whole pass with no swaps means the list is in order, so bubble sort can stop early."});
+      return;
+    }
+    snap(a,{done:Object.assign({},done),c:c,m:m,msg:"End of pass "+(p+1)+". "+a[n-1-p]+" is now in its final place."});
+  }
+  done[0]=1;
+  snap(a,{done:Object.assign({},done),c:c,m:m,msg:"Sorted!"});
+}
+
+function buildInsertion(){
+  var a=start.slice(), n=a.length, c=0, m=0;
+  for(var i=1;i<n;i++){
+    snap(a,{cmp:[i],c:c,m:m,msg:"Take "+a[i]+". Everything to its left is already in order. Where does "+a[i]+" belong?"});
+    var j=i;
+    while(j>0){
+      c++;
+      var big=a[j-1]>a[j];
+      snap(a,{cmp:[j-1,j],c:c,m:m,msg:"Compare "+a[j-1]+" and "+a[j]+". "+(big?a[j-1]+" is bigger, so "+a[j]+" slides left past it.":a[j-1]+" is not bigger, so "+a[j]+" stops here.")});
+      if(!big) break;
+      var t=a[j];a[j]=a[j-1];a[j-1]=t;m++;
+      snap(a,{swp:[j-1,j],c:c,m:m,msg:"Moved one place left."});
+      j--;
+    }
+    if(j===0&&i>0) snap(a,{c:c,m:m,msg:a[0]+" reached the front: it is the smallest so far."});
+  }
+  var d={};for(var k=0;k<n;k++) d[k]=1;
+  snap(a,{done:d,c:c,m:m,msg:"Sorted!"});
+}
+
+function buildMerge(){
+  var a=start.slice(), c=0, m=0;
+  function sort(lo,hi){
+    if(lo>=hi) return;
+    var mid=Math.floor((lo+hi)/2);
+    sort(lo,mid); sort(mid+1,hi);
+    var L=a.slice(lo,mid+1), R=a.slice(mid+1,hi+1), i=0, j=0, out=[];
+    snap(a,{rng:[lo,hi],c:c,m:m,msg:"Merge ["+L.join(", ")+"] with ["+R.join(", ")+"]. Both halves are already sorted."});
+    function show(){var v=out.concat(L.slice(i),R.slice(j));for(var k=0;k<v.length;k++) a[lo+k]=v[k];}
+    while(i<L.length&&j<R.length){
+      c++;
+      var li=lo+out.length, ri=li+(L.length-i);
+      var takeL=L[i]<=R[j];
+      snap(a,{rng:[lo,hi],cmp:[li,ri],c:c,m:m,msg:"Compare the fronts: "+L[i]+" and "+R[j]+". "+(takeL?L[i]:R[j])+" is smaller"+(L[i]===R[j]?" (or equal)":"")+", so it goes next."});
+      out.push(takeL?L[i++]:R[j++]); m++; show();
+      snap(a,{rng:[lo,hi],swp:[lo+out.length-1],c:c,m:m,msg:"Placed "+out[out.length-1]+"."});
+    }
+    if(i<L.length||j<R.length){
+      var rest=L.slice(i).concat(R.slice(j));
+      out=out.concat(rest); m+=rest.length; i=L.length; j=R.length; show();
+      snap(a,{rng:[lo,hi],c:c,m:m,msg:"One half is empty, so the rest ("+rest.join(", ")+") goes on the end without comparing."});
+    }
+  }
+  sort(0,a.length-1);
+  var d={};for(var k=0;k<a.length;k++) d[k]=1;
+  snap(a,{done:d,c:c,m:m,msg:"Sorted!"});
+}
+
+function build(){
+  stop(); steps=[]; pos=-1;
+  steps.push({arr:start.slice(),c:0,m:0,msg:"Here is the list. Press Step to begin."});
+  if(algo==="bubble") buildBubble(); else if(algo==="insertion") buildInsertion(); else buildMerge();
+  pos=0; draw();
+}
+
+function draw(){
+  var s=steps[pos], max=20, h="", ix="";
+  for(var i=0;i<s.arr.length;i++){
+    var cls="bar";
+    if(s.done&&s.done[i]) cls+=" done";
+    if(s.cmp&&s.cmp.indexOf(i)>=0) cls+=" cmp";
+    if(s.swp&&s.swp.indexOf(i)>=0) cls+=" swp";
+    if(s.rng&&i>=s.rng[0]&&i<=s.rng[1]) cls+=" rng";
+    h+='<div class="'+cls+'" style="height:'+(12+88*s.arr[i]/max)+'%">'+s.arr[i]+'</div>';
+    ix+='<span>'+i+'</span>';
+  }
+  $("bars").innerHTML=h; $("idx").innerHTML=ix;
+  $("listText").textContent="["+s.arr.join(", ")+"]";
+  $("msg").textContent=s.msg;
+  $("msg").className="fb"+(pos===steps.length-1?" good":"");
+  $("cComp").textContent=s.c; $("cMove").textContent=s.m;
+  $("cLeft").textContent=steps.length-1-pos;
+}
+
+function step(){
+  if(pos<steps.length-1){pos++; draw();}
+  else {stop(); $("msg").textContent="Sorted! Press Start again to watch it again, or Shuffle for a new list.";}
+}
+function stop(){
+  if(timer){clearInterval(timer); timer=null;}
+  $("play").textContent="Play"; $("play").setAttribute("aria-pressed","false");
+}
+
+document.querySelectorAll("[data-a]").forEach(function(b){
+  b.addEventListener("click",function(){
+    algo=b.getAttribute("data-a");
+    document.querySelectorAll("[data-a]").forEach(function(x){x.setAttribute("aria-pressed",x===b);});
+    $("algoInfo").textContent=INFO[algo];
+    $("moveLbl").textContent=algo==="merge"?"Values placed":"Swaps";
+    build();
+  });
+});
+$("step").addEventListener("click",function(){stop(); step();});
+$("play").addEventListener("click",function(){
+  if(timer){stop(); return;}
+  if(pos>=steps.length-1){pos=0; draw();}
+  $("play").textContent="Pause"; $("play").setAttribute("aria-pressed","true");
+  timer=setInterval(step,700);
+});
+$("reset").addEventListener("click",build);
+$("shuffle").addEventListener("click",shuffle);
+$("algoInfo").textContent=INFO.bubble;
+shuffle();
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

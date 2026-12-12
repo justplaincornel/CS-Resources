@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trace Table Trainer · Computer Science with Mr Cornel</title>
+<meta name="description" content="Fill in a trace table for short pseudocode programs, one line at a time, with instant checking.">
+<link rel="canonical" href="https://justplaincornel.co.uk/algorithms/trace-table-trainer/">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../assets/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px}
+@media (max-width:760px){.activity .layout{grid-template-columns:1fr}}
+.activity .code{font:15px/1.6 var(--mono);background:#1F2533;color:#E6F0FF;border-radius:6px;padding:10px 0;margin:0;overflow-x:auto}
+.activity .code div{padding:0 12px;white-space:pre}
+.activity .code div span{display:inline-block;width:2em;color:#8FA0B8}
+.activity .code div.next{background:#3A4D6E;box-shadow:inset 4px 0 0 var(--hi)}
+.activity table input.cell{width:4.4em;font-size:16px;min-height:38px}
+.activity td.ln{font-weight:700;color:var(--muted)}
+.activity tr.edit td{background:var(--warn-bg)}
+.activity input.wrong{border-color:var(--bad);background:var(--bad-bg)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/">Computer systems</a></li>
+        <li><a href="../../algorithms/" aria-current="page">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../algorithms/">Algorithms</a></p>
+<h1>Trace Table Trainer</h1>
+<p class="lead">A trace table is how you prove what an algorithm really does. I made this trainer so you can practise: you run the code in your head, write down every change, and I check each row.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>Choose a program. Read it carefully before you start.</li>
+      <li>The highlighted line is the one that runs next. Type the new values in the empty row.</li>
+      <li>Leave a box empty if that variable does not change on this line.</li>
+      <li>Press <b>Check row</b>, or Enter. If you get stuck, press <b>Show me</b>.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Trace Table Trainer">
+<div class="app">
+  <div class="card">
+    <div class="row">
+      <label class="lbl" for="prog">Program</label>
+      <select id="prog">
+        <option value="0">1. Add up a loop</option>
+        <option value="1">2. Count down</option>
+        <option value="2">3. Find the biggest</option>
+        <option value="3">4. Add up the digits</option>
+      </select>
+      <button class="btn" id="again" type="button">New numbers</button>
+    </div>
+    <p class="note">I only write a row when a variable changes or something is output. The arrow ← means "becomes". DIV is whole-number division and MOD is the remainder.</p>
+  </div>
+  <div class="layout">
+    <div class="card">
+      <span class="lbl">Pseudocode</span>
+      <div class="code" id="code"></div>
+      <p class="note" id="aim"></p>
+    </div>
+    <div class="card">
+      <span class="lbl">Trace table</span>
+      <div class="scroll"><table id="tt"></table></div>
+      <div class="row">
+        <button class="btn go" id="check" type="button">Check row</button>
+        <button class="btn" id="show" type="button">Show me</button>
+      </div>
+      <p class="fb" id="fb" aria-live="polite"></p>
+    </div>
+  </div>
+</div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Algorithms</a></p>
+<script>
+// ~ fiecare program isi construieste singur randurile corecte, ca sa pot schimba numerele
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+
+var PROGS=[
+ function(){
+  var top=rnd(3,5), L=["total ← 0","FOR i ← 1 TO "+top,"    total ← total + i","NEXT i","OUTPUT total"], R=[], t=0;
+  R.push({ln:1,v:{total:0}});
+  for(var i=1;i<=top;i++){R.push({ln:2,v:{i:i}}); t+=i; R.push({ln:3,v:{total:t}});}
+  R.push({ln:5,out:t});
+  return {lines:L,vars:["total","i"],rows:R,aim:"This program adds up the whole numbers from 1 to "+top+"."};
+ },
+ function(){
+  var n0=rnd(8,14), d=rnd(2,4), L=["n ← "+n0,"WHILE n > 0","    OUTPUT n","    n ← n - "+d,"ENDWHILE"], R=[], n=n0;
+  R.push({ln:1,v:{n:n}});
+  while(n>0){R.push({ln:3,out:n}); n-=d; R.push({ln:4,v:{n:n}});}
+  return {lines:L,vars:["n"],rows:R,aim:"This program counts down in steps of "+d+". Watch the last value of n carefully."};
+ },
+ function(){
+  var a=[]; for(var k=0;k<5;k++) a.push(rnd(1,20));
+  var L=["nums ← ["+a.join(", ")+"]","biggest ← nums[0]","FOR k ← 1 TO 4","    IF nums[k] > biggest THEN","        biggest ← nums[k]","    ENDIF","NEXT k","OUTPUT biggest"], R=[], b=a[0];
+  R.push({ln:2,v:{biggest:b}});
+  for(k=1;k<=4;k++){R.push({ln:3,v:{k:k}}); if(a[k]>b){b=a[k]; R.push({ln:5,v:{biggest:b}});}}
+  R.push({ln:8,out:b});
+  return {lines:L,vars:["biggest","k"],rows:R,aim:"This program finds the biggest number in a list. Remember: the first item is nums[0]."};
+ },
+ function(){
+  var num=rnd(100,999), L=["num ← "+num,"total ← 0","WHILE num > 0","    total ← total + num MOD 10","    num ← num DIV 10","ENDWHILE","OUTPUT total"], R=[], t=0;
+  R.push({ln:1,v:{num:num}}); R.push({ln:2,v:{total:0}});
+  while(num>0){t+=num%10; R.push({ln:4,v:{total:t}}); num=Math.floor(num/10); R.push({ln:5,v:{num:num}});}
+  R.push({ln:7,out:t});
+  return {lines:L,vars:["num","total"],rows:R,aim:"This program adds up the digits of a number. MOD 10 gives the last digit; DIV 10 removes it."};
+ }
+];
+
+var P=null, at=0, firstTry=0, tried=false;
+
+function load(){
+  P=PROGS[+$("prog").value](); at=0; firstTry=0; tried=false;
+  $("aim").textContent=P.aim; $("fb").textContent=""; $("fb").className="fb";
+  draw();
+}
+
+function cols(){return P.vars.concat(["OUTPUT"]);}
+function cell(r,c){if(c==="OUTPUT") return r.out!==undefined?String(r.out):""; return r.v&&r.v[c]!==undefined?String(r.v[c]):"";}
+
+function draw(){
+  var h="";
+  P.lines.forEach(function(l,i){h+='<div'+(at<P.rows.length&&P.rows[at].ln===i+1?' class="next"':'')+'><span>'+(i+1)+'</span>'+l.replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</div>';});
+  $("code").innerHTML=h;
+  var c=cols(), t='<thead><tr><th scope="col">Line</th>'+c.map(function(x){return '<th scope="col">'+x+'</th>';}).join("")+'</tr></thead><tbody>';
+  for(var i=0;i<at;i++){
+    t+='<tr><td class="ln">'+P.rows[i].ln+'</td>'+c.map(function(x){return '<td>'+cell(P.rows[i],x)+'</td>';}).join("")+'</tr>';
+  }
+  if(at<P.rows.length){
+    t+='<tr class="edit"><td class="ln">'+P.rows[at].ln+'</td>'+c.map(function(x,k){return '<td><input class="cell" type="text" autocomplete="off" spellcheck="false" data-c="'+x+'" aria-label="'+(x==="OUTPUT"?"Output":x)+' after line '+P.rows[at].ln+'"></td>';}).join("")+'</tr>';
+  }
+  $("tt").innerHTML=t+'</tbody>';
+  $("tt").querySelectorAll("input").forEach(function(inp){inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();check();}});});
+  var done=at>=P.rows.length;
+  $("check").hidden=done; $("show").hidden=done;
+  if(done){
+    $("fb").className="fb good";
+    $("fb").textContent="Finished! You got "+firstTry+" of "+P.rows.length+" rows right first time. Press New numbers to try again with different values.";
+  }
+}
+
+function norm(s){return s.replace(/\s+/g,"");}
+function check(){
+  var r=P.rows[at], bad=[], ins=$("tt").querySelectorAll("input");
+  ins.forEach(function(inp){
+    var want=cell(r,inp.getAttribute("data-c")), ok=norm(inp.value)===want;
+    inp.classList.toggle("wrong",!ok);
+    if(!ok) bad.push(inp.getAttribute("data-c"));
+  });
+  if(!bad.length){
+    if(!tried) firstTry++;
+    at++; tried=false; draw();
+    var nx=$("tt").querySelector("input");
+    if(nx) nx.focus(); else $("again").focus();
+    if(at<P.rows.length){$("fb").className="fb good"; $("fb").textContent="Right. Now line "+P.rows[at].ln+" runs.";}
+    return;
+  }
+  tried=true;
+  $("fb").className="fb bad";
+  var names=bad.map(function(x){return x==="OUTPUT"?"the output":x;}).join(" and ");
+  $("fb").textContent="Not yet: check "+names+". Read line "+r.ln+" again. Leave a box empty if nothing changes there.";
+}
+
+function show(){
+  var r=P.rows[at];
+  $("fb").className="fb";
+  var parts=cols().filter(function(c){return cell(r,c)!=="";}).map(function(c){return (c==="OUTPUT"?"the output is ":c+" becomes ")+cell(r,c);});
+  $("fb").textContent="Line "+r.ln+": "+parts.join(", ")+".";
+  tried=true; at++; draw();
+  if(at>=P.rows.length) $("again").focus();
+  if(at<P.rows.length){$("fb").className="fb"; $("fb").textContent="Line "+r.ln+": "+parts.join(", ")+". Now line "+P.rows[at].ln+" runs.";}
+}
+
+$("prog").addEventListener("change",load);
+$("again").addEventListener("click",load);
+$("check").addEventListener("click",check);
+$("show").addEventListener("click",show);
+load();
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>
