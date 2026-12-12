@@ -9,6 +9,7 @@
   <url><loc>https://justplaincornel.co.uk/algorithms/remainder-machine/</loc></url>
   <url><loc>https://justplaincornel.co.uk/algorithms/search-race/</loc></url>
   <url><loc>https://justplaincornel.co.uk/algorithms/sorting-step-through/</loc></url>
+  <url><loc>https://justplaincornel.co.uk/algorithms/spot-the-bug/</loc></url>
   <url><loc>https://justplaincornel.co.uk/algorithms/trace-table-trainer/</loc></url>
   <url><loc>https://justplaincornel.co.uk/computer-systems/</loc></url>
   <url><loc>https://justplaincornel.co.uk/computer-systems/caesar-cipher-wheel/</loc></url>
@@ -19,18 +20,23 @@
   <url><loc>https://justplaincornel.co.uk/computer-systems/memory-hierarchy-race/</loc></url>
   <url><loc>https://justplaincornel.co.uk/computer-systems/network-topology-lab/</loc></url>
   <url><loc>https://justplaincornel.co.uk/computer-systems/packet-journey/</loc></url>
+  <url><loc>https://justplaincornel.co.uk/computer-systems/password-strength-timer/</loc></url>
   <url><loc>https://justplaincornel.co.uk/computer-systems/phishing-red-flag-spotter/</loc></url>
+  <url><loc>https://justplaincornel.co.uk/computer-systems/sql-query-builder/</loc></url>
   <url><loc>https://justplaincornel.co.uk/computer-systems/switch-and-gate-lab/</loc></url>
   <url><loc>https://justplaincornel.co.uk/computer-systems/truth-table-builder/</loc></url>
   <url><loc>https://justplaincornel.co.uk/data-representation/</loc></url>
   <url><loc>https://justplaincornel.co.uk/data-representation/binary-addition-and-overflow/</loc></url>
   <url><loc>https://justplaincornel.co.uk/data-representation/binary-and-ascii-trainer/</loc></url>
   <url><loc>https://justplaincornel.co.uk/data-representation/hex-colour-lab/</loc></url>
+  <url><loc>https://justplaincornel.co.uk/data-representation/huffman-tree-builder/</loc></url>
   <url><loc>https://justplaincornel.co.uk/data-representation/image-formats-lab/</loc></url>
   <url><loc>https://justplaincornel.co.uk/data-representation/pixel-bits-lab/</loc></url>
   <url><loc>https://justplaincornel.co.uk/data-representation/run-length-lab/</loc></url>
   <url><loc>https://justplaincornel.co.uk/data-representation/sampling-lab/</loc></url>
+  <url><loc>https://justplaincornel.co.uk/data-representation/shift-lab/</loc></url>
   <url><loc>https://justplaincornel.co.uk/data-representation/sound-file-size-calculator/</loc></url>
+  <url><loc>https://justplaincornel.co.uk/data-representation/units-ladder/</loc></url>
   <url><loc>https://justplaincornel.co.uk/privacy/</loc></url>
   <url><loc>https://justplaincornel.co.uk/python/</loc></url>
   <url><loc>https://justplaincornel.co.uk/python/dice-roll-lab/</loc></url>
@@ -39,5 +45,6 @@
   <url><loc>https://justplaincornel.co.uk/python/list-index-explorer/</loc></url>
   <url><loc>https://justplaincornel.co.uk/python/list-operations-lab/</loc></url>
   <url><loc>https://justplaincornel.co.uk/python/range-explorer/</loc></url>
+  <url><loc>https://justplaincornel.co.uk/python/string-slicing-explorer/</loc></url>
   <url><loc>https://justplaincornel.co.uk/python/while-loop-tracer/</loc></url>
 </urlset>

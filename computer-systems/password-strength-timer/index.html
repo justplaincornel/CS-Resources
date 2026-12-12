@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Password Strength Timer · Computer Science with Mr Cornel</title>
+<meta name="description" content="See roughly how long a brute-force attack would take to guess a password, and why length matters more than anything else.">
+<link rel="canonical" href="https://justplaincornel.co.uk/computer-systems/password-strength-timer/">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../assets/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity input#pw{font-family:var(--mono);width:100%;max-width:420px}
+.activity .sets{display:flex;flex-wrap:wrap;gap:6px}
+.activity .sets span{border:1.5px solid var(--line);border-radius:999px;padding:4px 12px;font-size:15px;color:var(--muted)}
+.activity .sets span.on{border-color:var(--accent);background:var(--accent-bg);color:var(--good);font-weight:600}
+.activity .meter{height:16px;background:#E3E8EE;border-radius:999px;overflow:hidden}
+.activity .meter div{height:100%;width:0;border-radius:999px;transition:width .3s ease,background-color .3s ease}
+.activity .time{font-size:26px;font-weight:700;color:var(--head);margin:0}
+.activity .maths{font:15px var(--mono);background:var(--bg);border-radius:6px;padding:8px 10px;margin:0;overflow-wrap:anywhere}
+.activity .whatif td:first-child{text-align:left}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/" aria-current="page">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../computer-systems/">Computer systems</a></p>
+<h1>Password Strength Timer</h1>
+<p class="lead">A brute-force attack tries every possible password until one works. I made this timer to show why a long password is so much harder to guess than a short, clever one.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>Type a made-up password. Never type a real one, anywhere you are not logging in.</li>
+      <li>Read how many characters it could be made from, and how many guesses that means.</li>
+      <li>Change the attacker speed and see the time change.</li>
+      <li>Press <b>Make it longer</b> and compare it with <b>Add a symbol</b>.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Password Strength Timer">
+<div class="app">
+  <div class="card">
+    <p class="rule"><b>Use a made-up password only.</b> Nothing you type here leaves this page or is saved, but it is a good habit never to type a real password anywhere except the place you log in.</p>
+    <div class="row">
+      <label class="lbl" for="pw">Made-up password</label>
+    </div>
+    <input id="pw" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" value="cat1">
+    <div class="row">
+      <label><input type="checkbox" id="hide"> Hide what I type</label>
+    </div>
+    <div class="row">
+      <button class="btn" id="longer" type="button">Make it longer (+1 letter)</button>
+      <button class="btn" id="symbol" type="button">Add a symbol</button>
+      <button class="btn" id="phrase" type="button">Try three random words</button>
+    </div>
+  </div>
+  <div class="card">
+    <span class="lbl">Characters it could be made from</span>
+    <div class="sets" id="sets"></div>
+    <p class="maths" id="maths"></p>
+    <div class="row">
+      <label class="lbl" for="speed">Attacker</label>
+      <select id="speed">
+        <option value="10">Guessing online, 10 guesses a second</option>
+        <option value="1e9" selected>An ordinary computer, 1 billion a second</option>
+        <option value="1e11">A powerful cracking machine, 100 billion a second</option>
+      </select>
+    </div>
+    <span class="lbl">Average time to guess it by brute force</span>
+    <p class="time" id="time" aria-live="polite"></p>
+    <div class="meter" aria-hidden="true"><div id="bar"></div></div>
+    <p class="fb" id="warn" aria-live="polite"></p>
+  </div>
+  <div class="card">
+    <span class="lbl">What if…</span>
+    <div class="scroll"><table class="whatif" id="whatif"></table></div>
+    <p class="note">Brute force means trying every possible password. Real attackers also try lists of common passwords and words first, so a long password made of random words is far safer than a short, clever one.</p>
+  </div>
+</div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Computer systems</a></p>
+<script>
+// ~ nimic din ce scrii nu pleaca din pagina; doar numar caracterele si fac calculul
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var SETS=[["lowercase a–z",26,/[a-z]/],["capitals A–Z",26,/[A-Z]/],["digits 0–9",10,/[0-9]/],["symbols like ! ? # @",33,/[^a-zA-Z0-9]/]];
+var COMMON=["password","123456","12345678","qwerty","abc123","letmein","111111","iloveyou","admin","welcome","monkey","dragon","football","123456789","password1","qwerty123","000000","sunshine","princess","cat1"];
+var WORDS=["river","lamp","orange","tiger","cloud","pencil","garden","rocket","silver","window","bottle","planet","candle","forest","button","coffee"];
+
+function pool(p){var n=0; SETS.forEach(function(s){if(s[2].test(p)) n+=s[1];}); return n;}
+function secs(p,speed){var n=pool(p); if(!p.length||!n) return 0; return Math.pow(n,p.length)/2/speed;}
+function big(x){
+  if(x<1e6) return Math.round(x).toLocaleString("en-GB");
+  var e=Math.floor(Math.log10(x)), m=x/Math.pow(10,e);
+  return m.toFixed(1)+" × 10^"+e;
+}
+function human(s){
+  if(s<1) return "less than a second";
+  var u=[["years",31557600],["days",86400],["hours",3600],["minutes",60],["seconds",1]];
+  if(s>4.35e17) return "longer than the universe has existed";
+  if(s>=31557600*1e6) return "about "+big(s/31557600)+" years";
+  for(var i=0;i<u.length;i++){if(s>=u[i][1]){var v=s/u[i][1]; return "about "+(v<10?v.toFixed(1):Math.round(v).toLocaleString("en-GB"))+" "+(v===1?u[i][0].slice(0,-1):u[i][0]);}}
+}
+function warn(p){
+  var l=p.toLowerCase();
+  if(COMMON.indexOf(l)>=0) return "This is on every list of common passwords. An attacker would try it in the first second, whatever the maths says.";
+  if(/^(.)\1+$/.test(p)) return "Every character is the same. Attackers try patterns like this early.";
+  if(/^\d+$/.test(p)&&p.length<10) return "Only digits, and short. Attackers try number patterns, dates and PINs first.";
+  if(/^(abc|qwe|asd|123)/i.test(p)) return "This starts with a well-known keyboard or alphabet pattern. Attackers try those first.";
+  return "";
+}
+
+function update(){
+  var p=$("pw").value, speed=+$("speed").value, n=pool(p), s=secs(p,speed);
+  $("sets").innerHTML=SETS.map(function(x){return '<span class="'+(x[2].test(p)?"on":"")+'">'+(x[2].test(p)?"✓ ":"")+x[0]+" ("+x[1]+")</span>";}).join("");
+  if(!p.length){$("maths").textContent="Type a made-up password to start."; $("time").textContent="–"; $("bar").style.width="0"; $("warn").textContent=""; $("warn").className="fb"; table(p,speed); return;}
+  $("maths").textContent=n+" possible characters, "+p.length+" long → "+n+"^"+p.length+" = "+big(Math.pow(n,p.length))+" possible passwords. On average an attacker finds it halfway through.";
+  $("time").textContent=human(s);
+  var lg=Math.log10(Math.max(s,1)), pct=Math.min(100,lg/17*100);
+  var col=lg<4?"var(--bad)":lg<8?"#C98A00":"var(--accent)";
+  $("bar").style.width=Math.max(pct,3)+"%"; $("bar").style.background=col;
+  var w=warn(p);
+  $("warn").className="fb"+(w?" bad":(lg>=8?" good":""));
+  $("warn").textContent=w||(lg<4?"Very quick to guess. Make it longer.":lg<8?"Better, but a fast machine would still get there. Longer is the best fix.":"Strong against brute force. Length did most of that work.");
+  table(p,speed);
+}
+
+function table(p,speed){
+  var rows=[["What you typed",p],["Add 1 lowercase letter",p+"a"],["Add 1 symbol instead",p+"!"],["Add 4 lowercase letters",p+"abcd"],["Three random words","river lamp tiger"]];
+  $("whatif").innerHTML='<thead><tr><th scope="col">Password</th><th scope="col">Length</th><th scope="col">Average time</th></tr></thead><tbody>'+
+    rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1].length+'</td><td>'+(r[1].length?human(secs(r[1],speed)):"–")+'</td></tr>';}).join("")+'</tbody>';
+}
+
+$("pw").addEventListener("input",update);
+$("speed").addEventListener("change",update);
+$("hide").addEventListener("change",function(){$("pw").type=$("hide").checked?"password":"text";});
+$("longer").addEventListener("click",function(){if($("pw").value.length<40){$("pw").value+="abcdefghijklmnopqrstuvwxyz"[Math.floor(Math.random()*26)]; update();}});
+$("symbol").addEventListener("click",function(){if($("pw").value.length<40){$("pw").value+="!?#@$%&*"[Math.floor(Math.random()*8)]; update();}});
+$("phrase").addEventListener("click",function(){
+  var w=WORDS.slice(), out=[];
+  for(var i=0;i<3;i++) out.push(w.splice(Math.floor(Math.random()*w.length),1)[0]);
+  $("pw").value=out.join(" "); update();
+});
+update();
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>
