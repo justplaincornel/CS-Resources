@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>String Slicing Explorer · Computer Science with Mr Cornel</title>
+<meta name="description" content="Type Python string slices such as word[1:4] and word[::-1] and see exactly which characters they pick out.">
+<link rel="canonical" href="https://justplaincornel.co.uk/python/string-slicing-explorer/">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../assets/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .chars{display:flex;flex-wrap:wrap;gap:4px 3px;padding:4px 0}
+.activity .ch{display:flex;flex-direction:column;align-items:center;min-width:38px}
+.activity .ch small{font:12px var(--mono);color:var(--muted);line-height:1.4}
+.activity .ch .box{width:38px;height:44px;border:1.5px solid var(--line);border-radius:6px;background:var(--surface);display:flex;align-items:center;justify-content:center;font:700 20px var(--mono);position:relative}
+.activity .ch.on .box{background:var(--hi);border-color:#C98A00}
+.activity .ch .ord{position:absolute;top:-8px;right:-6px;background:var(--head);color:#fff;border-radius:999px;font:700 11px var(--font);min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.activity .ch.start .box{box-shadow:inset 0 -4px 0 var(--accent)}
+.activity .ch.stop .box{box-shadow:inset 0 -4px 0 var(--bad)}
+.activity .sl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font:700 20px var(--mono)}
+.activity .sl input{width:3.4em;text-align:center;font-family:var(--mono)}
+.activity .py{font:16px/1.6 var(--mono);background:#1F2533;color:#E6F0FF;border-radius:6px;padding:10px 12px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.activity .py .o{color:#B8F5C2}
+.activity .q{font-size:18px;font-weight:600;margin:0}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/" aria-current="page">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../python/">Python practice</a></p>
+<h1>String Slicing Explorer</h1>
+<p class="lead">Slicing lets you take part of a string in Python. The numbers can be confusing at first, so I made this explorer to show you which characters each slice picks out.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>Type a word or a short sentence.</li>
+      <li>Change start, stop and step, or type a slice in the box, such as <code>[1:4]</code>.</li>
+      <li>The picked characters light up. The index numbers are shown above and below each one.</li>
+      <li>On <b>Practise</b>, write the slice that gives the answer I ask for.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="String Slicing Explorer">
+<div class="app">
+  <div class="card">
+    <div class="row">
+      <label class="lbl" for="word">The string</label>
+      <input id="word" type="text" maxlength="20" autocomplete="off" spellcheck="false" value="COMPUTER" style="width:12em;font-family:var(--mono)">
+    </div>
+    <p class="note">Up to 20 characters. Indexes start at 0 on the left. Negative indexes count from the right: -1 is the last character.</p>
+  </div>
+  <div class="card">
+    <div class="tabs" role="tablist" aria-label="String Slicing Explorer">
+      <button role="tab" id="t1" aria-controls="p1" aria-selected="true" type="button">Explore</button>
+      <button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1" type="button">Practise</button>
+    </div>
+    <div role="tabpanel" id="p1" aria-labelledby="t1">
+      <div class="sl">
+        <span>word[</span>
+        <input id="st" type="text" autocomplete="off" aria-label="start" value="1">
+        <span>:</span>
+        <input id="sp" type="text" autocomplete="off" aria-label="stop" value="4">
+        <span>:</span>
+        <input id="se" type="text" autocomplete="off" aria-label="step" value="">
+        <span>]</span>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label class="lbl" for="typed">Or type a slice</label>
+        <input id="typed" type="text" autocomplete="off" spellcheck="false" value="[1:4]" style="width:8em;font-family:var(--mono)">
+      </div>
+      <p class="note">Leave a box empty to use Python's default. Green underline: where it starts. Red underline: where it stops (that character is not included).</p>
+      <div class="chars" id="chars" aria-hidden="true"></div>
+      <pre class="py" id="py"></pre>
+      <p class="fb" id="fb" aria-live="polite"></p>
+      <div class="row">
+        <span class="lbl">Try</span>
+        <button class="btn sm" type="button" data-s="[:3]">[:3]</button>
+        <button class="btn sm" type="button" data-s="[-3:]">[-3:]</button>
+        <button class="btn sm" type="button" data-s="[::2]">[::2]</button>
+        <button class="btn sm" type="button" data-s="[::-1]">[::-1]</button>
+        <button class="btn sm" type="button" data-s="[2]">[2]</button>
+        <button class="btn sm" type="button" data-s="[5:2]">[5:2]</button>
+      </div>
+    </div>
+    <div role="tabpanel" id="p2" aria-labelledby="t2" hidden>
+      <p class="q" id="q"></p>
+      <div class="row">
+        <label class="lbl" for="ans">word</label>
+        <input id="ans" type="text" autocomplete="off" spellcheck="false" placeholder="[ : ]" style="width:8em;font-family:var(--mono)">
+        <button class="btn go" id="check" type="button">Check</button>
+        <button class="btn" id="newQ" type="button">New question</button>
+      </div>
+      <p class="fb" id="fb2" aria-live="polite"></p>
+      <p class="note" id="sc">Correct so far: 0 of 0</p>
+    </div>
+  </div>
+</div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Python practice</a></p>
+<script>
+// ~ calculez feliile exact ca Python, cu regulile lui pentru capete si pas negativ
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+function Err(m){this.m=m;}
+
+function num(s,what){
+  s=s.trim(); if(s==="") return null;
+  if(!/^-?\d+$/.test(s)) throw new Err("The "+what+" must be a whole number, or left empty.");
+  return parseInt(s,10);
+}
+// ~ la fel ca slice.indices() din Python
+function pick(len,start,stop,step){
+  if(step===null) step=1;
+  if(step===0) throw new Err("ValueError: slice step cannot be zero.");
+  var lo=step<0?-1:0, hi=step<0?len-1:len;
+  function fix(x,def){if(x===null) return def; if(x<0){x+=len; if(x<lo) x=lo;} else if(x>hi) x=hi; return x;}
+  var a=fix(start,step<0?hi:lo), b=fix(stop,step<0?lo:hi), out=[];
+  for(var i=a;step>0?i<b:i>b;i+=step) out.push(i);
+  return {idx:out,a:a,b:b,step:step};
+}
+function parseSlice(t){
+  t=t.trim();
+  var m=/^\[\s*(-?\d*)\s*\]$/.exec(t);
+  if(m&&m[1]!==""){return {single:parseInt(m[1],10)};}
+  m=/^\[([^:\]]*):([^:\]]*)(?::([^:\]]*))?\]$/.exec(t);
+  if(!m) throw new Err("Write a slice in square brackets, like [1:4], [::2] or [3].");
+  return {start:num(m[1],"start"),stop:num(m[2],"stop"),step:m[3]===undefined?null:num(m[3],"step")};
+}
+function evalSlice(w,s){
+  if(s.single!==undefined){
+    var i=s.single<0?s.single+w.length:s.single;
+    if(i<0||i>=w.length) throw new Err("IndexError: string index out of range. This string has indexes 0 to "+(w.length-1)+" (or -1 to -"+w.length+").");
+    return {idx:[i],single:true};
+  }
+  return pick(w.length,s.start,s.stop,s.step);
+}
+function quote(s){return "'"+s+"'";}
+
+function render(r){
+  var w=$("word").value, h="";
+  for(var i=0;i<w.length;i++){
+    var k=r?r.idx.indexOf(i):-1, cls="ch"+(k>=0?" on":"");
+    if(r&&!r.single&&i===r.a) cls+=" start";
+    if(r&&!r.single&&i===r.b) cls+=" stop";
+    h+='<div class="'+cls+'"><small>'+i+'</small><div class="box">'+(w[i]===" "?"␣":w[i].replace(/&/g,"&amp;").replace(/</g,"&lt;"))+(k>=0&&r.idx.length>1?'<span class="ord">'+(k+1)+'</span>':"")+'</div><small>'+(i-w.length)+'</small></div>';
+  }
+  $("chars").innerHTML=h;
+}
+function show(text){
+  var w=$("word").value, r=null, sl;
+  $("py").innerHTML="";
+  try{
+    sl=parseSlice(text); r=evalSlice(w,sl);
+    var out=r.idx.map(function(i){return w[i];}).join("");
+    $("py").innerHTML=esc('word = "'+w+'"\nprint(word'+text.trim()+')\n')+'<span class="o">'+esc(out)+'</span>';
+    $("fb").className="fb good";
+    if(r.single) $("fb").textContent="One index gives one character: "+quote(out)+".";
+    else if(!r.idx.length) $("fb").textContent="This slice is empty: "+(r.step>0?"the start is not before the stop.":"with a negative step, the start must be to the right of the stop.");
+    else $("fb").textContent="Picked "+r.idx.length+" character"+(r.idx.length>1?"s":"")+" at index"+(r.idx.length>1?"es ":" ")+r.idx.join(", ")+": "+quote(out)+"."+(r.step<0?" A negative step walks from right to left.":"");
+  }catch(e){
+    if(!(e instanceof Err)) throw e;
+    $("fb").className="fb bad"; $("fb").textContent=e.m;
+  }
+  render(r);
+}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+
+function fromBoxes(){
+  var a=$("st").value.trim(), b=$("sp").value.trim(), c=$("se").value.trim();
+  var t="["+a+":"+b+(c!==""?":"+c:"")+"]";
+  $("typed").value=t; show(t);
+}
+function fromTyped(){
+  var t=$("typed").value;
+  try{
+    var s=parseSlice(t);
+    if(s.single===undefined){$("st").value=s.start===null?"":s.start; $("sp").value=s.stop===null?"":s.stop; $("se").value=s.step===null?"":s.step;}
+  }catch(e){if(!(e instanceof Err)) throw e;}
+  show(t);
+}
+["st","sp","se"].forEach(function(id){$(id).addEventListener("input",fromBoxes);});
+$("typed").addEventListener("input",fromTyped);
+$("word").addEventListener("input",function(){show($("typed").value); newQ();});
+document.querySelectorAll("[data-s]").forEach(function(b){b.addEventListener("click",function(){$("typed").value=b.getAttribute("data-s"); fromTyped();});});
+
+// ~ intrebarile: verific rezultatul, nu felia; orice felie care da raspunsul bun e corecta
+var Q=null, ok=0, tot=0;
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function newQ(){
+  var w=$("word").value, n=w.length;
+  if(n<4){$("q").textContent="Make the string at least 4 characters long to practise."; Q=null; return;}
+  var k=rnd(0,4), want, text;
+  if(k===0){var c=rnd(2,Math.min(4,n-1)); want=w.slice(0,c); text="Give the first "+c+" characters.";}
+  else if(k===1){c=rnd(2,Math.min(4,n-1)); want=w.slice(n-c); text="Give the last "+c+" characters.";}
+  else if(k===2){var a=rnd(1,n-3), b=rnd(a+2,Math.min(n-1,a+4)); want=w.slice(a,b); text="Give "+quote(want)+" (it starts at index "+a+").";}
+  else if(k===3){want=w.split("").reverse().join(""); text="Give the whole string backwards.";}
+  else {want=w.split("").filter(function(_,i){return i%2===0;}).join(""); text="Give every second character, starting with the first.";}
+  Q={want:want}; $("q").textContent=text; $("ans").value=""; $("fb2").textContent=""; $("fb2").className="fb";
+}
+function check(){
+  if(!Q) return;
+  var w=$("word").value, got;
+  try{var r=evalSlice(w,parseSlice($("ans").value)); got=r.idx.map(function(i){return w[i];}).join("");}
+  catch(e){if(!(e instanceof Err)) throw e; $("fb2").className="fb bad"; $("fb2").textContent=e.m; return;}
+  tot++;
+  if(got===Q.want){ok++; $("fb2").className="fb good"; $("fb2").textContent="Correct! word"+$("ans").value.trim()+" gives "+quote(got)+".";}
+  else {$("fb2").className="fb bad"; $("fb2").textContent="Not quite. That gives "+quote(got)+", but I want "+quote(Q.want)+". Try it on the Explore tab to see why.";}
+  $("sc").textContent="Correct so far: "+ok+" of "+tot;
+}
+$("check").addEventListener("click",check);
+$("ans").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();check();}});
+$("newQ").addEventListener("click",newQ);
+
+var tabs=[$("t1"),$("t2")];
+function pickT(t){tabs.forEach(function(x){var on=x===t;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1;$(x.getAttribute("aria-controls")).hidden=!on;});}
+tabs.forEach(function(t,k){
+  t.addEventListener("click",function(){pickT(t);});
+  t.addEventListener("keydown",function(e){if(e.key==="ArrowRight"||e.key==="ArrowLeft"){var n=tabs[1-k];pickT(n);n.focus();e.preventDefault();}});
+});
+fromTyped(); newQ();
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

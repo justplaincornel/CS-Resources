@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Units Ladder · Computer Science with Mr Cornel</title>
+<meta name="description" content="Convert between bits, bytes, kilobytes, megabytes, gigabytes and terabytes, and estimate how big real files are.">
+<link rel="canonical" href="https://justplaincornel.co.uk/data-representation/units-ladder/">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../assets/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .wrapL{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media (max-width:720px){.activity .wrapL{grid-template-columns:1fr}}
+.activity .ladder{display:flex;flex-direction:column-reverse;gap:0}
+.activity .rung{display:grid;grid-template-columns:90px 1fr;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:6px;padding:8px 12px;background:var(--surface)}
+.activity .rung b{font-size:17px}
+.activity .rung span{font:16px var(--mono);overflow-wrap:anywhere}
+.activity .rung.on{border-color:var(--head);background:var(--accent-bg)}
+.activity .step{font:13px var(--font);color:var(--muted);text-align:center;padding:3px 0}
+.activity .files{display:flex;flex-wrap:wrap;gap:6px}
+.activity .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.activity .q{font:700 20px var(--mono)}
+.activity .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.activity .pair .btn{min-height:70px;font-size:18px;font-weight:700}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/" aria-current="page">Data representation</a></li>
+        <li><a href="../../computer-systems/">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../data-representation/">Data representation</a></p>
+<h1>Units Ladder</h1>
+<p class="lead">File sizes are measured in bytes, kilobytes, megabytes and more. I made this ladder so you can see how each unit is built from the one below, and practise moving between them.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>Type a number and choose its unit. Every other unit updates straight away.</li>
+      <li>Look at the ladder: going up one step means dividing by 1,000 (or by 8 from bits to bytes).</li>
+      <li>On <b>Practise</b>, convert each value, then check.</li>
+      <li>On <b>Which is bigger?</b>, pick the larger file.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Units Ladder">
+<div class="app">
+  <div class="card">
+    <div class="row">
+      <span class="lbl" id="kLbl">1 kilobyte is</span>
+      <div class="opts" role="group" aria-labelledby="kLbl">
+        <button class="btn sm" type="button" data-k="1000" aria-pressed="true">1,000 bytes</button>
+        <button class="btn sm" type="button" data-k="1024" aria-pressed="false">1,024 bytes</button>
+      </div>
+    </div>
+    <p class="note">I use 1,000 by default, as most exam boards do now. Some books and computers use 1,024 instead (strictly, 1,024 bytes is called a kibibyte, KiB). Switch to see the difference.</p>
+  </div>
+  <div class="card">
+    <div class="tabs" role="tablist" aria-label="Units Ladder">
+      <button role="tab" id="t1" aria-controls="p1" aria-selected="true" type="button">Converter</button>
+      <button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1" type="button">Practise</button>
+      <button role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1" type="button">Which is bigger?</button>
+    </div>
+    <div role="tabpanel" id="p1" aria-labelledby="t1">
+      <div class="wrapL">
+        <div>
+          <div class="row">
+            <label class="lbl" for="amt">Amount</label>
+            <input id="amt" type="text" inputmode="decimal" autocomplete="off" value="3" style="width:7em">
+            <label class="sr" for="unit">Unit</label>
+            <select id="unit"></select>
+          </div>
+          <p class="fb" id="cfb" aria-live="polite"></p>
+          <span class="lbl">Try a real file (rough sizes)</span>
+          <div class="files" id="files"></div>
+          <p class="note" id="fileNote"></p>
+        </div>
+        <div class="ladder" id="ladder" aria-live="polite"></div>
+      </div>
+    </div>
+    <div role="tabpanel" id="p2" aria-labelledby="t2" hidden>
+      <p class="q" id="q"></p>
+      <div class="row">
+        <label class="lbl" for="ans">Your answer</label>
+        <input id="ans" type="text" inputmode="decimal" autocomplete="off" style="width:9em">
+        <button class="btn go" id="check" type="button">Check</button>
+        <button class="btn" id="newQ" type="button">New question</button>
+      </div>
+      <p class="fb" id="qfb" aria-live="polite"></p>
+      <p class="note" id="qsc">Correct so far: 0 of 0</p>
+    </div>
+    <div role="tabpanel" id="p3" aria-labelledby="t3" hidden>
+      <p>Which file is bigger? Click it.</p>
+      <div class="pair">
+        <button class="btn" id="fa" type="button"></button>
+        <button class="btn" id="fbt" type="button"></button>
+      </div>
+      <p class="fb" id="bfb" aria-live="polite"></p>
+      <div class="row">
+        <button class="btn" id="newB" type="button">Next pair</button>
+      </div>
+      <p class="note" id="bsc">Correct so far: 0 of 0</p>
+    </div>
+  </div>
+</div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Data representation</a></p>
+<script>
+// ~ tin totul in biti, ca sa pot trece usor dintr-o unitate in alta
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var K=1000;
+var U=[{s:"bit",n:"bits"},{s:"B",n:"bytes"},{s:"KB",n:"kilobytes"},{s:"MB",n:"megabytes"},{s:"GB",n:"gigabytes"},{s:"TB",n:"terabytes"}];
+function bitsIn(i){return i===0?1:8*Math.pow(K,i-1);}
+function fmt(x){
+  if(x===0) return "0";
+  if(Math.abs(x)>=1e15||Math.abs(x)<1e-6) return x.toExponential(3).replace("e+"," × 10^").replace("e-"," × 10^-");
+  var r=+x.toPrecision(10);
+  return r.toLocaleString("en-GB",{maximumFractionDigits:8});
+}
+var FILES=[["A text message",140,1],["A page of plain text",3,2],["A phone photo",3,3],["A song (MP3)",4,3],["A minute of HD video",100,3],["A film in HD",4,4],["A phone's storage",128,4],["A laptop drive",1,5]];
+
+function ladder(){
+  var a=parseFloat($("amt").value.replace(/,/g,"")), u=+$("unit").value;
+  if(isNaN(a)||a<0){$("cfb").className="fb bad";$("cfb").textContent="Type a number that is 0 or more.";return;}
+  $("cfb").textContent=""; $("cfb").className="fb";
+  var bits=a*bitsIn(u), h="";
+  U.forEach(function(x,i){
+    if(i>0) h+='<div class="step">'+(i===1?"↑ ÷ 8   ·   ↓ × 8":"↑ ÷ "+K.toLocaleString("en-GB")+"   ·   ↓ × "+K.toLocaleString("en-GB"))+'</div>';
+    h+='<div class="rung'+(i===u?" on":"")+'"><b>'+x.s+'</b><span>'+fmt(bits/bitsIn(i))+" "+x.n+'</span></div>';
+  });
+  // ~ ordinea e inversata in CSS, ca terabytes sa fie sus pe scara
+  $("ladder").innerHTML=h;
+}
+
+function setup(){
+  $("unit").innerHTML=U.map(function(x,i){return '<option value="'+i+'"'+(i===3?" selected":"")+'>'+x.n+'</option>';}).join("");
+  $("files").innerHTML=FILES.map(function(f,i){return '<button class="btn sm" type="button" data-f="'+i+'">'+f[0]+'</button>';}).join("");
+}
+$("files").addEventListener("click",function(e){
+  var b=e.target.closest("button"); if(!b) return;
+  var f=FILES[+b.getAttribute("data-f")];
+  $("amt").value=f[1]; $("unit").value=f[2]; ladder();
+  $("fileNote").textContent=f[0]+": about "+f[1]+" "+U[f[2]].s+". Real sizes vary a lot.";
+});
+$("amt").addEventListener("input",ladder);
+$("unit").addEventListener("change",ladder);
+
+// ~ intrebari: dintr-o unitate in alta, cel mult doua trepte distanta
+var Q=null, qr=0, qa=0;
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function newQ(){
+  var from=rnd(0,5), to;
+  do{to=from+(Math.random()<0.5?-1:1)*rnd(1,2);}while(to<0||to>5);
+  var val;
+  if(to>from){
+    // ~ in sus: aleg o valoare care da un raspuns curat
+    var f=bitsIn(to)/bitsIn(from); val=f*(rnd(1,20)/(Math.random()<0.3?2:1));
+  } else val=[0.5,1,1.5,2,3,4,5,8,10,12,25][rnd(0,10)];
+  Q={val:val,from:from,to:to,ans:val*bitsIn(from)/bitsIn(to)};
+  $("q").textContent=fmt(val)+" "+U[from].n+" = ? "+U[to].n;
+  $("ans").value=""; $("qfb").textContent=""; $("qfb").className="fb";
+}
+function check(){
+  var a=parseFloat($("ans").value.replace(/[, ]/g,""));
+  if(isNaN(a)){$("qfb").className="fb bad";$("qfb").textContent="Type a number.";return;}
+  qa++;
+  var ok=Math.abs(a-Q.ans)<=1e-9*Math.max(1,Math.abs(Q.ans));
+  if(ok) qr++;
+  var up=Q.to>Q.from, how=[];
+  for(var i=Q.from;up?i<Q.to:i>Q.to;i+=up?1:-1){var s=up?i+1:i; how.push((up?"÷ ":"× ")+(s===1?8:K).toLocaleString("en-GB"));}
+  $("qfb").className="fb "+(ok?"good":"bad");
+  $("qfb").textContent=(ok?"Correct! ":"Not this time. ")+fmt(Q.val)+" "+U[Q.from].s+" "+how.join(", then ")+" = "+fmt(Q.ans)+" "+U[Q.to].s+". "+(up?"Going up to a bigger unit, the number gets smaller.":"Going down to a smaller unit, the number gets bigger.");
+  $("qsc").textContent="Correct so far: "+qr+" of "+qa;
+}
+$("check").addEventListener("click",check);
+$("ans").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();check();}});
+$("newQ").addEventListener("click",newQ);
+
+var B=null, br=0, ba=0;
+function newB(){
+  var u1=rnd(2,4), u2=u1+(Math.random()<0.5?1:-1); if(u2>5) u2=3; if(u2<1) u2=3; if(u2===u1) u2=u1-1;
+  var v1=rnd(1,9)*Math.pow(10,rnd(0,2)), bits1=v1*bitsIn(u1);
+  var v2, bits2;
+  do{v2=rnd(1,9)*Math.pow(10,rnd(0,3))/(Math.random()<0.3?10:1); bits2=v2*bitsIn(u2);}while(Math.abs(bits1-bits2)<1e-9*bits1);
+  B=[{v:v1,u:u1,b:bits1},{v:v2,u:u2,b:bits2}]; if(Math.random()<0.5) B.reverse();
+  $("fa").textContent="File A: "+fmt(B[0].v)+" "+U[B[0].u].s; $("fbt").textContent="File B: "+fmt(B[1].v)+" "+U[B[1].u].s;
+  $("bfb").textContent=""; $("bfb").className="fb"; B.done=false;
+}
+function pickB(i){
+  if(B.done) return; B.done=true; ba++;
+  var big=B[0].b>B[1].b?0:1, ok=i===big; if(ok) br++;
+  var lo=Math.min(B[0].u,B[1].u), a=B[0].b/bitsIn(lo), b=B[1].b/bitsIn(lo);
+  $("bfb").className="fb "+(ok?"good":"bad");
+  $("bfb").textContent=(ok?"Correct! ":"Not this one. ")+"In "+U[lo].s+": File A is "+fmt(a)+" "+U[lo].s+" and File B is "+fmt(b)+" "+U[lo].s+". Put both in the same unit before you compare.";
+  $("bsc").textContent="Correct so far: "+br+" of "+ba;
+}
+$("fa").addEventListener("click",function(){pickB(0);});
+$("fbt").addEventListener("click",function(){pickB(1);});
+$("newB").addEventListener("click",newB);
+
+document.querySelectorAll("[data-k]").forEach(function(b){
+  b.addEventListener("click",function(){
+    K=+b.getAttribute("data-k");
+    document.querySelectorAll("[data-k]").forEach(function(x){x.setAttribute("aria-pressed",x===b);});
+    ladder(); newQ(); newB();
+  });
+});
+
+var tabs=[$("t1"),$("t2"),$("t3")];
+function pick(t){tabs.forEach(function(x){var on=x===t;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1;$(x.getAttribute("aria-controls")).hidden=!on;});}
+tabs.forEach(function(t,k){
+  t.addEventListener("click",function(){pick(t);});
+  t.addEventListener("keydown",function(e){if(e.key==="ArrowRight"||e.key==="ArrowLeft"){var n=tabs[(k+(e.key==="ArrowRight"?1:2))%3];pick(n);n.focus();e.preventDefault();}});
+});
+setup(); ladder(); newQ(); newB();
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

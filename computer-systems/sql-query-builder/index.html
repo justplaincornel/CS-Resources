@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Query Builder · Computer Science with Mr Cornel</title>
+<meta name="description" content="Query a small table of invented films with SELECT, FROM, WHERE and ORDER BY, and see the result straight away.">
+<link rel="canonical" href="https://justplaincornel.co.uk/computer-systems/sql-query-builder/">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../assets/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity textarea{font:16px/1.5 var(--mono);width:100%;min-height:84px;border:1.5px solid var(--line);border-radius:6px;padding:8px 10px;background:var(--surface);color:var(--ink);resize:vertical}
+.activity .build{display:grid;grid-template-columns:110px 1fr;gap:8px 10px;align-items:center}
+@media (max-width:560px){.activity .build{grid-template-columns:1fr}}
+.activity .build .kw{font:700 15px var(--mono);color:var(--head)}
+.activity .checks{display:flex;flex-wrap:wrap;gap:4px 14px}
+.activity .checks label{display:inline-flex;align-items:center;gap:5px;min-height:36px}
+.activity .checks input{width:20px;height:20px}
+.activity .build select,.activity .build input[type=text]{font-size:16px;font-weight:600}
+.activity table td{text-align:left}
+.activity .count{font-size:14px;color:var(--muted);margin:0}
+.activity .task{font-weight:600;margin:0}
+.activity .tbl{font-size:14px}
+@media (max-width:520px){.activity .tbl th,.activity .tbl td{padding:4px 5px;font-size:13px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/" aria-current="page">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../computer-systems/">Computer systems</a></p>
+<h1>SQL Query Builder</h1>
+<p class="lead">SQL is the language used to ask a database for data. I made this small, invented film table so you can write real queries and see the answer as you type.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>Build a query with the menus, or type it in the box.</li>
+      <li>Press <b>Run</b>, or Enter. The rows that match appear underneath.</li>
+      <li>On <b>Challenges</b>, write a query that gives the result I describe.</li>
+      <li>Only SELECT queries work here, on one table called <code>films</code>.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="SQL Query Builder">
+<div class="app">
+  <div class="card">
+    <span class="lbl">The table: films (all invented)</span>
+    <div class="scroll"><table class="tbl" id="all"></table></div>
+  </div>
+  <div class="card">
+    <div class="tabs" role="tablist" aria-label="SQL Query Builder">
+      <button role="tab" id="t1" aria-controls="p1" aria-selected="true" type="button">Build a query</button>
+      <button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1" type="button">Challenges</button>
+    </div>
+    <div role="tabpanel" id="p1" aria-labelledby="t1">
+      <div class="build">
+        <span class="kw" id="kSel">SELECT</span>
+        <div class="checks" id="cols" role="group" aria-labelledby="kSel"></div>
+        <span class="kw">FROM</span>
+        <span class="mono">films</span>
+        <span class="kw" id="kWh">WHERE</span>
+        <div class="row" role="group" aria-labelledby="kWh">
+          <select id="wCol" aria-label="WHERE column"></select>
+          <select id="wOp" aria-label="Comparison"><option>=</option><option>&lt;&gt;</option><option>&gt;</option><option>&lt;</option><option>&gt;=</option><option>&lt;=</option><option>LIKE</option></select>
+          <input id="wVal" type="text" aria-label="Value" autocomplete="off" style="width:9em">
+        </div>
+        <span class="kw" id="kOb">ORDER BY</span>
+        <div class="row" role="group" aria-labelledby="kOb">
+          <select id="oCol" aria-label="ORDER BY column"></select>
+          <select id="oDir" aria-label="Direction"><option value="ASC">ASC (smallest first)</option><option value="DESC">DESC (largest first)</option></select>
+        </div>
+      </div>
+      <label class="lbl" for="q1" style="display:block;margin-top:14px">The query (you can type here too; Enter runs it, Shift+Enter starts a new line)</label>
+      <textarea id="q1" spellcheck="false" autocapitalize="off"></textarea>
+      <div class="row"><button class="btn go" id="run1" type="button">Run</button></div>
+      <p class="fb" id="fb1" aria-live="polite"></p>
+      <div class="scroll"><table id="res1"></table></div>
+    </div>
+    <div role="tabpanel" id="p2" aria-labelledby="t2" hidden>
+      <p class="count" id="cNum"></p>
+      <p class="task" id="task"></p>
+      <label class="lbl" for="q2" style="display:block;margin-top:10px">Your query</label>
+      <textarea id="q2" spellcheck="false" autocapitalize="off">SELECT * FROM films</textarea>
+      <div class="row">
+        <button class="btn go" id="run2" type="button">Run and check</button>
+        <button class="btn" id="hint" type="button">Hint</button>
+        <button class="btn" id="nextC" type="button">Next challenge</button>
+      </div>
+      <p class="fb" id="fb2" aria-live="polite"></p>
+      <div class="scroll"><table id="res2"></table></div>
+    </div>
+  </div>
+</div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Computer systems</a></p>
+<script>
+// ~ un interpretor mic de SQL: doar SELECT, FROM, WHERE cu AND/OR si ORDER BY, pe un singur tabel
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var COLS=["FilmID","Title","Genre","Year","Minutes","Score"];
+var NUM={FilmID:1,Year:1,Minutes:1,Score:1};
+var ROWS=[
+ [1,"The Glass Harbour","Drama",2019,112,7.8],[2,"Robot Picnic","Comedy",2021,94,6.9],[3,"Night of the Lanterns","Horror",2015,101,6.2],
+ [4,"Desert Signal","Sci-fi",2023,128,8.4],[5,"Paper Kingdoms","Animation",2018,88,7.5],[6,"The Last Ferry","Drama",2012,135,8.1],
+ [7,"Cosmic Bakers","Comedy",2016,99,5.8],[8,"Ice Station Delta","Sci-fi",2010,117,7.1],[9,"The Silent Orchard","Horror",2022,96,6.7],
+ [10,"Little Lighthouse","Animation",2020,81,7.9],[11,"Moon Market","Sci-fi",2017,105,6.4],[12,"Grandma's Rocket","Comedy",2024,90,7.2]
+].map(function(r){var o={};COLS.forEach(function(c,i){o[c]=r[i];});return o;});
+
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function Err(m){this.m=m;}
+
+function tokens(q){
+  var re=/\s*(?:('(?:[^']|'')*'|"[^"]*")|(\d+(?:\.\d+)?)|(<=|>=|<>|!=|=|<|>|,|\*|;)|([A-Za-z_][A-Za-z0-9_\-]*)|(\S))/g, out=[], m;
+  while((m=re.exec(q))!==null){
+    if(m[0].trim()==="") break;
+    if(m[1]) out.push({t:"str",v:m[1].slice(1,-1).replace(/''/g,"'")});
+    else if(m[2]) out.push({t:"num",v:+m[2]});
+    else if(m[3]) out.push({t:"op",v:m[3]});
+    else if(m[4]) out.push({t:"id",v:m[4],u:m[4].toUpperCase()});
+    else throw new Err("I do not understand the character "+m[5]+" .");
+  }
+  return out;
+}
+function col(name){
+  for(var i=0;i<COLS.length;i++) if(COLS[i].toUpperCase()===name.toUpperCase()) return COLS[i];
+  throw new Err("There is no column called "+name+". The columns are: "+COLS.join(", ")+".");
+}
+
+function parse(q){
+  var T=tokens(q), i=0;
+  function peek(){return T[i];}
+  function kw(w){return T[i]&&T[i].t==="id"&&T[i].u===w;}
+  function need(w,msg){if(!kw(w)) throw new Err(msg); i++;}
+  if(!T.length) throw new Err("Type a query first.");
+  need("SELECT","A query here must start with SELECT.");
+  var cols=[];
+  if(peek()&&peek().v==="*"){i++; cols=COLS.slice();}
+  else {
+    while(true){
+      if(!peek()||peek().t!=="id"||peek().u==="FROM") throw new Err("After SELECT, list the columns you want, separated by commas, or use * for all of them.");
+      cols.push(col(peek().v)); i++;
+      if(peek()&&peek().v===","){i++; continue;}
+      break;
+    }
+  }
+  need("FROM","After the columns, I expected FROM.");
+  if(!peek()||peek().t!=="id") throw new Err("After FROM, write the table name: films.");
+  if(peek().u!=="FILMS") throw new Err("There is no table called "+peek().v+". The only table here is films.");
+  i++;
+  var groups=null;
+  if(kw("WHERE")){
+    i++; groups=[[]];
+    while(true){
+      if(!peek()||peek().t!=="id") throw new Err("After WHERE, write a condition such as Year > 2015.");
+      var c=col(peek().v); i++;
+      var op;
+      if(kw("LIKE")){op="LIKE"; i++;} else if(peek()&&peek().t==="op"&&/^(<=|>=|<>|!=|=|<|>)$/.test(peek().v)){op=peek().v; i++;}
+      else throw new Err("After "+c+", I expected a comparison such as =, >, < or LIKE.");
+      var v=peek();
+      if(!v) throw new Err("The condition needs a value after "+op+".");
+      if(v.t==="id") throw new Err("Text values need quote marks, for example "+c+" = '"+v.v+"'.");
+      if(v.t!=="str"&&v.t!=="num") throw new Err("The condition needs a number or some text in quote marks after "+op+".");
+      if(NUM[c]&&v.t==="str"&&op!=="LIKE") throw new Err(c+" holds numbers, so leave out the quote marks: "+c+" "+op+" "+v.v+".");
+      groups[groups.length-1].push({c:c,op:op,v:v.v}); i++;
+      if(kw("AND")){i++; continue;}
+      if(kw("OR")){i++; groups.push([]); continue;}
+      break;
+    }
+  }
+  var order=null;
+  if(kw("ORDER")){
+    i++; need("BY","After ORDER, write BY.");
+    if(!peek()||peek().t!=="id") throw new Err("After ORDER BY, write a column name.");
+    order={c:col(peek().v),d:"ASC"}; i++;
+    if(kw("ASC")||kw("DESC")){order.d=peek().u; i++;}
+  }
+  if(peek()&&peek().v===";") i++;
+  if(i<T.length) throw new Err("I did not expect "+(T[i].v)+" there. Check the order: SELECT, FROM, WHERE, ORDER BY.");
+  return {cols:cols,groups:groups,order:order};
+}
+
+function test(row,c){
+  var a=row[c.c], b=c.v;
+  if(c.op==="LIKE"){
+    var re=new RegExp("^"+String(b).replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/%/g,".*").replace(/_/g,".")+"$","i");
+    return re.test(String(a));
+  }
+  if(typeof a==="string"){a=a.toLowerCase(); b=String(b).toLowerCase();}
+  switch(c.op){case "=":return a==b; case "<>":case "!=":return a!=b; case ">":return a>b; case "<":return a<b; case ">=":return a>=b; case "<=":return a<=b;}
+}
+function run(q){
+  var P=parse(q);
+  var rows=ROWS.filter(function(r){
+    if(!P.groups) return true;
+    return P.groups.some(function(g){return g.every(function(c){return test(r,c);});});
+  });
+  if(P.order){
+    var c=P.order.c, d=P.order.d==="DESC"?-1:1;
+    rows=rows.slice().sort(function(x,y){var a=x[c],b=y[c]; return (a<b?-1:a>b?1:0)*d;});
+  }
+  return {cols:P.cols,rows:rows.map(function(r){return P.cols.map(function(c){return r[c];});}),P:P};
+}
+function table(el,cols,rows){
+  el.innerHTML='<thead><tr>'+cols.map(function(c){return '<th scope="col">'+c+'</th>';}).join("")+'</tr></thead><tbody>'+
+    rows.map(function(r){return '<tr>'+r.map(function(v){return '<td>'+esc(v)+'</td>';}).join("")+'</tr>';}).join("")+'</tbody>';
+}
+
+// ~ constructorul scrie interogarea in caseta; daca scrii tu, nu o mai schimba pana nu atingi meniurile
+function compose(){
+  var cs=[].slice.call($("cols").querySelectorAll("input:checked")).map(function(x){return x.value;});
+  var q="SELECT "+(cs.length===COLS.length||!cs.length?"*":cs.join(", "))+"\nFROM films";
+  var wc=$("wCol").value, wv=$("wVal").value.trim();
+  if(wc&&wv!==""){
+    var op=$("wOp").value, lit=(NUM[wc]&&op!=="LIKE"&&/^-?\d+(\.\d+)?$/.test(wv))?wv:"'"+wv.replace(/'/g,"''")+"'";
+    q+="\nWHERE "+wc+" "+op+" "+lit;
+  }
+  if($("oCol").value) q+="\nORDER BY "+$("oCol").value+" "+$("oDir").value;
+  $("q1").value=q;
+  exec1();
+}
+function exec1(){
+  try{var r=run($("q1").value); table($("res1"),r.cols,r.rows);
+    $("fb1").className="fb good"; $("fb1").textContent=r.rows.length+" row"+(r.rows.length===1?"":"s")+" found.";}
+  catch(e){if(!(e instanceof Err)) throw e; $("fb1").className="fb bad"; $("fb1").textContent=e.m; $("res1").innerHTML="";}
+}
+
+var CH=[
+ {t:"Show every column for all the comedies.",a:"SELECT * FROM films WHERE Genre = 'Comedy'",h:"Use * for every column, and WHERE Genre = 'Comedy'. Text needs quote marks."},
+ {t:"Show only the Title and Year of every film.",a:"SELECT Title, Year FROM films",h:"List the two columns after SELECT, separated by a comma."},
+ {t:"Show the Title of every film with a Score above 7.5.",a:"SELECT Title FROM films WHERE Score > 7.5",h:"Above means >. Numbers do not need quote marks."},
+ {t:"Show the Title and Minutes of films shorter than 100 minutes, shortest first.",a:"SELECT Title, Minutes FROM films WHERE Minutes < 100 ORDER BY Minutes ASC",ord:1,h:"Use WHERE Minutes < 100, then ORDER BY Minutes ASC."},
+ {t:"Show the Title of every Sci-fi film made after 2015.",a:"SELECT Title FROM films WHERE Genre = 'Sci-fi' AND Year > 2015",h:"Two conditions must both be true, so join them with AND."},
+ {t:"Show the Title of every film that is a Horror or an Animation.",a:"SELECT Title FROM films WHERE Genre = 'Horror' OR Genre = 'Animation'",h:"Either condition can be true, so use OR. Write the column name again after OR."},
+ {t:"Show the Title of every film whose title starts with The.",a:"SELECT Title FROM films WHERE Title LIKE 'The%'",h:"LIKE with % matches any characters: 'The%' means starts with The."},
+ {t:"Show the Title and Score of every film, best score first.",a:"SELECT Title, Score FROM films ORDER BY Score DESC",ord:1,h:"Best first means largest first: ORDER BY Score DESC."}
+];
+var ci=0;
+function loadC(){
+  $("cNum").textContent="Challenge "+(ci+1)+" of "+CH.length;
+  $("task").textContent=CH[ci].t; $("fb2").textContent=""; $("fb2").className="fb"; $("res2").innerHTML="";
+}
+function key(r){return JSON.stringify(r);}
+function exec2(){
+  var want=run(CH[ci].a), got;
+  try{got=run($("q2").value);}catch(e){if(!(e instanceof Err)) throw e; $("fb2").className="fb bad"; $("fb2").textContent=e.m; $("res2").innerHTML=""; return;}
+  table($("res2"),got.cols,got.rows);
+  var sameCols=key(got.cols)===key(want.cols);
+  var a=got.rows.map(key), b=want.rows.map(key);
+  if(!CH[ci].ord){a.sort(); b.sort();}
+  var same=sameCols&&key(a)===key(b);
+  if(same){$("fb2").className="fb good"; $("fb2").textContent="Correct! That is exactly the right result."+(ci<CH.length-1?" Press Next challenge.":" You have done them all.");}
+  else {
+    $("fb2").className="fb bad";
+    var why=!sameCols?"The rows may be right, but the columns are not: I want "+want.cols.join(", ")+".":
+      (a.length!==b.length?"You got "+a.length+" row"+(a.length===1?"":"s")+", but the answer has "+b.length+".":(CH[ci].ord?"The right rows, but in the wrong order.":"Some of the rows are not the right ones."));
+    $("fb2").textContent="Not yet. "+why;
+  }
+}
+
+function setup(){
+  var all=ROWS.map(function(r){return COLS.map(function(c){return r[c];});});
+  table($("all"),COLS,all);
+  $("cols").innerHTML=COLS.map(function(c){return '<label><input type="checkbox" value="'+c+'" checked> '+c+'</label>';}).join("");
+  var opts='<option value="">(none)</option>'+COLS.map(function(c){return '<option>'+c+'</option>';}).join("");
+  $("wCol").innerHTML=opts; $("oCol").innerHTML=opts;
+}
+setup();
+["cols","wCol","wOp","oCol","oDir"].forEach(function(id){$(id).addEventListener("change",compose);});
+$("wVal").addEventListener("input",compose);
+$("run1").addEventListener("click",exec1);
+$("q1").addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();exec1();}});
+$("run2").addEventListener("click",exec2);
+$("q2").addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();exec2();}});
+$("hint").addEventListener("click",function(){$("fb2").className="fb"; $("fb2").textContent="Hint: "+CH[ci].h;});
+$("nextC").addEventListener("click",function(){ci=(ci+1)%CH.length; loadC();});
+
+var tabs=[$("t1"),$("t2")];
+function pick(t){tabs.forEach(function(x){var on=x===t;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1;$(x.getAttribute("aria-controls")).hidden=!on;});}
+tabs.forEach(function(t,k){
+  t.addEventListener("click",function(){pick(t);});
+  t.addEventListener("keydown",function(e){if(e.key==="ArrowRight"||e.key==="ArrowLeft"){var n=tabs[1-k];pick(n);n.focus();e.preventDefault();}});
+});
+compose(); loadC();
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

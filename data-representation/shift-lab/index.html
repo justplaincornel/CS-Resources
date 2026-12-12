@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shift Lab · Computer Science with Mr Cornel</title>
+<meta name="description" content="Shift the bits of a binary number left and right, see the number double or halve, and spot the bits that fall off the end.">
+<link rel="canonical" href="https://justplaincornel.co.uk/data-representation/shift-lab/">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../assets/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .reg{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;max-width:560px}
+.activity .reg .h{font:600 12px var(--font);color:var(--muted);text-align:center}
+.activity .bit{min-height:48px;border:1.5px solid var(--line);border-radius:6px;background:var(--surface);font:700 22px var(--mono);cursor:pointer;padding:0}
+.activity .bit.one{background:var(--head);color:var(--head-ink);border-color:var(--head)}
+.activity .bit.new{box-shadow:0 0 0 3px var(--hi)}
+.activity .drop{min-height:48px;border:2px dashed var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 20px var(--mono);color:var(--muted)}
+.activity .drop.lost{border-color:var(--bad);color:var(--bad);background:var(--bad-bg)}
+.activity .big{font:700 28px var(--mono);color:var(--head)}
+.activity .hist{font:15px var(--mono);margin:0;padding-left:20px;max-height:180px;overflow:auto}
+.activity .q{font:700 20px var(--mono)}
+@media (max-width:520px){.activity .reg{gap:3px}.activity .bit{font-size:18px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/" aria-current="page">Data representation</a></li>
+        <li><a href="../../computer-systems/">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../data-representation/">Data representation</a></p>
+<h1>Shift Lab</h1>
+<p class="lead">A binary shift moves every bit one place left or right. I made this lab so you can see why that doubles or halves the number, and what is lost when a bit falls off the end.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>Click the bits to make a number, or type a number from 0 to 255.</li>
+      <li>Press <b>Shift left</b> or <b>Shift right</b> and watch the bits move.</li>
+      <li>Read the number underneath. Did it double, halve, or go wrong?</li>
+      <li>On <b>Practise</b>, work out the answer to each shift before you check.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Shift Lab">
+<div class="app">
+  <div class="card">
+    <div class="tabs" role="tablist" aria-label="Shift Lab">
+      <button role="tab" id="tA" aria-controls="pA" aria-selected="true" type="button">Explore</button>
+      <button role="tab" id="tB" aria-controls="pB" aria-selected="false" tabindex="-1" type="button">Practise</button>
+    </div>
+    <div role="tabpanel" id="pA" aria-labelledby="tA">
+      <div class="row">
+        <label class="lbl" for="num">Number (0 to 255)</label>
+        <input id="num" type="text" inputmode="numeric" autocomplete="off" value="13" style="width:5em">
+        <label class="lbl" for="by">Shift by</label>
+        <select id="by"><option>1</option><option>2</option><option>3</option></select>
+      </div>
+      <div class="reg" id="reg" role="group" aria-label="8-bit register" style="margin-top:12px"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn go" id="left" type="button">← Shift left</button>
+        <button class="btn go" id="right" type="button">Shift right →</button>
+        <button class="btn" id="zero" type="button">Clear</button>
+      </div>
+      <p>Value: <span class="big" id="val">13</span></p>
+      <p class="fb" id="fb" aria-live="polite"></p>
+      <span class="lbl">What happened so far</span>
+      <ol class="hist" id="hist"></ol>
+    </div>
+    <div role="tabpanel" id="pB" aria-labelledby="tB" hidden>
+      <p class="rule">Shift left by 1 doubles the number. Shift right by 1 halves it, and any remainder is lost. Bits that fall off the end are gone.</p>
+      <p class="q" id="q"></p>
+      <div class="row">
+        <label class="lbl" for="ans">Answer in denary</label>
+        <input id="ans" type="text" inputmode="numeric" autocomplete="off" style="width:6em">
+        <button class="btn go" id="check" type="button">Check</button>
+        <button class="btn" id="nextQ" type="button">New question</button>
+      </div>
+      <p class="fb" id="fb2" aria-live="polite"></p>
+      <p class="note" id="sc">Correct so far: 0 of 0</p>
+    </div>
+  </div>
+</div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Data representation</a></p>
+<script>
+// ~ registrul are 8 biti; ce iese din el se pierde, ca intr-un procesor adevarat
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var PV=[128,64,32,16,8,4,2,1], v=13, fresh=[], dropL="", dropR="", Q=null, right=0, asked=0;
+function bin(n){return ("00000000"+n.toString(2)).slice(-8);}
+
+function draw(){
+  var b=bin(v), h='<span class="h">lost</span>'+PV.map(function(p){return '<span class="h">'+p+'</span>';}).join("")+'<span class="h">lost</span>';
+  h+='<div class="drop'+(dropL.indexOf("1")>=0?" lost":"")+'" aria-label="Bits lost off the left">'+(dropL||"·")+'</div>';
+  for(var i=0;i<8;i++) h+='<button type="button" class="bit'+(b[i]==="1"?" one":"")+(fresh.indexOf(i)>=0?" new":"")+'" data-i="'+i+'" aria-pressed="'+(b[i]==="1")+'" aria-label="'+PV[i]+' column">'+b[i]+'</button>';
+  h+='<div class="drop'+(dropR.indexOf("1")>=0?" lost":"")+'" aria-label="Bits lost off the right">'+(dropR||"·")+'</div>';
+  $("reg").innerHTML=h; $("val").textContent=v;
+  if(document.activeElement!==$("num")) $("num").value=v;
+}
+function log(t){var li=document.createElement("li"); li.textContent=t; $("hist").prepend(li);}
+
+function shift(dir){
+  var n=+$("by").value, b=bin(v), before=v, nb, gone;
+  if(dir==="L"){gone=b.slice(0,n); nb=b.slice(n)+"0".repeat(n); dropL=gone; dropR="";}
+  else {gone=b.slice(8-n); nb="0".repeat(n)+b.slice(0,8-n); dropR=gone; dropL="";}
+  v=parseInt(nb,2);
+  fresh=[]; for(var i=0;i<n;i++) fresh.push(dir==="L"?7-i:i);
+  draw();
+  var f=Math.pow(2,n), msg, cls="good";
+  if(dir==="L"){
+    if(before*f===v) msg="Shifted left by "+n+": "+before+" × "+f+" = "+v+". Every shift left doubles the number. New 0s came in on the right.";
+    else {cls="bad"; msg="A 1 fell off the left end! "+before+" × "+f+" should be "+(before*f)+", but that needs more than 8 bits. Only "+v+" is left. This is an overflow.";}
+  } else {
+    if(before/f===v) msg="Shifted right by "+n+": "+before+" ÷ "+f+" = "+v+". Every shift right halves the number.";
+    else {cls="bad"; msg="A 1 fell off the right end. "+before+" ÷ "+f+" = "+(before/f)+", but the part after the point is lost, so the answer is "+v+".";}
+  }
+  $("fb").className="fb "+cls; $("fb").textContent=msg;
+  log(bin(before)+" ("+before+") "+(dir==="L"?"<<":">>")+" "+n+" → "+bin(v)+" ("+v+")");
+}
+
+$("reg").addEventListener("click",function(e){
+  var b=e.target.closest("button"); if(!b) return;
+  var i=+b.getAttribute("data-i"); v^=PV[i]; fresh=[]; dropL=dropR=""; $("fb").textContent=""; $("fb").className="fb"; draw();
+  $("reg").querySelector('[data-i="'+i+'"]').focus();
+});
+$("num").addEventListener("input",function(){
+  var t=$("num").value.trim();
+  if(/^\d+$/.test(t)&&+t<=255){v=+t; fresh=[]; dropL=dropR=""; $("fb").textContent=""; $("fb").className="fb"; draw();}
+  else {$("fb").className="fb bad"; $("fb").textContent="Type a whole number from 0 to 255.";}
+});
+$("num").addEventListener("blur",function(){$("num").value=v;});
+$("left").addEventListener("click",function(){shift("L");});
+$("right").addEventListener("click",function(){shift("R");});
+$("zero").addEventListener("click",function(){v=0;fresh=[];dropL=dropR="";$("fb").textContent="";$("fb").className="fb";$("hist").innerHTML="";draw();});
+
+// ~ la exersat aleg uneori numere care pierd biti, ca sa nu fie mereu doar dublare
+function newQ(){
+  var dir=Math.random()<0.5?"L":"R", n=1+Math.floor(Math.random()*2), x;
+  if(Math.random()<0.3) x=dir==="L"?128+Math.floor(Math.random()*120):1+2*Math.floor(Math.random()*100);
+  else x=dir==="L"?1+Math.floor(Math.random()*(255>>n)):4*(1+Math.floor(Math.random()*60));
+  var ans=dir==="L"?(x<<n)&255:x>>n;
+  Q={x:x,dir:dir,n:n,ans:ans};
+  $("q").textContent=bin(x)+" ("+x+") shifted "+(dir==="L"?"left":"right")+" by "+n;
+  $("ans").value=""; $("fb2").textContent=""; $("fb2").className="fb";
+}
+function check(){
+  var t=$("ans").value.trim();
+  if(!/^\d+$/.test(t)){$("fb2").className="fb bad";$("fb2").textContent="Type a whole number.";return;}
+  asked++;
+  var ok=+t===Q.ans, lost=Q.dir==="L"?(Q.x<<Q.n)>255:(Q.x%Math.pow(2,Q.n))!==0;
+  if(ok) right++;
+  $("fb2").className="fb "+(ok?"good":"bad");
+  $("fb2").textContent=(ok?"Correct! ":"Not this time. ")+"The answer is "+bin(Q.ans)+" = "+Q.ans+"."+(lost?(Q.dir==="L"?" A 1 fell off the left, so it is not simply doubled.":" A 1 fell off the right, so the remainder is lost."):"");
+  $("sc").textContent="Correct so far: "+right+" of "+asked;
+}
+$("check").addEventListener("click",check);
+$("ans").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();check();}});
+$("nextQ").addEventListener("click",newQ);
+
+var tabs=[$("tA"),$("tB")];
+function pick(t){tabs.forEach(function(x){var on=x===t;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1;$(x.getAttribute("aria-controls")).hidden=!on;});}
+tabs.forEach(function(t,k){
+  t.addEventListener("click",function(){pick(t);});
+  t.addEventListener("keydown",function(e){if(e.key==="ArrowRight"||e.key==="ArrowLeft"){var n=tabs[1-k];pick(n);n.focus();e.preventDefault();}});
+});
+draw(); newQ();
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

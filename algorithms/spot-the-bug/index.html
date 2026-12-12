@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spot the Bug · Computer Science with Mr Cornel</title>
+<meta name="description" content="Read short Python programs, decide whether the bug is a syntax, runtime or logic error, then choose the fix.">
+<link rel="canonical" href="https://justplaincornel.co.uk/algorithms/spot-the-bug/">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../assets/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .goal{font-weight:600;margin:0}
+.activity .code{font:16px/1.5 var(--mono);background:#1F2533;border-radius:6px;padding:8px 0;margin:0;display:flex;flex-direction:column;overflow-x:auto}
+.activity .code button{all:unset;box-sizing:border-box;display:block;white-space:pre;color:#E6F0FF;padding:3px 12px;cursor:default;min-height:32px}
+.activity .code.pick button{cursor:pointer}
+.activity .code.pick button:hover{background:#2E3A50}
+.activity .code button:focus-visible{outline:3px solid #FFD166;outline-offset:-3px}
+.activity .code button span{display:inline-block;width:2em;color:#8FA0B8}
+.activity .code button.bug{background:#5A2A2A;box-shadow:inset 4px 0 0 #FF8A80}
+.activity .code button.miss{background:#3A3A2A}
+.activity .stage[aria-disabled=true]{opacity:.5}
+.activity .fixes{display:flex;flex-direction:column;gap:8px}
+.activity .fixes .btn{text-align:left;font-family:var(--mono)}
+.activity .types .btn{min-width:110px}
+.activity .kinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;font-size:15px}
+.activity .kinds div{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.activity .prog{font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/">Computer systems</a></li>
+        <li><a href="../../algorithms/" aria-current="page">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../algorithms/">Algorithms</a></p>
+<h1>Spot the Bug</h1>
+<p class="lead">Every programmer writes bugs. The skill is finding them quickly. I made these short programs, each with one bug in it, so you can practise naming the kind of error and fixing it.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>Read the program and what it is meant to do.</li>
+      <li>Decide what kind of error it is: syntax, runtime or logic.</li>
+      <li>Then click the line that holds the bug.</li>
+      <li>Finally, choose the fix that makes the program work. Press <b>Next program</b> to go on.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Spot the Bug">
+<div class="app">
+  <div class="card">
+    <span class="lbl">Three kinds of error</span>
+    <div class="kinds">
+      <div><b>Syntax error</b>: the code breaks the rules of the language, so it will not run at all.</div>
+      <div><b>Runtime error</b>: the code starts, then crashes when it reaches a line it cannot do.</div>
+      <div><b>Logic error</b>: the code runs without crashing, but gives the wrong answer.</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <span class="prog" id="prog"></span>
+      <span class="prog" id="score"></span>
+    </div>
+    <p class="goal" id="goal"></p>
+    <div class="code" id="code" role="group" aria-label="The program"></div>
+    <p class="note" id="ran"></p>
+
+    <div class="stage" id="s1">
+      <span class="lbl" id="l1">Step 1: what kind of error is it?</span>
+      <div class="opts types" role="group" aria-labelledby="l1">
+        <button class="btn" type="button" data-k="syntax">Syntax</button>
+        <button class="btn" type="button" data-k="runtime">Runtime</button>
+        <button class="btn" type="button" data-k="logic">Logic</button>
+      </div>
+    </div>
+    <div class="stage" id="s2" hidden>
+      <span class="lbl">Step 2: click the line with the bug</span>
+    </div>
+    <div class="stage" id="s3" hidden>
+      <span class="lbl" id="l3">Step 3: choose the fix</span>
+      <div class="fixes" id="fixes" role="group" aria-labelledby="l3"></div>
+    </div>
+    <p class="fb" id="fb" aria-live="polite"></p>
+    <div class="row">
+      <button class="btn go" id="next" type="button" hidden>Next program</button>
+    </div>
+  </div>
+</div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Algorithms</a></p>
+<script>
+// ~ fiecare program are exact o greseala; o gasesti in trei pasi
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var BUGS=[
+ {goal:"This program should say if you are old enough to vote.",code:['age = int(input("Age: "))','if age >= 18','    print("You can vote")'],
+  kind:"syntax",line:1,ran:"Python says: SyntaxError: expected ':'",
+  fixes:['if age >= 18:','if age => 18','if (age >= 18)'],fix:0,why:"An if line must end with a colon. Without it, Python cannot even start the program."},
+ {goal:"This program should print the numbers 1 to 10.",code:['for i in range(1, 10):','    print(i)'],
+  kind:"logic",line:0,ran:"It runs and prints 1, 2, 3 … 9. There is no 10.",
+  fixes:['for i in range(1, 11):','for i in range(0, 10):','for i in range(10):'],fix:0,why:"range stops just before the second number, so range(1, 10) ends at 9. It runs, but the answer is wrong: a logic error."},
+ {goal:"This program should print the last name in the list.",code:['names = ["Ana", "Ben", "Cy"]','print(names[3])'],
+  kind:"runtime",line:1,ran:"Python says: IndexError: list index out of range",
+  fixes:['print(names[2])','print(names(3))','print(names[3:])'],fix:0,why:"Indexes start at 0, so the three names are at 0, 1 and 2. Asking for index 3 crashes the program while it runs."},
+ {goal:"This program should say Pass for a mark of 50 or more.",code:['mark = 50','if mark > 50:','    print("Pass")','else:','    print("Fail")'],
+  kind:"logic",line:1,ran:"It runs and prints Fail, but 50 should pass.",
+  fixes:['if mark >= 50:','if mark => 50:','if mark == 50:'],fix:0,why:"> means bigger than, so 50 itself fails. The rule says 50 or more, which is >=."},
+ {goal:"This program should greet the user.",code:['name = input("Your name: ")','print("Hello, + name)'],
+  kind:"syntax",line:1,ran:"Python says: SyntaxError: unterminated string literal",
+  fixes:['print("Hello, " + name)','print(Hello, + name)','print("Hello, + name")'],fix:0,why:"The text \"Hello, was opened with a quote mark but never closed, so Python cannot read the line."},
+ {goal:"This program should show the score in a sentence.",code:['score = 10','print("Your score is " + score)'],
+  kind:"runtime",line:1,ran:"Python says: TypeError: can only concatenate str (not \"int\") to str",
+  fixes:['print("Your score is " + str(score))','print("Your score is " + int(score))','print("Your score is " - score)'],fix:0,why:"You cannot join text and a number with +. The program starts fine, then crashes on this line. str() turns the number into text first."},
+ {goal:"This program should add up the numbers in the list. The answer should be 15.",code:['total = 0','for n in [4, 5, 6]:','    total = n','print(total)'],
+  kind:"logic",line:2,ran:"It runs and prints 6.",
+  fixes:['    total = total + n','    total = 0 + n','    n = total + n'],fix:0,why:"total = n replaces the total each time, so only the last number is kept. You need to add n to the total you already have."},
+ {goal:"This program should check a password.",code:['password = input("Password: ")','if password = "cat":','    print("Welcome")'],
+  kind:"syntax",line:1,ran:"Python says: SyntaxError: invalid syntax",
+  fixes:['if password == "cat":','if password = cat:','if "cat" = password:'],fix:0,why:"One = stores a value. To compare two values you need two: ==."},
+ {goal:"This program should print the score.",code:['score = 7','print(scroe)'],
+  kind:"runtime",line:1,ran:"Python says: NameError: name 'scroe' is not defined",
+  fixes:['print(score)','print("scroe")','scroe = print(7)'],fix:0,why:"The variable name is misspelt. Python only finds out when it reaches that line, so it is a runtime error."},
+ {goal:"This program should work out the average of three test marks.",code:['a = 6','b = 8','c = 10','average = a + b + c / 3','print(average)'],
+  kind:"logic",line:3,ran:"It runs and prints 17.333…, but the average is 8.",
+  fixes:['average = (a + b + c) / 3','average = a + b + (c / 3)','average = a + b + c // 3'],fix:0,why:"Division happens before addition, so only c is divided by 3. Brackets make the addition happen first."}
+];
+var at=0, stage=1, firstTry=0, slipped=false, order=[];
+
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+function load(){
+  var B=BUGS[at]; stage=1; slipped=false;
+  $("prog").textContent="Program "+(at+1)+" of "+BUGS.length;
+  $("score").textContent="Right first time: "+firstTry;
+  $("goal").textContent=B.goal; $("ran").textContent="";
+  $("code").className="code";
+  $("code").innerHTML=B.code.map(function(l,i){return '<button type="button" data-i="'+i+'" tabindex="-1" aria-label="Line '+(i+1)+': '+l.replace(/"/g,"&quot;")+'"><span>'+(i+1)+'</span>'+l.replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</button>';}).join("");
+  // ~ amestec variantele de reparare ca raspunsul bun sa nu fie mereu primul
+  order=shuffle(B.fixes.map(function(_,i){return i;}));
+  $("fixes").innerHTML=order.map(function(i){return '<button class="btn" type="button" data-f="'+i+'">'+B.fixes[i].replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</button>';}).join("");
+  $("s2").hidden=true; $("s3").hidden=true; $("next").hidden=true;
+  document.querySelectorAll("[data-k]").forEach(function(b){b.setAttribute("aria-pressed","false");});
+  $("fb").textContent=""; $("fb").className="fb";
+}
+
+function say(cls,t){$("fb").className="fb"+(cls?" "+cls:""); $("fb").textContent=t;}
+
+document.querySelectorAll("[data-k]").forEach(function(b){
+  b.addEventListener("click",function(){
+    if(stage!==1) return;
+    var B=BUGS[at], k=b.getAttribute("data-k");
+    if(k===B.kind){
+      b.setAttribute("aria-pressed","true");
+      stage=2; $("s2").hidden=false; $("ran").textContent=B.ran;
+      $("code").className="code pick";
+      $("code").querySelectorAll("button").forEach(function(x){x.tabIndex=0;});
+      say("good","Yes, it is a "+k+" error. Now click the line that holds the bug.");
+    } else {
+      slipped=true;
+      var hint={syntax:"Would Python refuse to start this program at all? Look for broken rules: colons, quote marks, brackets, = and ==.",
+                runtime:"Would the program start, then crash on one line? Think about indexes, missing variables, dividing by zero, or mixing text and numbers.",
+                logic:"Would it run without crashing, but give the wrong answer? Work out what it really prints."};
+      say("bad","Not quite. "+hint[B.kind]);
+    }
+  });
+});
+
+$("code").addEventListener("click",function(e){
+  var b=e.target.closest("button"); if(!b||stage!==2) return;
+  var B=BUGS[at], i=+b.getAttribute("data-i");
+  if(i===B.line){
+    b.classList.add("bug"); stage=3; $("s3").hidden=false;
+    $("code").className="code";
+    $("code").querySelectorAll("button").forEach(function(x){x.tabIndex=-1;});
+    say("good","Yes, line "+(i+1)+". Now choose the fix.");
+    $("fixes").querySelector("button").focus();
+  } else {
+    slipped=true; b.classList.add("miss");
+    say("bad","Line "+(i+1)+" is fine. Look again at what the program does differently from the goal.");
+  }
+});
+
+$("fixes").addEventListener("click",function(e){
+  var b=e.target.closest("button"); if(!b||stage!==3) return;
+  var B=BUGS[at], f=+b.getAttribute("data-f");
+  if(f===B.fix){
+    stage=4; if(!slipped) firstTry++;
+    $("score").textContent="Right first time: "+firstTry;
+    $("code").querySelectorAll("button")[B.line].innerHTML='<span>'+(B.line+1)+'</span>'+B.fixes[B.fix].replace(/&/g,"&amp;").replace(/</g,"&lt;");
+    $("code").querySelectorAll("button")[B.line].className="";
+    say("good","Fixed! "+B.why);
+    $("next").hidden=false; $("next").textContent=at<BUGS.length-1?"Next program":"Start again";
+    $("next").focus();
+  } else {
+    slipped=true; say("bad","That would not work. Read it carefully: what would Python do with it?");
+  }
+});
+
+$("next").addEventListener("click",function(){
+  if(at<BUGS.length-1) at++; else {at=0; firstTry=0;}
+  load();
+  document.querySelector('[data-k="syntax"]').focus();
+});
+load();
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

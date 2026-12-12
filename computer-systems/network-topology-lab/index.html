@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network Topology Lab · Computer Science with Mr Cornel</title>
+<meta name="description" content="Build star, bus and mesh networks, break a cable or a device, and see which computers can still talk to each other.">
+<link rel="canonical" href="https://justplaincornel.co.uk/computer-systems/network-topology-lab/">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../assets/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .net{width:100%;max-width:560px;height:auto;display:block;margin:0 auto;background:var(--bg);border:1px solid var(--line);border-radius:6px;touch-action:manipulation}
+.activity .net [role=button]{cursor:pointer}
+.activity .net [role=button]:focus{outline:none}
+.activity .net [role=button]:focus-visible .vis{stroke:var(--focus)!important;stroke-width:5}
+.activity .net [role=button]:focus-visible rect{stroke:var(--focus);stroke-width:4}
+.activity .net .hit{stroke:transparent;stroke-width:18}
+.activity .net .vis{stroke:#3D5A80;stroke-width:4;stroke-linecap:round}
+.activity .net .bus .vis{stroke-width:7}
+.activity .net .broken .vis{stroke:var(--bad);stroke-dasharray:6 6}
+.activity .net .path .vis{stroke:var(--accent);stroke-width:7}
+.activity .net rect{fill:#fff;stroke:#3D5A80;stroke-width:2.5}
+.activity .net .sw rect{fill:#DCE6F2}
+.activity .net .broken rect{fill:var(--bad-bg);stroke:var(--bad)}
+.activity .net .path rect{stroke:var(--accent);stroke-width:4}
+.activity .net text{font:700 15px var(--font);fill:var(--ink);pointer-events:none}
+.activity .net .term{fill:#55626F}
+.activity .net .x{stroke:var(--bad);stroke-width:4;pointer-events:none}
+.activity .reach td,.activity .reach th{padding:4px 8px;font-size:15px}
+.activity .reach td.yes{background:var(--good-bg);color:var(--good);font-weight:700}
+.activity .reach td.nope{background:var(--bad-bg);color:var(--bad);font-weight:700}
+.activity .reach td.self{background:var(--bg)}
+.activity .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.activity .stats{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px}
+.activity .stats b{color:var(--head)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/" aria-current="page">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../computer-systems/">Computer systems</a></p>
+<h1>Network Topology Lab</h1>
+<p class="lead">The way devices are joined together is called a network topology. I made this lab so you can break things on purpose and see which designs keep working.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>Choose a topology: star, bus or mesh.</li>
+      <li>Click a cable or a device to break it. Click it again to fix it.</li>
+      <li>Choose two computers and press <b>Send a message</b> to see the path it takes.</li>
+      <li>Read the table: it shows who can still reach whom.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Network Topology Lab">
+<div class="app">
+  <div class="card">
+    <span class="lbl" id="topLbl">Topology</span>
+    <div class="opts" role="group" aria-labelledby="topLbl">
+      <button class="btn" type="button" data-t="star" aria-pressed="true">Star</button>
+      <button class="btn" type="button" data-t="bus" aria-pressed="false">Bus</button>
+      <button class="btn" type="button" data-t="mesh" aria-pressed="false">Mesh</button>
+    </div>
+    <p class="rule" id="about"></p>
+  </div>
+  <div class="card">
+    <svg class="net" id="net" viewBox="0 0 400 300" role="group" aria-label="Network diagram. Each cable and device is a button that breaks or fixes it."></svg>
+    <div class="stats">
+      <span>Cables: <b id="nCables">0</b></span>
+      <span>Broken parts: <b id="nBroken">0</b></span>
+      <span>Pairs that can talk: <b id="nPairs">0</b></span>
+    </div>
+    <div class="row">
+      <button class="btn" id="fixAll" type="button">Fix everything</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row">
+      <label class="lbl" for="from">From</label>
+      <select id="from"></select>
+      <label class="lbl" for="to">To</label>
+      <select id="to"></select>
+      <button class="btn go" id="send" type="button">Send a message</button>
+    </div>
+    <p class="fb" id="fb" aria-live="polite"></p>
+  </div>
+  <div class="card">
+    <span class="lbl">Who can reach whom</span>
+    <div class="scroll"><table class="reach" id="reach"></table></div>
+  </div>
+</div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Computer systems</a></p>
+<script>
+// ~ fiecare retea are noduri si cabluri; caut drumul cu o cautare in latime
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var NS="http://www.w3.org/2000/svg";
+var T=null, kind="star", broken={}, path=null;
+
+var ABOUT={
+  star:"In a star, every computer has its own cable to a central switch. If one cable breaks, only that computer is cut off. If the switch fails, nobody can talk.",
+  bus:"In a bus, every computer joins one shared main cable, called the backbone. It needs little cable, but if the backbone breaks, the whole network stops working. Try it.",
+  mesh:"In a full mesh, every computer is joined to every other one. Data can take another route when a cable breaks, but it needs a lot of cable."
+};
+
+function build(k){
+  var nodes=[], edges=[], i, n, a;
+  if(k==="star"){
+    nodes.push({id:"S",x:200,y:150,sw:1,name:"Switch"});
+    n=6; for(i=0;i<n;i++){a=-Math.PI/2+i*2*Math.PI/n; nodes.push({id:"ABCDEF"[i],x:200+125*Math.cos(a),y:150+112*Math.sin(a),pc:1});}
+    for(i=0;i<n;i++) edges.push({a:"S",b:"ABCDEF"[i]});
+  } else if(k==="bus"){
+    n=6;
+    for(i=0;i<n;i++){
+      var x=60+i*56;
+      nodes.push({id:"t"+i,x:x,y:150,tap:1});
+      nodes.push({id:"ABCDEF"[i],x:x,y:i%2?240:60,pc:1});
+      edges.push({a:"t"+i,b:"ABCDEF"[i]});
+      if(i) edges.push({a:"t"+(i-1),b:"t"+i,bb:1});
+    }
+  } else {
+    n=5; for(i=0;i<n;i++){a=-Math.PI/2+i*2*Math.PI/n; nodes.push({id:"ABCDE"[i],x:200+120*Math.cos(a),y:155+115*Math.sin(a),pc:1});}
+    for(i=0;i<n;i++) for(var j=i+1;j<n;j++) edges.push({a:"ABCDE"[i],b:"ABCDE"[j]});
+  }
+  edges.forEach(function(e){e.id=e.a+"-"+e.b;});
+  return {nodes:nodes,edges:edges};
+}
+function node(id){for(var i=0;i<T.nodes.length;i++) if(T.nodes[i].id===id) return T.nodes[i];}
+function pcs(){return T.nodes.filter(function(n){return n.pc;});}
+function label(n){return n.sw?"the switch":"computer "+n.id;}
+function elabel(e){
+  if(e.bb) return "backbone section "+(+e.a.slice(1)+1);
+  var A=node(e.a),B=node(e.b);
+  if(A.tap) return "the cable from computer "+B.id+" to the backbone";
+  return "the cable between "+label(A)+" and "+label(B);
+}
+
+// ~ cautarea in latime: gaseste cel mai scurt drum pe care nimic nu e stricat
+function route(from,to){
+  if(broken[from]||broken[to]) return null;
+  if(kind==="bus"&&T.edges.some(function(e){return e.bb&&broken[e.id];})) return null;
+  var prev={}, q=[from], seen={}; seen[from]=1;
+  while(q.length){
+    var u=q.shift();
+    if(u===to) break;
+    T.edges.forEach(function(e){
+      if(broken[e.id]) return;
+      var v=e.a===u?e.b:e.b===u?e.a:null;
+      if(!v||seen[v]||broken[v]) return;
+      var nv=node(v);
+      // ~ in stea calculatoarele nu trimit mai departe datele altora; doar switch-ul face asta
+      if(kind==="star"&&nv.pc&&v!==to) return;
+      seen[v]=1; prev[v]={u:u,e:e.id}; q.push(v);
+    });
+  }
+  if(!seen[to]) return null;
+  var p={nodes:[to],edges:[]}, c=to;
+  while(c!==from){p.edges.push(prev[c].e); c=prev[c].u; p.nodes.push(c);}
+  p.nodes.reverse(); return p;
+}
+
+function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs) e.setAttribute(k,attrs[k]);if(parent) parent.appendChild(e);return e;}
+
+function draw(){
+  var svg=$("net"); svg.innerHTML="";
+  if(kind==="bus"){
+    el("rect",{x:22,y:140,width:10,height:20,class:"term"},svg);
+    el("rect",{x:368,y:140,width:10,height:20,class:"term"},svg);
+    var l1=el("line",{x1:32,y1:150,x2:60,y2:150,class:"vis"},el("g",{class:"bus"},svg));
+    var l2=el("line",{x1:340,y1:150,x2:368,y2:150,class:"vis"},el("g",{class:"bus"},svg));
+  }
+  T.edges.forEach(function(e){
+    var A=node(e.a),B=node(e.b), on=path&&path.edges.indexOf(e.id)>=0;
+    var g=el("g",{role:"button",tabindex:"0","data-id":e.id,class:(e.bb?"bus ":"")+(broken[e.id]?"broken":"")+(on?" path":""),
+      "aria-label":elabel(e)+", "+(broken[e.id]?"broken":"working"),"aria-pressed":broken[e.id]?"true":"false"},svg);
+    el("line",{x1:A.x,y1:A.y,x2:B.x,y2:B.y,class:"hit"},g);
+    el("line",{x1:A.x,y1:A.y,x2:B.x,y2:B.y,class:"vis"},g);
+    if(broken[e.id]){var mx=(A.x+B.x)/2,my=(A.y+B.y)/2;el("path",{d:"M"+(mx-7)+" "+(my-7)+"l14 14M"+(mx+7)+" "+(my-7)+"l-14 14",class:"x"},g);}
+  });
+  T.nodes.forEach(function(n){
+    if(n.tap){el("circle",{cx:n.x,cy:n.y,r:5,fill:"#3D5A80"},svg);return;}
+    var on=path&&path.nodes.indexOf(n.id)>=0;
+    var g=el("g",{role:"button",tabindex:"0","data-id":n.id,class:(n.sw?"sw ":"")+(broken[n.id]?"broken":"")+(on?" path":""),
+      "aria-label":label(n)+", "+(broken[n.id]?"broken":"working"),"aria-pressed":broken[n.id]?"true":"false"},svg);
+    var w=n.sw?78:40;
+    el("rect",{x:n.x-w/2,y:n.y-18,width:w,height:36,rx:6},g);
+    var t=el("text",{x:n.x,y:n.y+5,"text-anchor":"middle"},g); t.textContent=n.sw?"Switch":n.id;
+    if(broken[n.id]) el("path",{d:"M"+(n.x-12)+" "+(n.y-12)+"l24 24M"+(n.x+12)+" "+(n.y-12)+"l-24 24",class:"x"},g);
+  });
+  stats();
+}
+
+function stats(){
+  var P=pcs(), pairs=0, h='<thead><tr><th scope="col"></th>'+P.map(function(p){return '<th scope="col">'+p.id+'</th>';}).join("")+'</tr></thead><tbody>';
+  P.forEach(function(a){
+    h+='<tr><th scope="row">'+a.id+'</th>';
+    P.forEach(function(b){
+      if(a===b){h+='<td class="self">·</td>';return;}
+      var ok=!!route(a.id,b.id); if(ok&&a.id<b.id) pairs++;
+      h+='<td class="'+(ok?"yes":"nope")+'">'+(ok?"✓":"✗")+'<span class="sr">'+(ok?" can reach ":" cannot reach ")+b.id+'</span></td>';
+    });
+    h+='</tr>';
+  });
+  $("reach").innerHTML=h+'</tbody>';
+  $("nCables").textContent=(kind==="bus"?"1 backbone in "+(P.length-1)+" sections, plus "+P.length+" short drop cables":T.edges.length);
+  $("nBroken").textContent=Object.keys(broken).length;
+  $("nPairs").textContent=pairs+" of "+(P.length*(P.length-1)/2);
+}
+
+function toggle(id){
+  if(broken[id]) delete broken[id]; else broken[id]=1;
+  path=null; $("fb").textContent=""; $("fb").className="fb"; draw();
+  var again=$("net").querySelector('[data-id="'+id+'"]'); if(again) again.focus();
+}
+$("net").addEventListener("click",function(e){var g=e.target.closest("[role=button]"); if(g) toggle(g.getAttribute("data-id"));});
+$("net").addEventListener("keydown",function(e){
+  if(e.key!=="Enter"&&e.key!==" ") return;
+  var g=e.target.closest("[role=button]"); if(!g) return;
+  e.preventDefault(); toggle(g.getAttribute("data-id"));
+});
+
+function setKind(k){
+  kind=k; T=build(k); broken={}; path=null;
+  $("about").textContent=ABOUT[k];
+  var opts=pcs().map(function(p){return '<option value="'+p.id+'">Computer '+p.id+'</option>';}).join("");
+  $("from").innerHTML=opts; $("to").innerHTML=opts; $("to").selectedIndex=Math.floor(pcs().length/2);
+  $("fb").textContent=""; $("fb").className="fb";
+  draw();
+}
+document.querySelectorAll("[data-t]").forEach(function(b){
+  b.addEventListener("click",function(){
+    document.querySelectorAll("[data-t]").forEach(function(x){x.setAttribute("aria-pressed",x===b);});
+    setKind(b.getAttribute("data-t"));
+  });
+});
+
+$("send").addEventListener("click",function(){
+  var f=$("from").value,t=$("to").value;
+  if(f===t){$("fb").className="fb";$("fb").textContent="Choose two different computers.";return;}
+  path=route(f,t); draw();
+  if(path){
+    var names=path.nodes.filter(function(id){return !node(id).tap;}).map(function(id){return node(id).sw?"Switch":id;});
+    $("fb").className="fb good";
+    $("fb").textContent="Delivered: "+(kind==="bus"?f+" → backbone → "+t:names.join(" → "))+"."+(kind==="mesh"&&path.edges.length>1?" The direct cable was broken, so the message took another route.":"");
+  } else {
+    $("fb").className="fb bad";
+    var why;
+    if(broken[f]||broken[t]) why="One of those computers is broken.";
+    else if(kind==="star"&&broken.S) why="The switch is broken, so no computer can talk to any other.";
+    else if(kind==="bus"&&T.edges.some(function(e){return e.bb&&broken[e.id];})) why="The backbone is broken, so the whole bus network is down. Every message has to use the backbone.";
+    else why="Every possible route goes through something broken.";
+    $("fb").textContent="Not delivered. "+why;
+  }
+});
+$("fixAll").addEventListener("click",function(){broken={};path=null;$("fb").textContent="";$("fb").className="fb";draw();});
+setKind("star");
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>
