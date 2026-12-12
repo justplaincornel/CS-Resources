@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hex Converter · Computer Science with Mr Cornel</title>
+<meta name="description" content="Convert between binary, hexadecimal and denary with the nibble method, then race the clock.">
+<link rel="canonical" href="https://justplaincornel.co.uk/data-representation/hex-converter/">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../assets/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .conv{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.activity .conv label{display:flex;flex-direction:column;gap:4px;font-weight:600}
+.activity .conv input{font-family:var(--mono);width:100%}
+.activity .nibs{display:flex;flex-wrap:wrap;gap:10px}
+.activity .nib{border:1.5px solid var(--line);border-radius:6px;background:var(--bg);padding:8px 10px;text-align:center;min-width:92px}
+.activity .nib .b{font:700 18px var(--mono);letter-spacing:.08em}
+.activity .nib .pv{font:11px var(--mono);color:var(--muted)}
+.activity .nib .h{font:700 26px var(--mono);color:var(--head)}
+.activity .ref{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;font:14px var(--mono)}
+@media (max-width:560px){.activity .ref{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.activity .ref span{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:4px;text-align:center}
+.activity .ref b{color:var(--head)}
+.activity .sum{font:16px var(--mono);overflow-wrap:anywhere;margin:0}
+.activity .q{font:700 26px var(--mono);margin:0}
+.activity .clock{font:700 34px var(--mono);color:var(--head)}
+.activity .big{font-size:22px;font-weight:700}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/" aria-current="page">Data representation</a></li>
+        <li><a href="../../computer-systems/">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../data-representation/">Data representation</a></p>
+<h1>Hex Converter</h1>
+<p class="lead">Hexadecimal is a short way to write binary: every hex digit stands for exactly 4 bits. I made this converter so you can see the nibble method step by step, then test your speed.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>On <b>Convert</b>, type a number in any box: denary, binary or hex. The other two update.</li>
+      <li>Read the steps underneath: each group of 4 bits becomes one hex digit.</li>
+      <li>On <b>Race</b>, press <b>Start</b> and answer as many as you can in 60 seconds.</li>
+      <li>Try to beat your own score. Nothing is saved, so write it down!</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Hex Converter">
+<div class="app">
+  <div class="card">
+    <div class="tabs" role="tablist" aria-label="Hex Converter">
+      <button role="tab" id="t1" aria-controls="p1" aria-selected="true" type="button">Convert</button>
+      <button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1" type="button">Race</button>
+    </div>
+    <div role="tabpanel" id="p1" aria-labelledby="t1">
+      <div class="conv">
+        <label for="den">Denary (0 to 65535)<input id="den" type="text" inputmode="numeric" autocomplete="off" value="181"></label>
+        <label for="bin">Binary (up to 16 bits)<input id="bin" type="text" inputmode="numeric" autocomplete="off" spellcheck="false"></label>
+        <label for="hex">Hexadecimal (up to 4 digits)<input id="hex" type="text" autocomplete="off" spellcheck="false" autocapitalize="characters"></label>
+      </div>
+      <p class="fb" id="cfb" aria-live="polite"></p>
+      <span class="lbl">Step 1: split the binary into groups of 4 bits (nibbles), from the right</span>
+      <div class="nibs" id="nibs"></div>
+      <span class="lbl">Step 2: from hex back to denary</span>
+      <p class="sum" id="sum"></p>
+      <span class="lbl">The 16 hex digits</span>
+      <div class="ref" id="ref"></div>
+    </div>
+    <div role="tabpanel" id="p2" aria-labelledby="t2" hidden>
+      <div class="row">
+        <span class="clock" id="clock">60</span><span>seconds</span>
+        <span class="big">Score: <span id="rScore">0</span></span>
+        <button class="btn go" id="start" type="button">Start</button>
+      </div>
+      <p class="q" id="rq">Press Start when you are ready.</p>
+      <div class="row">
+        <label class="lbl" for="ra">Answer</label>
+        <input id="ra" type="text" autocomplete="off" spellcheck="false" autocapitalize="characters" style="width:10em;font-family:var(--mono)" disabled>
+        <button class="btn" id="rgo" type="button" disabled>Submit</button>
+        <button class="btn" id="rskip" type="button" disabled>Skip</button>
+      </div>
+      <p class="fb" id="rfb" aria-live="polite"></p>
+      <p class="note">Type hex answers with or without capitals. For binary answers, type all 8 bits.</p>
+    </div>
+  </div>
+</div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Data representation</a></p>
+<script>
+// ~ tin valoarea ca numar si refac celelalte doua casete de fiecare data cand scrii intr-una
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var HEX="0123456789ABCDEF";
+
+$("ref").innerHTML=HEX.split("").map(function(h,i){return '<span><b>'+h+'</b> '+("000"+i.toString(2)).slice(-4)+(i>9?' ('+i+')':'')+'</span>';}).join("");
+
+function show(n,from){
+  if(from!=="den") $("den").value=n;
+  var b=n.toString(2), pad=Math.max(4,Math.ceil(b.length/4)*4); b=("0000000000000000"+b).slice(-pad);
+  if(from!=="bin") $("bin").value=b;
+  var h=n.toString(16).toUpperCase();
+  if(from!=="hex") $("hex").value=h;
+  var groups=b.match(/.{4}/g);
+  $("nibs").innerHTML=groups.map(function(g){var v=parseInt(g,2); return '<div class="nib"><div class="pv">8 4 2 1</div><div class="b">'+g+'</div><div class="pv">= '+v+'</div><div class="h">'+HEX[v]+'</div></div>';}).join("");
+  var hd=h.split(""), L=hd.length;
+  $("sum").textContent=hd.map(function(d,i){var p=Math.pow(16,L-1-i); return d+" × "+p+(HEX.indexOf(d)>9?" ("+HEX.indexOf(d)+" × "+p+")":"");}).join(" + ")+" = "+n;
+  $("cfb").textContent=""; $("cfb").className="fb";
+}
+function err(t){$("cfb").className="fb bad"; $("cfb").textContent=t;}
+$("den").addEventListener("input",function(){var t=$("den").value.trim(); if(/^\d+$/.test(t)&&+t<=65535) show(+t,"den"); else err("Type a whole number from 0 to 65535.");});
+$("bin").addEventListener("input",function(){var t=$("bin").value.replace(/\s/g,""); if(/^[01]{1,16}$/.test(t)) show(parseInt(t,2),"bin"); else err("Binary uses only 0 and 1, up to 16 bits.");});
+$("hex").addEventListener("input",function(){var t=$("hex").value.trim().toUpperCase(); if(/^[0-9A-F]{1,4}$/.test(t)) show(parseInt(t,16),"hex"); else err("Hex uses 0 to 9 and A to F, up to 4 digits.");});
+["den","bin","hex"].forEach(function(id){$(id).addEventListener("blur",function(){var n=+$("den").value; if(/^\d+$/.test($("den").value)&&n<=65535) show(n,"");});});
+
+// ~ cursa: 60 de secunde, patru feluri de intrebari amestecate
+var timer=null, left=60, score=0, Q=null;
+function rnd(n){return Math.floor(Math.random()*n);}
+function bin8(n){return ("00000000"+n.toString(2)).slice(-8);}
+function newQ(){
+  var n=rnd(256), k=rnd(4);
+  if(k===0) Q={q:"Hex "+n.toString(16).toUpperCase()+" in denary?",a:String(n),norm:function(s){return String(parseInt(s,10));}};
+  else if(k===1) Q={q:"Denary "+n+" in hex?",a:n.toString(16).toUpperCase(),norm:function(s){return s.toUpperCase().replace(/^0+(?=.)/,"");}};
+  else if(k===2) Q={q:"Binary "+bin8(n)+" in hex?",a:n.toString(16).toUpperCase(),norm:function(s){return s.toUpperCase().replace(/^0+(?=.)/,"");}};
+  else Q={q:"Hex "+n.toString(16).toUpperCase().padStart(2,"0")+" in binary (8 bits)?",a:bin8(n),norm:function(s){return s.replace(/\s/g,"");}};
+  $("rq").textContent=Q.q; $("ra").value="";
+}
+function submit(){
+  if(!timer) return;
+  var t=$("ra").value.trim(); if(!t) return;
+  if(Q.norm(t)===Q.a){score++; $("rfb").className="fb good"; $("rfb").textContent="Correct!";}
+  else {$("rfb").className="fb bad"; $("rfb").textContent="The answer was "+Q.a+".";}
+  $("rScore").textContent=score; newQ(); $("ra").focus();
+}
+function end(){
+  clearInterval(timer); timer=null;
+  ["ra","rgo","rskip"].forEach(function(id){$(id).disabled=true;});
+  $("start").disabled=false; $("start").textContent="Play again";
+  $("rq").textContent="Time is up!";
+  $("rfb").className="fb good"; $("rfb").textContent="You scored "+score+" in 60 seconds. Can you beat it?";
+  $("start").focus();
+}
+$("start").addEventListener("click",function(){
+  score=0; left=60; $("rScore").textContent=0; $("clock").textContent=60;
+  ["ra","rgo","rskip"].forEach(function(id){$(id).disabled=false;});
+  $("start").disabled=true; $("rfb").textContent=""; $("rfb").className="fb";
+  newQ(); $("ra").focus();
+  timer=setInterval(function(){left--; $("clock").textContent=left; if(left<=0) end();},1000);
+});
+$("rgo").addEventListener("click",submit);
+$("rskip").addEventListener("click",function(){if(!timer) return; $("rfb").className="fb"; $("rfb").textContent="Skipped. The answer was "+Q.a+"."; newQ(); $("ra").focus();});
+$("ra").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault(); submit();}});
+
+var tabs=[$("t1"),$("t2")];
+function pick(t){tabs.forEach(function(x){var on=x===t;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1;$(x.getAttribute("aria-controls")).hidden=!on;});}
+tabs.forEach(function(t,k){
+  t.addEventListener("click",function(){pick(t);});
+  t.addEventListener("keydown",function(e){if(e.key==="ArrowRight"||e.key==="ArrowLeft"){var n=tabs[1-k];pick(n);n.focus();e.preventDefault();}});
+});
+show(181,"");
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

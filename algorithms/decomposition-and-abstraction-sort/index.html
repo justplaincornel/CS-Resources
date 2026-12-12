@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decomposition and Abstraction Sort · Computer Science with Mr Cornel</title>
+<meta name="description" content="Break big problems into smaller parts, and decide which details matter and which you can leave out.">
+<link rel="canonical" href="https://justplaincornel.co.uk/algorithms/decomposition-and-abstraction-sort/">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../assets/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .items{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.activity .items li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+@media (max-width:560px){.activity .items li{grid-template-columns:1fr}}
+.activity .items select{font-size:16px;font-weight:600}
+.activity .items li.ok{border-color:var(--good);background:var(--good-bg)}
+.activity .items li.no{border-color:var(--bad);background:var(--bad-bg)}
+.activity .items .why{grid-column:1 / -1;font-size:14px;color:var(--ink);margin:0}
+.activity .parts{display:flex;flex-wrap:wrap;gap:8px}
+.activity .parts span{background:var(--head);color:var(--head-ink);border-radius:6px;padding:6px 12px;font-weight:600}
+.activity .def{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;font-size:15px}
+.activity .def div{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/">Computer systems</a></li>
+        <li><a href="../../algorithms/" aria-current="page">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../algorithms/">Algorithms</a></p>
+<h1>Decomposition and Abstraction Sort</h1>
+<p class="lead">Before you write any code, you need to think about the problem. I made this sort so you can practise two key skills: breaking a problem into parts, and ignoring the details that do not matter.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>Choose a problem.</li>
+      <li>On <b>Decompose</b>, put each small task into the right part of the problem.</li>
+      <li>On <b>Abstract</b>, decide whether each detail is needed or can be left out.</li>
+      <li>Press <b>Check</b> and read why each answer is right.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Decomposition and Abstraction Sort">
+<div class="app">
+  <div class="card">
+    <div class="def">
+      <div><b>Decomposition</b> means breaking a big problem into smaller parts that are easier to solve one at a time.</div>
+      <div><b>Abstraction</b> means keeping only the details that matter for the problem, and leaving the rest out.</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row">
+      <label class="lbl" for="prob">Problem</label>
+      <select id="prob">
+        <option value="0">A quiz game</option>
+        <option value="1">A train journey planner</option>
+        <option value="2">An online shop checkout</option>
+      </select>
+    </div>
+    <p id="brief" style="margin:0"></p>
+  </div>
+  <div class="card">
+    <div class="tabs" role="tablist" aria-label="Decomposition and Abstraction Sort">
+      <button role="tab" id="t1" aria-controls="p1" aria-selected="true" type="button">Decompose</button>
+      <button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1" type="button">Abstract</button>
+    </div>
+    <div role="tabpanel" id="p1" aria-labelledby="t1">
+      <p>I have broken the problem into these parts. Put each small task into the part it belongs to.</p>
+      <div class="parts" id="parts"></div>
+      <ul class="items" id="tasks" style="margin-top:10px"></ul>
+      <div class="row" style="margin-top:10px"><button class="btn go" id="c1" type="button">Check</button></div>
+      <p class="fb" id="f1" aria-live="polite"></p>
+    </div>
+    <div role="tabpanel" id="p2" aria-labelledby="t2" hidden>
+      <p>Which details does the program really need? Leave out everything else.</p>
+      <ul class="items" id="details"></ul>
+      <div class="row" style="margin-top:10px"><button class="btn go" id="c2" type="button">Check</button></div>
+      <p class="fb" id="f2" aria-live="polite"></p>
+    </div>
+  </div>
+</div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Algorithms</a></p>
+<script>
+// ~ fiecare problema are parti, sarcini mici si detalii; elevul le sorteaza cu meniuri
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var P=[
+ {brief:"Make a quiz game: the player answers multiple-choice questions, scores points, and sees the best scores at the end.",
+  parts:["Questions","Playing a round","Scores"],
+  tasks:[["Store each question with its four answers and the right one",0,"The game needs a bank of questions before anything else can happen."],
+         ["Let a player add a new question",0,"This changes the question bank, so it belongs with the questions."],
+         ["Pick the next question at random",1,"Choosing what to ask happens while a round is being played."],
+         ["Show the question and the four answer buttons",1,"This is what the player sees during a round."],
+         ["Check whether the chosen answer is right",1,"Checking happens straight after the player answers, in the round."],
+         ["Add 10 points for a right answer",2,"This changes the score."],
+         ["Show the top five scores at the end",2,"This is about keeping and showing scores."]],
+  details:[["The text of each question",1,"Without it there is no quiz."],
+           ["Which answer is the right one",1,"The game cannot check answers without it."],
+           ["The player's score so far",1,"Needed to show the score and the top five."],
+           ["The colour of the player's T-shirt",0,"It has nothing to do with answering questions."],
+           ["The number of the current question",1,"The game needs it to know when the quiz ends."],
+           ["The day each question was written",0,"Interesting, but the game never uses it."],
+           ["The player's favourite food",0,"The quiz works the same without it."]]},
+ {brief:"Make a train journey planner: the user chooses two stations, and the app shows the quickest route and how long it takes.",
+  parts:["The map data","Finding the route","Talking to the user"],
+  tasks:[["Store which stations are joined to each other",0,"This is the network the route is planned on."],
+         ["Store how many minutes each trip between two stations takes",0,"Times are part of the map data."],
+         ["Find the quickest route between two stations",1,"This is the main algorithm."],
+         ["Count how many times the route changes line",1,"Worked out from the route that was found."],
+         ["Ask the user for the start and end stations",2,"Input from the user."],
+         ["Show the route as a list of stops",2,"Output to the user."],
+         ["Show the total time of the journey",2,"Output to the user."]],
+  details:[["The names of the stations",1,"The user chooses stations by name."],
+           ["Which stations are joined",1,"Without this, no route can be found."],
+           ["The minutes between stations",1,"Needed to find the quickest route."],
+           ["The exact shape of the tunnels",0,"A route map leaves this out: only the order of stations matters."],
+           ["The real distance in metres between stations",0,"The planner cares about time, not distance."],
+           ["The colour of the seats on each train",0,"It does not change the route."],
+           ["Which line each station is on",1,"Needed to count the changes of line."]]},
+ {brief:"Make the checkout for an online shop: the shopper fills a basket, pays, and chooses delivery.",
+  parts:["The basket","Payment","Delivery"],
+  tasks:[["Add an item to the basket",0,"Changes what is in the basket."],
+         ["Remove an item from the basket",0,"Changes what is in the basket."],
+         ["Work out the total price of the basket",0,"Calculated from the items in the basket."],
+         ["Send the card details over a secure connection",1,"Part of taking the payment safely."],
+         ["Check that the bank accepted the payment",1,"The order should only go ahead once it is paid."],
+         ["Let the shopper choose a delivery day",2,"About getting the parcel to the shopper."],
+         ["Send a message when the parcel is on its way",2,"About the delivery."]],
+  details:[["The price of each item",1,"Needed for the total."],
+           ["How many of each item",1,"Needed for the total."],
+           ["The delivery address",1,"The parcel cannot arrive without it."],
+           ["The name of each item",1,"The shopper needs to see what they are buying."],
+           ["The music the shopper is listening to",0,"The checkout has no use for it."],
+           ["A photo of the warehouse",0,"It does not help anyone buy or deliver."],
+           ["The shopper's eye colour",0,"Nothing in the checkout uses it."]]}
+];
+var p=0;
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x;}return a;}
+
+function load(){
+  var X=P[p];
+  $("brief").textContent=X.brief;
+  $("parts").innerHTML=X.parts.map(function(t,i){return '<span>'+(i+1)+'. '+t+'</span>';}).join("");
+  var order=shuffle(X.tasks.map(function(_,i){return i;}));
+  $("tasks").innerHTML=order.map(function(i,k){
+    return '<li data-i="'+i+'"><label for="tk'+k+'">'+X.tasks[i][0]+'</label><select id="tk'+k+'"><option value="">Choose a part…</option>'+X.parts.map(function(t,j){return '<option value="'+j+'">'+(j+1)+'. '+t+'</option>';}).join("")+'</select></li>';
+  }).join("");
+  var o2=shuffle(X.details.map(function(_,i){return i;}));
+  $("details").innerHTML=o2.map(function(i,k){
+    return '<li data-i="'+i+'"><label for="dt'+k+'">'+X.details[i][0]+'</label><select id="dt'+k+'"><option value="">Choose…</option><option value="1">Needed</option><option value="0">Leave it out</option></select></li>';
+  }).join("");
+  ["f1","f2"].forEach(function(id){$(id).textContent=""; $(id).className="fb";});
+}
+
+function check(listId,key,fbId){
+  var X=P[p], right=0, empty=0, lis=$(listId).querySelectorAll("li");
+  lis.forEach(function(li){
+    var item=X[key][+li.getAttribute("data-i")], v=li.querySelector("select").value, old=li.querySelector(".why");
+    if(old) old.remove();
+    li.classList.remove("ok","no");
+    if(v===""){empty++; return;}
+    var ok=+v===item[1]; if(ok) right++;
+    li.classList.add(ok?"ok":"no");
+    var w=document.createElement("p"); w.className="why";
+    w.textContent=(ok?"✓ ":"✗ Not quite. ")+item[2]; li.appendChild(w);
+  });
+  var fb=$(fbId);
+  if(empty){fb.className="fb"; fb.textContent="You have "+empty+" still to choose. I checked the rest: "+right+" right.";}
+  else if(right===lis.length){fb.className="fb good"; fb.textContent="All "+right+" right! "+(key==="tasks"?"Each part is now small enough to plan and test on its own.":"That is abstraction: the program keeps only what it needs.");}
+  else {fb.className="fb bad"; fb.textContent=right+" of "+lis.length+" right. Read the notes in red, change your choices and check again.";}
+}
+
+$("prob").addEventListener("change",function(){p=+$("prob").value; load();});
+$("c1").addEventListener("click",function(){check("tasks","tasks","f1");});
+$("c2").addEventListener("click",function(){check("details","details","f2");});
+var tabs=[$("t1"),$("t2")];
+function pick(t){tabs.forEach(function(x){var on=x===t;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1;$(x.getAttribute("aria-controls")).hidden=!on;});}
+tabs.forEach(function(t,k){
+  t.addEventListener("click",function(){pick(t);});
+  t.addEventListener("keydown",function(e){if(e.key==="ArrowRight"||e.key==="ArrowLeft"){var n=tabs[1-k];pick(n);n.focus();e.preventDefault();}});
+});
+load();
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

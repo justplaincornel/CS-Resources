@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storage Chooser · Computer Science with Mr Cornel</title>
+<meta name="description" content="Compare magnetic, optical and solid-state storage by capacity, speed, cost, portability and durability, and choose the best for each job.">
+<link rel="canonical" href="https://justplaincornel.co.uk/computer-systems/storage-chooser/">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../assets/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .cmp td,.activity .cmp th{padding:6px 8px}
+.activity .cmp td:first-child{text-align:left;font-weight:600}
+.activity .dots{font-size:15px;letter-spacing:2px;color:var(--head);white-space:nowrap}
+.activity .dots i{color:#C9D3CC;font-style:normal}
+.activity .tech{font-size:12px;font-weight:600;color:var(--muted);display:block}
+.activity .sortby .btn{min-height:38px}
+.activity .q{font-size:19px;font-weight:600;margin:0}
+.activity .opts .btn.right{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+.activity .opts .btn.ok2{background:var(--warn-bg);border-color:#C98A00;color:var(--warn)}
+.activity .opts .btn.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.activity .prog{font-size:14px;color:var(--muted)}
+.activity .kinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;font-size:15px}
+.activity .kinds div{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/" aria-current="page">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../computer-systems/">Computer systems</a></p>
+<h1>Storage Chooser</h1>
+<p class="lead">Hard disks, SSDs, USB sticks and discs all store data, but each is good at different things. I made this chooser so you can compare them and pick the right one for a job.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>On <b>Compare</b>, read how each type of storage scores. Choose a feature to sort by.</li>
+      <li>On <b>Choose</b>, read the job and pick the best storage for it.</li>
+      <li>Read the reason, especially when your choice is different from mine.</li>
+      <li>There can be more than one sensible answer; I explain the best fit.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Storage Chooser">
+<div class="app">
+  <div class="card">
+    <span class="lbl">Three kinds of secondary storage</span>
+    <div class="kinds">
+      <div><b>Magnetic</b>: data stored as magnetised areas on a spinning disk or a tape. Hard disks and tapes.</div>
+      <div><b>Optical</b>: data read by a laser from pits on a disc. CDs, DVDs and Blu-ray discs.</div>
+      <div><b>Solid state</b>: data stored in flash memory chips, with no moving parts. SSDs, USB sticks and SD cards.</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="tabs" role="tablist" aria-label="Storage Chooser">
+      <button role="tab" id="t1" aria-controls="p1" aria-selected="true" type="button">Compare</button>
+      <button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1" type="button">Choose</button>
+    </div>
+    <div role="tabpanel" id="p1" aria-labelledby="t1">
+      <div class="row sortby">
+        <span class="lbl" id="sLbl">Sort by</span>
+        <div class="opts" role="group" aria-labelledby="sLbl" id="sorts"></div>
+      </div>
+      <div class="scroll"><table class="cmp" id="cmp"></table></div>
+      <p class="note">Five dots means best. "Cheap" means a low cost for each gigabyte. These are rough comparisons for typical devices today; real products vary.</p>
+    </div>
+    <div role="tabpanel" id="p2" aria-labelledby="t2" hidden>
+      <div class="row" style="justify-content:space-between"><span class="prog" id="cProg"></span><span class="prog" id="cScore"></span></div>
+      <p class="q" id="cQ"></p>
+      <div class="opts" id="cOpts" role="group" aria-label="Storage choices"></div>
+      <p class="fb" id="cFb" aria-live="polite"></p>
+      <div class="row"><button class="btn go" id="cNext" type="button" hidden>Next job</button></div>
+    </div>
+  </div>
+</div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Computer systems</a></p>
+<script>
+// ~ notele de la 1 la 5 sunt comparatii aproximative, nu cifre exacte
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var F=[["cap","Capacity"],["speed","Speed"],["cheap","Cheap"],["port","Portable"],["dur","Durable"]];
+var S=[
+ {n:"Hard disk drive",k:"Magnetic",cap:5,speed:2,cheap:4,port:2,dur:2,note:"Huge and cheap, but moving parts make it slower and easier to damage if dropped."},
+ {n:"Solid-state drive (SSD)",k:"Solid state",cap:4,speed:5,cheap:2,port:4,dur:4,note:"Very fast and tough, but costs more for each gigabyte."},
+ {n:"USB flash drive",k:"Solid state",cap:2,speed:3,cheap:3,port:5,dur:4,note:"Tiny, tough and easy to carry between computers."},
+ {n:"SD card",k:"Solid state",cap:2,speed:3,cheap:3,port:5,dur:4,note:"Very small; made for cameras, phones and drones."},
+ {n:"Blu-ray disc",k:"Optical",cap:1,speed:1,cheap:3,port:4,dur:3,note:"Cheap to make in large numbers, easy to post, but scratches and holds little."},
+ {n:"Magnetic tape",k:"Magnetic",cap:5,speed:1,cheap:5,port:3,dur:4,note:"Enormous and very cheap for each gigabyte, but slow: it must wind to the data. Ideal for archives."}
+];
+var sortKey="cap";
+function dots(n){var s=""; for(var i=0;i<5;i++) s+=i<n?"●":"<i>●</i>"; return '<span class="dots" aria-label="'+n+' out of 5">'+s+'</span>';}
+function drawCmp(){
+  var rows=S.slice().sort(function(a,b){return b[sortKey]-a[sortKey];});
+  $("cmp").innerHTML='<thead><tr><th scope="col">Storage</th>'+F.map(function(f){return '<th scope="col">'+f[1]+'</th>';}).join("")+'</tr></thead><tbody>'+
+    rows.map(function(r){return '<tr><td>'+r.n+'<span class="tech">'+r.k+'</span><span class="tech" style="font-weight:400">'+r.note+'</span></td>'+F.map(function(f){return '<td>'+dots(r[f[0]])+'</td>';}).join("")+'</tr>';}).join("")+'</tbody>';
+  $("sorts").innerHTML=F.map(function(f){return '<button class="btn" type="button" data-s="'+f[0]+'" aria-pressed="'+(f[0]===sortKey)+'">'+f[1]+'</button>';}).join("");
+}
+$("sorts").addEventListener("click",function(e){var b=e.target.closest("button"); if(!b) return; sortKey=b.getAttribute("data-s"); drawCmp(); $("sorts").querySelector('[data-s="'+sortKey+'"]').focus();});
+
+var J=[
+ ["A thin laptop that must start up quickly and survive being carried around every day.","Solid-state drive (SSD)",[],"An SSD is fast and has no moving parts, so knocks do not harm it."],
+ ["A desktop computer that stores a huge collection of films, as cheaply as possible.","Hard disk drive",["Magnetic tape"],"A hard disk gives lots of space for little money, and a desktop does not move. Tape is cheaper but far too slow for watching films."],
+ ["Moving a large presentation from a computer at home to a computer in another building.","USB flash drive",["SD card"],"A USB stick plugs into almost any computer and fits in a pocket."],
+ ["Storing the photos inside a small digital camera.","SD card",[],"SD cards are made to fit in cameras: tiny, light and tough."],
+ ["A company keeps a copy of 500 TB of records every night, for many years, at the lowest cost.","Magnetic tape",["Hard disk drive"],"For huge archives that are rarely read, tape is the cheapest for each gigabyte and lasts many years. Speed does not matter here."],
+ ["Selling a new film in shops so that people can watch it on a home player.","Blu-ray disc",[],"Discs are cheap to make by the thousand and play on home players."],
+ ["A games console that must load big game levels in a few seconds.","Solid-state drive (SSD)",[],"Speed matters most, and an SSD is the fastest."],
+ ["A home server that keeps 16 TB of family videos on a small budget.","Hard disk drive",[],"Lots of capacity at a low cost; the server stays in one place, so moving parts are fine."]
+];
+var ji=0, jr=0, jDone=false;
+function loadJ(){
+  jDone=false;
+  $("cProg").textContent="Job "+(ji+1)+" of "+J.length; $("cScore").textContent="Best fit chosen: "+jr;
+  $("cQ").textContent=J[ji][0];
+  $("cOpts").innerHTML=S.map(function(s){return '<button class="btn" type="button" data-n="'+s.n+'">'+s.n+'</button>';}).join("");
+  $("cFb").textContent=""; $("cFb").className="fb"; $("cNext").hidden=true;
+}
+$("cOpts").addEventListener("click",function(e){
+  var b=e.target.closest("button"); if(!b||jDone) return; jDone=true;
+  var j=J[ji], n=b.getAttribute("data-n");
+  if(n===j[1]){jr++; b.classList.add("right"); $("cFb").className="fb good"; $("cFb").textContent="Best fit! "+j[3];}
+  else if(j[2].indexOf(n)>=0){b.classList.add("ok2"); $("cFb").className="fb"; $("cFb").textContent="Sensible, but not the best fit. Best fit: "+j[1]+". "+j[3];}
+  else {b.classList.add("wrong"); $("cFb").className="fb bad"; $("cFb").textContent="Not the best choice here. Best fit: "+j[1]+". "+j[3];}
+  $("cScore").textContent="Best fit chosen: "+jr;
+  $("cNext").hidden=false; $("cNext").textContent=ji<J.length-1?"Next job":"Start again"; $("cNext").focus();
+});
+$("cNext").addEventListener("click",function(){if(ji<J.length-1) ji++; else {ji=0; jr=0;} loadJ(); $("cOpts").querySelector("button").focus();});
+
+var tabs=[$("t1"),$("t2")];
+function pick(t){tabs.forEach(function(x){var on=x===t;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1;$(x.getAttribute("aria-controls")).hidden=!on;});}
+tabs.forEach(function(t,k){
+  t.addEventListener("click",function(){pick(t);});
+  t.addEventListener("keydown",function(e){if(e.key==="ArrowRight"||e.key==="ArrowLeft"){var n=tabs[1-k];pick(n);n.focus();e.preventDefault();}});
+});
+drawCmp(); loadJ();
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

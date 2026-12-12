@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expression, Circuit, Table Match · Computer Science with Mr Cornel</title>
+<meta name="description" content="Match each Boolean expression with its logic circuit and its truth table.">
+<link rel="canonical" href="https://justplaincornel.co.uk/computer-systems/expression-circuit-table-match/">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../assets/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .exprBig{font:700 24px var(--mono);color:var(--head);background:var(--accent-bg);border-radius:6px;padding:10px 14px;margin:0;overflow-wrap:anywhere}
+.activity .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.activity .choice{border:2px solid var(--line);border-radius:6px;background:var(--surface);padding:8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px;font:inherit;color:inherit}
+.activity .choice:hover{border-color:var(--head)}
+.activity .choice.right{border-color:var(--good);background:var(--good-bg)}
+.activity .choice.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.activity .choice svg{width:100%;height:auto;max-height:190px}
+.activity .choice .w{fill:none;stroke:#55626F;stroke-width:2.5}
+.activity .choice .g{fill:#fff;stroke:var(--head);stroke-width:2.5}
+.activity .choice text{font:700 15px var(--mono);fill:var(--ink)}
+.activity .choice .gl{font:700 10px var(--font);fill:var(--head)}
+.activity .choice table{width:auto;font-size:14px}
+.activity .choice th,.activity .choice td{padding:2px 8px}
+.activity .step{font-weight:600;margin:0}
+.activity .prog{font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/" aria-current="page">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../computer-systems/">Computer systems</a></p>
+<h1>Expression, Circuit, Table Match</h1>
+<p class="lead">A logic expression, a circuit diagram and a truth table can all describe the same thing. I made this matching game so you can practise moving between the three.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>Read the expression at the top.</li>
+      <li>Choose the circuit that matches it.</li>
+      <li>Then choose the truth table that matches it.</li>
+      <li>Press <b>Next</b> for a new expression. The later ones use three inputs.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Expression, Circuit, Table Match">
+<div class="app">
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <span class="prog" id="prog"></span>
+      <span class="prog" id="score"></span>
+    </div>
+    <span class="lbl">The expression</span>
+    <p class="exprBig" id="expr"></p>
+  </div>
+  <div class="card">
+    <p class="step" id="s1">Step 1: which circuit matches the expression?</p>
+    <div class="choices" id="circs" role="group" aria-labelledby="s1"></div>
+    <p class="fb" id="fb1" aria-live="polite"></p>
+  </div>
+  <div class="card" id="part2" hidden>
+    <p class="step" id="s2">Step 2: which truth table matches?</p>
+    <div class="choices" id="tabs" role="group" aria-labelledby="s2"></div>
+    <p class="fb" id="fb2" aria-live="polite"></p>
+    <div class="row"><button class="btn go" id="next" type="button" hidden>Next</button></div>
+  </div>
+</div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Computer systems</a></p>
+<script>
+// ~ fiecare expresie e un arbore; din el desenez circuitul si calculez tabelul de adevar
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+function N(o,a,b){return b===undefined?[o,a]:[o,a,b];}
+var POOL=[
+ N("AND","A","B"), N("OR","A","B"), N("XOR","A","B"), N("NOT",N("AND","A","B")), N("AND",N("NOT","A"),"B"),
+ N("OR",N("NOT","A"),N("NOT","B")), N("OR",N("AND","A","B"),"C"), N("AND",N("OR","A","B"),"C"),
+ N("AND","A",N("NOT",N("OR","B","C"))), N("OR",N("AND","A","B"),N("AND",N("NOT","A"),"C")),
+ N("XOR",N("AND","A","B"),"C"), N("NOT",N("OR",N("AND","A","B"),"C"))
+];
+var at=0, firstTry=0, slip=false, cur=null, opts=[];
+
+function ev(t,v){
+  if(typeof t==="string") return v[t];
+  var a=ev(t[1],v);
+  if(t[0]==="NOT") return 1-a;
+  var b=ev(t[2],v);
+  return t[0]==="AND"?a&b:t[0]==="OR"?a|b:a^b;
+}
+function vars(t,s){s=s||{}; if(typeof t==="string") s[t]=1; else for(var i=1;i<t.length;i++) vars(t[i],s); return Object.keys(s).sort();}
+function tt(t,vs){var out=[]; for(var n=0;n<(1<<vs.length);n++){var v={}; vs.forEach(function(x,i){v[x]=n>>(vs.length-1-i)&1;}); out.push(ev(t,v));} return out;}
+function txt(t,top){
+  if(typeof t==="string") return t;
+  if(t[0]==="NOT") return "NOT "+(typeof t[1]==="string"?t[1]:"("+txt(t[1],true)+")");
+  var s=txt(t[1])+" "+t[0]+" "+txt(t[2]);
+  return top?s:"("+s+")";
+}
+function clone(t){return typeof t==="string"?t:t.map(clone);}
+
+// ~ distractorii: schimb o poarta sau adaug/scot un NOT, pana cand tabelul iese diferit
+function mutate(t){
+  var c=clone(t), nodes=[];
+  (function walk(x,p,i){if(typeof x!=="string"){nodes.push([x,p,i]); for(var k=1;k<x.length;k++) walk(x[k],x,k);} else nodes.push([x,p,i]);})(c,null,0);
+  var pick=nodes[Math.floor(Math.random()*nodes.length)], x=pick[0], p=pick[1], i=pick[2], r=Math.random();
+  if(typeof x!=="string"&&x[0]!=="NOT"&&r<0.6){var ops=["AND","OR","XOR"].filter(function(o){return o!==x[0];}); x[0]=ops[Math.floor(Math.random()*2)]; return c;}
+  if(typeof x!=="string"&&x[0]==="NOT"){if(p) p[i]=x[1]; else return x[1]; return c;}
+  if(p) p[i]=N("NOT",x); else return N("NOT",c);
+  return c;
+}
+function distractors(t){
+  var vs=vars(t), want=JSON.stringify(tt(t,vs)), seen={}, out=[], tries=0;
+  seen[want]=1;
+  while(out.length<2&&tries<200){
+    tries++;
+    var m=mutate(Math.random()<0.5?t:mutate(t));
+    if(JSON.stringify(vars(m))!==JSON.stringify(vs)) continue;
+    var k=JSON.stringify(tt(m,vs)); if(seen[k]) continue;
+    seen[k]=1; out.push(m);
+  }
+  return out;
+}
+
+// ~ desenez arborele: intrarile in stanga, iesirea in dreapta
+function gatePath(o,x,y){
+  if(o==="NOT") return '<path class="g" d="M'+x+' '+(y-12)+'l26 12-26 12z"/><circle class="g" cx="'+(x+30)+'" cy="'+y+'" r="4"/>';
+  var s;
+  if(o==="AND") s='<path class="g" d="M'+x+' '+(y-20)+'h22a20 20 0 0 1 0 40h-22z"/>';
+  else {s='<path class="g" d="M'+x+' '+(y-20)+'q13 20 0 40q28 0 44-20q-16-20-44-20z"/>'; if(o==="XOR") s+='<path class="w" d="M'+(x-7)+' '+(y-20)+'q13 20 0 40"/>';}
+  return s+'<text class="gl" x="'+(x+16)+'" y="'+(y+33)+'" text-anchor="middle">'+o+'</text>';
+}
+function svg(t){
+  var leaves=0, depth=0, s="";
+  (function d(x,k){if(typeof x==="string"){leaves++;} else {depth=Math.max(depth,k+1); for(var i=1;i<x.length;i++) d(x[i],k+1);}})(t,0);
+  var H=leaves*44+16, W=60+depth*84+44, li=0;
+  function lay(x,k){
+    if(typeof x==="string"){var y=30+li*44; li++; s+='<text x="8" y="'+(y+5)+'">'+x+'</text>'; return {x:26,y:y};}
+    var kids=[]; for(var i=1;i<x.length;i++) kids.push(lay(x[i],k+1));
+    var y=kids.reduce(function(a,c){return a+c.y;},0)/kids.length, gx=60+(depth-1-k)*84;
+    kids.forEach(function(c,i){
+      var iy=x[0]==="NOT"?y:y+(i===0?-10:10), mx=gx-12;
+      s+='<polyline class="w" points="'+c.x+','+c.y+' '+mx+','+c.y+' '+mx+','+iy+' '+gx+','+iy+'"/>';
+    });
+    s+=gatePath(x[0],gx,y);
+    return {x:gx+(x[0]==="NOT"?34:44),y:y};
+  }
+  var r=lay(t,0);
+  s+='<polyline class="w" points="'+r.x+','+r.y+' '+(W-20)+','+r.y+'"/><text x="'+(W-16)+'" y="'+(r.y+5)+'">Q</text>';
+  return '<svg viewBox="0 0 '+W+' '+H+'" aria-hidden="true">'+s+'</svg>';
+}
+function tableHtml(t,vs){
+  var out=tt(t,vs), h='<table aria-hidden="true"><thead><tr>'+vs.map(function(v){return '<th>'+v+'</th>';}).join("")+'<th>Q</th></tr></thead><tbody>';
+  out.forEach(function(q,n){h+='<tr>'+vs.map(function(_,i){return '<td>'+(n>>(vs.length-1-i)&1)+'</td>';}).join("")+'<td><b>'+q+'</b></td></tr>';});
+  return h+'</tbody></table>';
+}
+function rows(t,vs){return tt(t,vs).map(function(q,n){return vs.map(function(v,i){return v+"="+(n>>(vs.length-1-i)&1);}).join(" ")+" gives "+q;}).join("; ");}
+
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x;}return a;}
+function load(){
+  cur=POOL[at]; slip=false;
+  var d=distractors(cur), vs=vars(cur);
+  opts=shuffle([cur].concat(d));
+  $("prog").textContent="Expression "+(at+1)+" of "+POOL.length;
+  $("score").textContent="Right first time: "+firstTry;
+  $("expr").textContent="Q = "+txt(cur,true);
+  $("circs").innerHTML=opts.map(function(o,i){return '<button class="choice" type="button" data-i="'+i+'" aria-label="Circuit '+(i+1)+': '+describe(o)+'">'+svg(o)+'<span>Circuit '+(i+1)+'</span></button>';}).join("");
+  var tops=shuffle(opts.slice());
+  $("tabs").innerHTML=tops.map(function(o,i){return '<button class="choice" type="button" data-ok="'+(o===cur?1:0)+'" aria-label="Table '+(i+1)+': '+rows(o,vs)+'">'+tableHtml(o,vs)+'<span>Table '+(i+1)+'</span></button>';}).join("");
+  $("part2").hidden=true; $("next").hidden=true;
+  ["fb1","fb2"].forEach(function(id){$(id).textContent=""; $(id).className="fb";});
+}
+// ~ descrierea pentru cititoarele de ecran spune ce porti sunt legate, fara sa dea raspunsul in text
+function describe(t){
+  if(typeof t==="string") return "input "+t;
+  if(t[0]==="NOT") return "a NOT gate fed by "+describe(t[1]);
+  return "an "+t[0]+" gate fed by "+describe(t[1])+" and "+describe(t[2]);
+}
+
+$("circs").addEventListener("click",function(e){
+  var b=e.target.closest(".choice"); if(!b||!$("part2").hidden) return;
+  var o=opts[+b.getAttribute("data-i")];
+  if(o===cur){
+    b.classList.add("right"); $("fb1").className="fb good";
+    $("fb1").textContent="Yes. Follow the inputs from left to right: the gates are joined exactly as the brackets say.";
+    $("part2").hidden=false; $("tabs").querySelector(".choice").focus();
+  } else {
+    slip=true; b.classList.add("wrong"); $("fb1").className="fb bad";
+    $("fb1").textContent="Not this one. Its gates are joined differently: it means Q = "+txt(o,true)+". Start from the innermost brackets.";
+  }
+});
+$("tabs").addEventListener("click",function(e){
+  var b=e.target.closest(".choice"); if(!b||!$("next").hidden) return;
+  if(b.getAttribute("data-ok")==="1"){
+    b.classList.add("right"); if(!slip) firstTry++;
+    $("score").textContent="Right first time: "+firstTry;
+    $("fb2").className="fb good"; $("fb2").textContent="Correct! The expression, the circuit and this table all describe the same thing.";
+    $("next").hidden=false; $("next").textContent=at<POOL.length-1?"Next":"Start again"; $("next").focus();
+  } else {
+    slip=true; b.classList.add("wrong"); $("fb2").className="fb bad";
+    $("fb2").textContent="Not this table. Work out Q for one row at a time, for example when every input is 1.";
+  }
+});
+$("next").addEventListener("click",function(){if(at<POOL.length-1) at++; else {at=0; firstTry=0;} load(); $("circs").querySelector(".choice").focus();});
+load();
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>
