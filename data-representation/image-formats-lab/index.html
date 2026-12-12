@@ -245,12 +245,12 @@ $('#c2').onclick=()=>{
  say($('#fb2'),(ok?'Yes. ':'Not quite. ')+`Only ${same.map(k=>names[k]).join(' and ')} ${same.length>1?'are':'is'} exactly the same as the original, pixel for pixel. `+(pic2==='photo'?'JPEG throws detail away (lossy). The GIF keeps every pixel it stores, but it can only store 256 colours, so a smooth sky turns into stripes.':(same.includes('GIF')?'This drawing uses only 4 flat colours, so the GIF loses nothing. ':'')+'JPEG blurs the sharp edges and adds speckles of new colours. Compare the sizes: is the JPEG 50 really smaller than the PNG?'),ok?'good':'bad')};
 
 const SC=[
- {q:'A photo of the school football team for the online newsletter.',a:['JPEG'],why:'It is a photo with millions of colours. JPEG (lossy) makes the file many times smaller, and at a good quality nobody will see the damage.'},
+ {q:'A photo of a football team for a club\'s online newsletter.',a:['JPEG'],why:'It is a photo with millions of colours. JPEG (lossy) makes the file many times smaller, and at a good quality nobody will see the damage.'},
  {q:'A diagram of a logic circuit with thin lines and small labels, for your revision notes.',a:['PNG'],why:'Thin lines and text have sharp edges. PNG is lossless, so the edges stay sharp. JPEG would blur them.'},
  {q:'A tiny spinning “loading” icon that uses three flat colours.',a:['GIF'],why:'It is an animation with very few colours. GIF can animate, and three colours fit easily into its 256.'},
  {q:'A medical X-ray picture where no detail may ever be lost.',a:['PNG'],why:'No detail may be lost, so it must be lossless. PNG keeps every pixel and millions of colours.'},
  {q:'A sunset photo for a website that must load quickly on slow internet.',a:['JPEG'],why:'A photo with smooth colours: JPEG at a medium quality is small and still looks good. A GIF would turn the sky into stripes.'},
- {q:'The school logo with five flat colours, for the top of a web page.',a:['PNG','GIF'],why:'Flat colours and sharp edges: a lossless format keeps the logo crisp. PNG is the usual choice; GIF also works because five colours fit into 256.'}];
+ {q:'A club logo with five flat colours, for the top of a web page.',a:['PNG','GIF'],why:'Flat colours and sharp edges: a lossless format keeps the logo crisp. PNG is the usual choice; GIF also works because five colours fit into 256.'}];
 let order=[...SC.keys()].sort(()=>Math.random()-.5),si=0,score=0,answered=false;
 function showQ(){const s=SC[order[si]];$('#sq').textContent=`${si+1} of ${SC.length}: ${s.q}`;answered=false;$$('#sopts [data-f]').forEach(b=>{b.disabled=false;b.classList.remove('on')});say($('#fb3'),'');$('#snext').textContent=si===SC.length-1?'Start again':'Next picture';$('#sscore').textContent=`Score: ${score}`}
 $$('#sopts [data-f]').forEach(b=>b.onclick=()=>{if(answered)return;answered=true;const s=SC[order[si]],ok=s.a.includes(b.dataset.f);if(ok)score++;b.classList.add('on');
