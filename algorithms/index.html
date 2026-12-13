@@ -10,13 +10,18 @@
 <link rel="icon" href="../assets/icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="../assets/css/site.css">
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
 <header class="site-head">
   <div class="inner">
-    <a class="brand" href="../">justplaincornel <span>· Computer Science</span></a>
-    <nav class="site-nav" aria-label="Main">
+    <a class="brand" href="../"><img src="../assets/icons/icon-192.png" alt="" width="36" height="36"><span class="brand-text">justplaincornel <span class="brand-sub">Computer Science</span></span></a>
+    <div class="head-tools">
+      <button type="button" class="search-btn" data-search hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><span class="search-btn-text">Search</span><kbd aria-hidden="true">/</kbd></button>
+      <button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-nav" hidden><span class="menu-lines" aria-hidden="true"></span><span class="menu-btn-text">Menu</span></button>
+    </div>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
       <ul>
         <li><a href="../">Home</a></li>
         <li><a href="../data-representation/">Data representation</a></li>
@@ -32,75 +37,100 @@
 </header>
 <main id="main">
 <p class="crumbs"><a href="../">Home</a></p>
-<h1>Algorithms</h1>
-<p class="lead">An algorithm is a clear list of steps that solves a problem. Here I help you plan algorithms, trace them and make them decide things.</p>
-<div class="narrow">
+<div class="page-head tint-violet">
+  <span class="tile"><svg class="ico" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="8" y="2.5" width="8" height="4" rx="2"/><path d="M12 6.5v2.5"/><path d="M12 9l4 3.5-4 3.5-4-3.5z"/><path d="M12 16v2"/><rect x="8" y="18" width="8" height="3.5" rx=".8"/></svg></span>
+  <div>
+    <h1>Algorithms</h1>
+    <p class="lead">An algorithm is a clear list of steps that solves a problem. Here I help you plan algorithms, trace them and make them decide things.</p>
+  </div>
+</div>
+<div class="narrow intro">
 <p>A flowchart shows an algorithm as shapes joined by arrows. Tracing it means following the arrows with real values, one step at a time, and writing down what changes.</p>
 <p>Decisions use conditions that are either true or false. AND, OR and NOT let you join simple conditions into more powerful ones.</p>
 <p>Many algorithms also need whole-number division and the remainder, for example to turn seconds into hours, minutes and seconds.</p>
 <p>Searching and sorting are two jobs computers do all the time, and some algorithms do them much faster than others. When a program goes wrong, a trace table and a clear idea of the kinds of error help you find the bug.</p>
 <p>Good programs start with clear thinking: decomposition breaks a problem into parts, abstraction leaves out what does not matter, and validation checks data before it is used.</p>
 </div>
-<h2>Activities</h2>
-<ul class="cards">
+<h2 class="section-title">Activities <span class="count">10</span></h2>
+<ul class="cards acts tint-violet">
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="flowchart-tracer/">Flowchart Tracer</a></h3>
     <p>Follow four flowcharts one arrow at a time, with the matching Python code beside each one.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="condition-lab/">Condition Lab</a></h3>
     <p>Predict whether game rules with AND, OR and NOT are true or false, then build and test your own conditions.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="remainder-machine/">Remainder Machine</a></h3>
     <p>Turn any number of seconds into hours, minutes and seconds, step by step, with division and remainders.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="leading-zero-checker/">Leading Zero Checker</a></h3>
     <p>See why 14:7:3 looks wrong, and follow the rule that turns it into 14:07:03.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="search-race/">Search Race</a></h3>
     <p>Hunt for a hidden number with linear search, then with binary search, and count the checks.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="sorting-step-through/">Sorting Step-Through</a></h3>
     <p>Watch bubble, insertion and merge sort put bars in order, one comparison at a time.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="trace-table-trainer/">Trace Table Trainer</a></h3>
     <p>Run short pseudocode in your head and fill in the trace table, one row at a time.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="spot-the-bug/">Spot the Bug</a></h3>
     <p>Find the bug in short programs: is it a syntax, runtime or logic error? Then pick the fix.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="decomposition-and-abstraction-sort/">Decomposition and Abstraction Sort</a></h3>
     <p>Break a big problem into smaller parts, then decide which details matter and which to leave out.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="validation-lab/">Validation Lab</a></h3>
     <p>Test range, length, type, presence and format checks with normal, boundary and erroneous data.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
 </ul>
 </main>
 <footer class="site-foot">
   <div class="inner">
-    <span>Made by Mr Cornel.</span>
-    <a href="../privacy/">Privacy: nothing is stored or sent</a>
-    <a href="../about/">About and contact</a>
+    <div class="foot-about">
+      <p class="foot-brand">justplaincornel</p>
+      <p>Free computer science activities and explanations, made by Mr Cornel. Nothing you do here is saved or sent.</p>
+    </div>
+    <nav class="foot-col" aria-label="Topics">
+      <p class="foot-head">Topics</p>
+      <ul>
+          <li><a href="../data-representation/">Data representation</a></li>
+          <li><a href="../computer-systems/">Computer systems</a></li>
+          <li><a href="../algorithms/">Algorithms</a></li>
+          <li><a href="../python/">Python practice</a></li>
+          <li><a href="../scratch/">Scratch</a></li>
+          <li><a href="../impacts/">Impacts of technology</a></li>
+      </ul>
+    </nav>
+    <nav class="foot-col" aria-label="This site">
+      <p class="foot-head">This site</p>
+      <ul>
+          <li><a href="../about/">About and contact</a></li>
+          <li><a href="../privacy/">Privacy: nothing is stored or sent</a></li>
+      </ul>
+    </nav>
   </div>
+  <p class="foot-line">Made by Mr Cornel.</p>
 </footer>
 <script src="../assets/js/site.js" defer></script>
 </body>

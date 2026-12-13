@@ -10,6 +10,7 @@
 <link rel="icon" href="../../assets/icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="../../assets/css/site.css">
+<script>document.documentElement.classList.add("js")</script>
 <style>
 /* ~ stilurile doar pentru activitatea asta */
 .activity .top{display:grid;grid-template-columns:300px 1fr;gap:14px;align-items:start}
@@ -43,8 +44,12 @@
 <a class="skip" href="#main">Skip to the content</a>
 <header class="site-head">
   <div class="inner">
-    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
-    <nav class="site-nav" aria-label="Main">
+    <a class="brand" href="../../"><img src="../../assets/icons/icon-192.png" alt="" width="36" height="36"><span class="brand-text">justplaincornel <span class="brand-sub">Computer Science</span></span></a>
+    <div class="head-tools">
+      <button type="button" class="search-btn" data-search hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><span class="search-btn-text">Search</span><kbd aria-hidden="true">/</kbd></button>
+      <button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-nav" hidden><span class="menu-lines" aria-hidden="true"></span><span class="menu-btn-text">Menu</span></button>
+    </div>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
       <ul>
         <li><a href="../../">Home</a></li>
         <li><a href="../../data-representation/">Data representation</a></li>
@@ -214,10 +219,30 @@ drawWheel();chart();
 </main>
 <footer class="site-foot">
   <div class="inner">
-    <span>Made by Mr Cornel.</span>
-    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
-    <a href="../../about/">About and contact</a>
+    <div class="foot-about">
+      <p class="foot-brand">justplaincornel</p>
+      <p>Free computer science activities and explanations, made by Mr Cornel. Nothing you do here is saved or sent.</p>
+    </div>
+    <nav class="foot-col" aria-label="Topics">
+      <p class="foot-head">Topics</p>
+      <ul>
+          <li><a href="../../data-representation/">Data representation</a></li>
+          <li><a href="../../computer-systems/">Computer systems</a></li>
+          <li><a href="../../algorithms/">Algorithms</a></li>
+          <li><a href="../../python/">Python practice</a></li>
+          <li><a href="../../scratch/">Scratch</a></li>
+          <li><a href="../../impacts/">Impacts of technology</a></li>
+      </ul>
+    </nav>
+    <nav class="foot-col" aria-label="This site">
+      <p class="foot-head">This site</p>
+      <ul>
+          <li><a href="../../about/">About and contact</a></li>
+          <li><a href="../../privacy/">Privacy: nothing is stored or sent</a></li>
+      </ul>
+    </nav>
   </div>
+  <p class="foot-line">Made by Mr Cornel.</p>
 </footer>
 <script src="../../assets/js/site.js" defer></script>
 </body>

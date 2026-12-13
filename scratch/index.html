@@ -10,13 +10,18 @@
 <link rel="icon" href="../assets/icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="../assets/css/site.css">
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
 <header class="site-head">
   <div class="inner">
-    <a class="brand" href="../">justplaincornel <span>· Computer Science</span></a>
-    <nav class="site-nav" aria-label="Main">
+    <a class="brand" href="../"><img src="../assets/icons/icon-192.png" alt="" width="36" height="36"><span class="brand-text">justplaincornel <span class="brand-sub">Computer Science</span></span></a>
+    <div class="head-tools">
+      <button type="button" class="search-btn" data-search hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><span class="search-btn-text">Search</span><kbd aria-hidden="true">/</kbd></button>
+      <button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-nav" hidden><span class="menu-lines" aria-hidden="true"></span><span class="menu-btn-text">Menu</span></button>
+    </div>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
       <ul>
         <li><a href="../">Home</a></li>
         <li><a href="../data-representation/">Data representation</a></li>
@@ -32,37 +37,62 @@
 </header>
 <main id="main">
 <p class="crumbs"><a href="../">Home</a></p>
-<h1>Scratch</h1>
-<p class="lead">Scratch lets you build programs from blocks. Here I help you predict what the blocks will do before you press the green flag.</p>
-<div class="narrow">
+<div class="page-head tint-orange">
+  <span class="tile"><svg class="ico" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8.5a2 2 0 0 1 2-2h3c0-1.4 1.1-2.5 2.5-2.5S14 5.1 14 6.5h4a2 2 0 0 1 2 2v3.5c-1.4 0-2.5 1.1-2.5 2.5S18.6 17 20 17v.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg></span>
+  <div>
+    <h1>Scratch</h1>
+    <p class="lead">Scratch lets you build programs from blocks. Here I help you predict what the blocks will do before you press the green flag.</p>
+  </div>
+</div>
+<div class="narrow intro">
 <p>A Scratch sprite moves on a stage that is 480 steps wide and 360 steps high, with x: 0 and y: 0 in the middle. Its blocks run from top to bottom, one after another.</p>
 <p>Games need to keep checking things, such as whether a sprite is touching a wall. That check only works if it sits inside a forever loop.</p>
 </div>
-<h2>Activities</h2>
-<ul class="cards">
+<h2 class="section-title">Activities <span class="count">3</span></h2>
+<ul class="cards acts tint-orange">
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="be-the-sprite/">Be the Sprite</a></h3>
     <p>Stack move and turn blocks, predict where the sprite will stop, then press Play.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="coordinate-catch/">Coordinate Catch</a></h3>
     <p>Read the x and y position of dots on the Scratch stage, including negative numbers.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="collision-and-lives-lab/">Collision and Lives Lab</a></h3>
     <p>Drive a sprite into walls and find out why the touching check needs a forever loop.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
 </ul>
 </main>
 <footer class="site-foot">
   <div class="inner">
-    <span>Made by Mr Cornel.</span>
-    <a href="../privacy/">Privacy: nothing is stored or sent</a>
-    <a href="../about/">About and contact</a>
+    <div class="foot-about">
+      <p class="foot-brand">justplaincornel</p>
+      <p>Free computer science activities and explanations, made by Mr Cornel. Nothing you do here is saved or sent.</p>
+    </div>
+    <nav class="foot-col" aria-label="Topics">
+      <p class="foot-head">Topics</p>
+      <ul>
+          <li><a href="../data-representation/">Data representation</a></li>
+          <li><a href="../computer-systems/">Computer systems</a></li>
+          <li><a href="../algorithms/">Algorithms</a></li>
+          <li><a href="../python/">Python practice</a></li>
+          <li><a href="../scratch/">Scratch</a></li>
+          <li><a href="../impacts/">Impacts of technology</a></li>
+      </ul>
+    </nav>
+    <nav class="foot-col" aria-label="This site">
+      <p class="foot-head">This site</p>
+      <ul>
+          <li><a href="../about/">About and contact</a></li>
+          <li><a href="../privacy/">Privacy: nothing is stored or sent</a></li>
+      </ul>
+    </nav>
   </div>
+  <p class="foot-line">Made by Mr Cornel.</p>
 </footer>
 <script src="../assets/js/site.js" defer></script>
 </body>
