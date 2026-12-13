@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logic Circuit Builder · Computer Science with Mr Cornel</title>
+<meta name="description" content="Join two or three logic gates, including NAND, NOR and XOR, into one circuit, see its truth table, and build a circuit that matches a target.">
+<link rel="canonical" href="https://justplaincornel.co.uk/computer-systems/logic-circuit-builder/">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../assets/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .circ{width:100%;max-width:620px;height:auto;display:block;background:var(--bg);border:1px solid var(--line);border-radius:6px}
+.activity .circ .w{fill:none;stroke:#8E9AA6;stroke-width:3}
+.activity .circ .w.on{stroke:var(--lamp);stroke-width:4}
+.activity .circ .g{fill:#fff;stroke:var(--head);stroke-width:2.5}
+.activity .circ .gl{font:700 12px var(--font);fill:var(--head)}
+.activity .circ .in{font:700 18px var(--mono);fill:var(--ink)}
+.activity .circ .dot{fill:#8E9AA6}
+.activity .circ .dot.on{fill:var(--lamp)}
+.activity .circ .lamp{stroke:var(--head);stroke-width:2.5;fill:#E3E8EE}
+.activity .circ .lamp.on{fill:var(--lamp)}
+.activity .slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.activity .slots label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:15px}
+.activity .sw .btn{min-width:72px;font-family:var(--mono);font-weight:700}
+.activity .expr{font:700 18px var(--mono);background:var(--accent-bg);border-radius:6px;padding:8px 12px;margin:0;overflow-wrap:anywhere}
+.activity table td,.activity table th{padding:4px 8px}
+.activity tr.cur td{background:var(--warn-bg)}
+.activity td.q1{font-weight:700;color:var(--good)}
+.activity td.diff{background:var(--bad-bg);color:var(--bad);font-weight:700}
+.activity .gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;font-size:14px}
+.activity .gates span{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/" aria-current="page">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../computer-systems/">Computer systems</a></p>
+<h1>Logic Circuit Builder</h1>
+<p class="lead">Real circuits join many gates together. I made this builder so you can choose the gates, flip the inputs and see the whole truth table, then try to build a circuit that matches a target.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>Choose a shape: 2 gates or 3 gates.</li>
+      <li>Choose each gate from the menus, and add a NOT on the output if you like.</li>
+      <li>Press A, B and C to flip the inputs. Lit wires carry a 1.</li>
+      <li>Press <b>Give me a target</b>, change the gates until your Q column matches, then press <b>Check my circuit</b>.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Logic Circuit Builder">
+<div class="app">
+  <div class="card">
+    <span class="lbl">The gates you can use</span>
+    <div class="gates">
+      <span><b>AND</b>: 1 only if both inputs are 1</span>
+      <span><b>OR</b>: 1 if at least one input is 1</span>
+      <span><b>XOR</b>: 1 if the inputs are different</span>
+      <span><b>NAND</b>: the opposite of AND</span>
+      <span><b>NOR</b>: the opposite of OR</span>
+      <span><b>NOT</b>: flips 0 and 1</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row">
+      <span class="lbl" id="shLbl">Circuit shape</span>
+      <div class="opts" role="group" aria-labelledby="shLbl">
+        <button class="btn" type="button" data-sh="2" aria-pressed="true">2 gates</button>
+        <button class="btn" type="button" data-sh="3" aria-pressed="false">3 gates</button>
+      </div>
+    </div>
+    <svg class="circ" id="circ" viewBox="0 0 460 200" aria-hidden="true"></svg>
+    <div class="slots" id="slots"></div>
+    <label><input type="checkbox" id="inv"> Put a NOT gate on the output</label>
+    <div class="row sw">
+      <span class="lbl">Inputs</span>
+      <button class="btn" type="button" data-in="0" aria-pressed="false">A = 0</button>
+      <button class="btn" type="button" data-in="1" aria-pressed="false">B = 0</button>
+      <button class="btn" type="button" data-in="2" aria-pressed="false">C = 0</button>
+      <span>Output: <b id="qOut">0</b></span>
+    </div>
+    <p class="expr" id="expr" aria-live="polite"></p>
+  </div>
+  <div class="card">
+    <div class="row">
+      <span class="lbl">Challenge</span>
+      <button class="btn" id="newT" type="button">Give me a target</button>
+      <button class="btn go" id="check" type="button" hidden>Check my circuit</button>
+      <button class="btn" id="stopT" type="button" hidden>Stop the challenge</button>
+    </div>
+    <p class="note" id="tNote">Press Give me a target. I show you a Target column, and you change the gates until your circuit matches it.</p>
+    <div class="scroll"><table id="tt"></table></div>
+    <p class="fb" id="fb" aria-live="polite"></p>
+  </div>
+</div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Computer systems</a></p>
+<script>
+// ~ circuitul are doua forme fixe; calculez tabelul de adevar pentru toate cele 8 combinatii
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var TYPES=["AND","OR","XOR","NAND","NOR"];
+var shape=2, g={g1:"AND",g2:"OR",g3:"AND"}, inv=false, ins=[0,0,0], target=null;
+
+function op(t,a,b){
+  switch(t){case "AND":return a&b; case "OR":return a|b; case "XOR":return a^b; case "NAND":return 1-(a&b); case "NOR":return 1-(a|b);}
+}
+function evalC(c,A,B,C){
+  var x=op(c.g1,A,B), y=c.shape===3?op(c.g3,B,C):C, q=op(c.g2,x,y);
+  if(c.inv) q=1-q;
+  return {x:x,y:y,q:q};
+}
+function cur(){return {shape:shape,g1:g.g1,g2:g.g2,g3:g.g3,inv:inv};}
+function word(t,a,b){
+  if(t==="NAND") return "NOT ("+a+" AND "+b+")";
+  if(t==="NOR") return "NOT ("+a+" OR "+b+")";
+  return a+" "+t+" "+b;
+}
+function expr(c){
+  var left="("+word(c.g1,"A","B")+")", right=c.shape===3?"("+word(c.g3,"B","C")+")":"C";
+  var e=word(c.g2,left,right);
+  return "Q = "+(c.inv?"NOT ("+e+")":e);
+}
+
+// ~ formele portilor, desenate cu cai SVG; intrarile sunt la y+10 si y+30, iesirea la y+20
+function shapePath(t,x,y){
+  var s="";
+  if(t==="AND"||t==="NAND") s='<path class="g" d="M'+x+' '+y+'h24a20 20 0 0 1 0 40h-24z"/>';
+  else {
+    s='<path class="g" d="M'+x+' '+y+'q14 20 0 40q30 0 46-20q-16-20-46-20z"/>';
+    if(t==="XOR") s+='<path class="w" style="stroke:var(--head);stroke-width:2.5" d="M'+(x-7)+' '+y+'q14 20 0 40"/>';
+  }
+  if(t==="NAND"||t==="NOR") s+='<circle class="g" cx="'+(x+49)+'" cy="'+(y+20)+'" r="4.5"/>';
+  s+='<text class="gl" x="'+(x+18)+'" y="'+(y+55)+'" text-anchor="middle">'+t+'</text>';
+  return s;
+}
+function wire(pts,on){return '<polyline class="w'+(on?" on":"")+'" points="'+pts.map(function(p){return p.join(",");}).join(" ")+'"/>';}
+
+function draw(){
+  var c=cur(), r=evalC(c,ins[0],ins[1],ins[2]), s="", A=ins[0], B=ins[1], C=ins[2];
+  var gx1=150, gx2=290, out=gx2+54;
+  if(shape===2){
+    s+='<text class="in" x="20" y="46">A</text><text class="in" x="20" y="66">B</text><text class="in" x="20" y="146">C</text>';
+    s+=wire([[40,40],[gx1,40]],A)+wire([[40,60],[gx1,60]],B);
+    s+=wire([[40,140],[250,140],[250,110],[gx2,110]],C);
+    s+=wire([[gx1+54,50],[250,50],[250,90],[gx2,90]],r.x);
+    s+=shapePath(g.g1,gx1,30)+shapePath(g.g2,gx2,80);
+  } else {
+    s+='<text class="in" x="20" y="46">A</text><text class="in" x="20" y="106">B</text><text class="in" x="20" y="166">C</text>';
+    s+=wire([[40,40],[gx1,40]],A)+wire([[40,100],[100,100]],B)+wire([[100,100],[100,60],[gx1,60]],B)+wire([[100,100],[100,140],[gx1,140]],B);
+    s+='<circle class="dot'+(B?" on":"")+'" cx="100" cy="100" r="4"/>';
+    s+=wire([[40,160],[gx1,160]],C);
+    s+=wire([[gx1+54,50],[250,50],[250,90],[gx2,90]],r.x);
+    s+=wire([[gx1+54,150],[250,150],[250,110],[gx2,110]],r.y);
+    s+=shapePath(g.g1,gx1,30)+shapePath(g.g3,gx1,130)+shapePath(g.g2,gx2,80);
+  }
+  var pre=inv?1-r.q:r.q;
+  if(inv){
+    s+=wire([[out,100],[372,100]],pre);
+    s+='<path class="g" d="M372 88l22 12-22 12z"/><circle class="g" cx="398" cy="100" r="4"/>';
+    s+=wire([[402,100],[420,100]],r.q);
+  } else s+=wire([[out,100],[420,100]],r.q);
+  s+='<circle class="lamp'+(r.q?" on":"")+'" cx="436" cy="100" r="14"/><text class="in" x="436" y="134" text-anchor="middle">Q</text>';
+  $("circ").innerHTML=s;
+  $("qOut").textContent=r.q;
+  $("expr").textContent=expr(c);
+  document.querySelectorAll("[data-in]").forEach(function(b,i){b.textContent="ABC"[i]+" = "+ins[i]; b.setAttribute("aria-pressed",ins[i]?"true":"false");});
+  table();
+}
+
+function table(){
+  var c=cur(), h='<thead><tr><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th><th scope="col">Gate 1</th>'+(shape===3?'<th scope="col">Gate 3</th>':'')+'<th scope="col">Q</th>'+(target?'<th scope="col">Target</th>':'')+'</tr></thead><tbody>';
+  for(var n=0;n<8;n++){
+    var A=n>>2&1,B=n>>1&1,C=n&1, r=evalC(c,A,B,C), here=A===ins[0]&&B===ins[1]&&C===ins[2];
+    h+='<tr class="'+(here?"cur":"")+'" data-n="'+n+'"><td>'+A+'</td><td>'+B+'</td><td>'+C+'</td><td>'+r.x+'</td>'+(shape===3?'<td>'+r.y+'</td>':'')+'<td class="'+(r.q?"q1":"")+'">'+r.q+'</td>'+(target?'<td>'+target[n]+'</td>':'')+'</tr>';
+  }
+  $("tt").innerHTML=h+'</tbody>';
+}
+$("tt").addEventListener("click",function(e){var tr=e.target.closest("tr[data-n]"); if(!tr) return; var n=+tr.getAttribute("data-n"); ins=[n>>2&1,n>>1&1,n&1]; draw();});
+
+function slots(){
+  var names=shape===3?[["g1","Gate 1 (inputs A and B)"],["g3","Gate 3 (inputs B and C)"],["g2","Gate 2 (the last gate)"]]:[["g1","Gate 1 (inputs A and B)"],["g2","Gate 2 (Gate 1 and C)"]];
+  $("slots").innerHTML=names.map(function(n){return '<label>'+n[1]+'<select data-g="'+n[0]+'">'+TYPES.map(function(t){return '<option'+(g[n[0]]===t?" selected":"")+'>'+t+'</option>';}).join("")+'</select></label>';}).join("");
+  $("slots").querySelectorAll("select").forEach(function(s){s.addEventListener("change",function(){g[s.getAttribute("data-g")]=s.value; clearFb(); draw();});});
+}
+function clearFb(){$("fb").textContent=""; $("fb").className="fb";}
+
+document.querySelectorAll("[data-sh]").forEach(function(b){
+  b.addEventListener("click",function(){
+    shape=+b.getAttribute("data-sh");
+    document.querySelectorAll("[data-sh]").forEach(function(x){x.setAttribute("aria-pressed",x===b);});
+    if(target) newTarget(); else {slots(); draw();}
+  });
+});
+document.querySelectorAll("[data-in]").forEach(function(b,i){b.addEventListener("click",function(){ins[i]^=1; draw();});});
+$("inv").addEventListener("change",function(){inv=$("inv").checked; clearFb(); draw();});
+
+// ~ tinta vine dintr-un circuit ascuns cu aceeasi forma, ca sa existe mereu o solutie
+function newTarget(){
+  var t, tries=0;
+  do{
+    var c={shape:shape,g1:TYPES[Math.floor(Math.random()*5)],g2:TYPES[Math.floor(Math.random()*5)],g3:TYPES[Math.floor(Math.random()*5)],inv:Math.random()<0.25};
+    t=[]; for(var n=0;n<8;n++) t.push(evalC(c,n>>2&1,n>>1&1,n&1).q);
+    var ones=t.reduce(function(a,b){return a+b;},0);
+    var same=t.every(function(v,n){return v===evalC(cur(),n>>2&1,n>>1&1,n&1).q;});
+    tries++;
+  }while((ones===0||ones===8||same)&&tries<50);
+  target=t;
+  $("check").hidden=false; $("stopT").hidden=false;
+  $("tNote").textContent="Change the gates (and the NOT on the output) until your Q column matches the Target column. More than one circuit can be right.";
+  clearFb(); slots(); draw();
+}
+$("newT").addEventListener("click",newTarget);
+$("stopT").addEventListener("click",function(){target=null; $("check").hidden=true; $("stopT").hidden=true; $("tNote").textContent="Press Give me a target. I show you a Target column, and you change the gates until your circuit matches it."; clearFb(); draw(); $("newT").focus();});
+$("check").addEventListener("click",function(){
+  var c=cur(), bad=[];
+  for(var n=0;n<8;n++) if(evalC(c,n>>2&1,n>>1&1,n&1).q!==target[n]) bad.push(n);
+  draw();
+  var rows=$("tt").querySelectorAll("tbody tr");
+  bad.forEach(function(n){var cells=rows[n].querySelectorAll("td"); cells[cells.length-2].classList.add("diff");});
+  if(!bad.length){$("fb").className="fb good"; $("fb").textContent="It matches all 8 rows! Your circuit: "+expr(c)+". Press Give me a target for another one.";}
+  else {$("fb").className="fb bad"; $("fb").textContent=bad.length+" row"+(bad.length>1?"s do":" does")+" not match yet (in red). Look at those rows: which gate would give the target output there?";}
+});
+slots(); draw();
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

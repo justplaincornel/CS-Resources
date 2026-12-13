@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Packet Switching Lab · Computer Science with Mr Cornel</title>
+<meta name="description" content="Split a message into numbered packets, send them by different routes, put them back in order, and resend a lost packet.">
+<link rel="canonical" href="https://justplaincornel.co.uk/computer-systems/packet-switching-lab/">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../assets/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .net{width:100%;max-width:620px;height:auto;display:block;margin:0 auto;background:var(--bg);border:1px solid var(--line);border-radius:6px}
+.activity .net line{stroke:#B8C3CE;stroke-width:3}
+.activity .net line.used{stroke:#7A9BC0}
+.activity .net rect{fill:#fff;stroke:var(--head);stroke-width:2.5}
+.activity .net .rt{fill:#DCE6F2}
+.activity .net text{font:700 13px var(--font);fill:var(--ink);text-anchor:middle}
+.activity .net .pk{fill:var(--hi);stroke:#8A5E00;stroke-width:1.5}
+.activity .net .pk.lost{fill:var(--bad)}
+.activity .net .pkt{font:700 11px var(--mono);fill:#3A2A00}
+.activity .pkts{display:flex;flex-wrap:wrap;gap:8px}
+.activity .pkt{border:1.5px solid var(--line);border-radius:6px;background:var(--surface);font:14px var(--mono);overflow:hidden;min-width:120px;padding:0;text-align:left;color:inherit}
+.activity .pkt .hd{background:var(--head);color:var(--head-ink);padding:4px 8px;font-size:12px;line-height:1.35}
+.activity .pkt .bd{padding:6px 8px;font-weight:700;white-space:pre}
+.activity button.pkt{cursor:pointer}
+.activity button.pkt:hover{border-color:var(--head)}
+.activity .pkt.used{opacity:.35}
+.activity .pkt.missing{border-color:var(--bad);border-style:dashed}
+.activity .rebuilt{font:700 20px var(--mono);background:var(--accent-bg);border-radius:6px;padding:8px 12px;min-height:46px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.activity input#msgIn{width:100%;max-width:440px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/" aria-current="page">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../computer-systems/">Computer systems</a></p>
+<h1>Packet Switching Lab</h1>
+<p class="lead">The internet does not send a message in one piece. It cuts it into packets, and each packet finds its own way. I made this lab so you can watch that happen, including what goes wrong.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>Type a short message and choose the packet size, then press <b>Split</b>.</li>
+      <li>Read a packet: it has a header (from, to, number) and a part of the message.</li>
+      <li>Press <b>Send</b> and watch the packets take different routes and arrive out of order.</li>
+      <li>Press <b>Reassemble</b>. Tick <b>Lose a packet</b> to see how a missing packet is sent again.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Packet Switching Lab">
+<div class="app">
+  <div class="card">
+    <div class="row">
+      <label class="lbl" for="msgIn">Message</label>
+    </div>
+    <input id="msgIn" type="text" maxlength="48" autocomplete="off" value="Meet me at the park at six">
+    <div class="row">
+      <label class="lbl" for="size">Characters per packet</label>
+      <select id="size"><option>4</option><option selected>6</option><option>8</option></select>
+      <button class="btn go" id="split" type="button">Split</button>
+    </div>
+    <p class="fb" id="fb0" aria-live="polite"></p>
+    <div class="pkts" id="pkts"></div>
+  </div>
+  <div class="card">
+    <svg class="net" id="net" viewBox="0 0 520 240" aria-hidden="true"></svg>
+    <div class="row">
+      <button class="btn go" id="send" type="button">Send</button>
+      <label><input type="checkbox" id="lose"> Lose a packet on the way</label>
+      <button class="btn" id="resend" type="button" hidden>Ask for the missing packet</button>
+    </div>
+    <p class="fb" id="fb1" aria-live="polite"></p>
+  </div>
+  <div class="card" id="part3" hidden>
+    <span class="lbl">Arrived, in the order they came</span>
+    <p class="note">Click the packets in the right order (packet 1 first) to rebuild the message.</p>
+    <div class="pkts" id="arrived"></div>
+    <span class="lbl">The rebuilt message</span>
+    <p class="rebuilt" id="rebuilt"></p>
+    <div class="row"><button class="btn" id="auto" type="button">Put them in order for me</button></div>
+    <p class="fb" id="fb2" aria-live="polite"></p>
+  </div>
+</div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Computer systems</a></p>
+<script>
+// ~ fiecare pachet primeste un drum la intamplare prin retea, asa ca ajung in alta ordine
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var NODES={S:[40,120,"Sender"],R1:[150,50,"R1"],R2:[150,190,"R2"],R3:[270,120,"R3"],R4:[390,50,"R4"],R5:[390,190,"R5"],D:[480,120,"Receiver"]};
+var EDGES=[["S","R1"],["S","R2"],["R1","R3"],["R2","R3"],["R1","R4"],["R2","R5"],["R3","R4"],["R3","R5"],["R4","D"],["R5","D"]];
+var PATHS=[["S","R1","R4","D"],["S","R2","R5","D"],["S","R1","R3","R5","D"],["S","R2","R3","R4","D"],["S","R1","R3","R4","D"],["S","R2","R3","R5","D"]];
+var packets=[], arrivedOrder=[], next=1, raf=null, used={}, busy=false;
+var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function base(){
+  var s="";
+  EDGES.forEach(function(e){var a=NODES[e[0]],b=NODES[e[1]]; s+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" class="'+(used[e[0]+e[1]]||used[e[1]+e[0]]?"used":"")+'"/>';});
+  Object.keys(NODES).forEach(function(k){var n=NODES[k], big=n[2].length>2, w=big?76:40; s+='<rect class="'+(big?"":"rt")+'" x="'+(n[0]-w/2)+'" y="'+(n[1]-15)+'" width="'+w+'" height="30" rx="6"/><text x="'+n[0]+'" y="'+(n[1]+5)+'">'+n[2]+'</text>';});
+  return s;
+}
+function card(p,asButton,extra){
+  var tag=asButton?"button":"div";
+  return '<'+tag+(asButton?' type="button"':'')+' class="pkt'+(extra||"")+'" data-n="'+p.n+'"'+(asButton?' aria-label="Packet '+p.n+' of '+packets.length+': '+p.data.replace(/"/g,"&quot;")+'"':'')+'><div class="hd">From: Sender · To: Receiver<br>Packet '+p.n+' of '+packets.length+'</div><div class="bd">'+p.data.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/ /g,"·")+'</div></'+tag+'>';
+}
+
+function split(){
+  if(busy) return;
+  var m=$("msgIn").value, k=+$("size").value;
+  if(m.trim().length<6){$("fb0").className="fb bad"; $("fb0").textContent="Type a message of at least 6 characters."; return;}
+  packets=[];
+  for(var i=0;i<m.length;i+=k) packets.push({n:packets.length+1,data:m.slice(i,i+k)});
+  $("pkts").innerHTML=packets.map(function(p){return card(p,false);}).join("");
+  $("fb0").className="fb good";
+  $("fb0").textContent="The message became "+packets.length+" packets. Each one has a header with where it comes from, where it is going, and its number. The dots stand for spaces.";
+  busy=false; $("part3").hidden=true; $("resend").hidden=true; $("fb1").textContent=""; $("fb1").className="fb";
+  used={}; $("net").innerHTML=base();
+}
+
+function pathPts(path){return path.map(function(k){return NODES[k];});}
+function animate(list,done){
+  // ~ fiecare pachet are un start si o durata; daca utilizatorul vrea mai putina miscare, sar direct la final
+  var t0=performance.now();
+  function frame(now){
+    var t=reduce?1e9:now-t0, s=base(), all=true;
+    list.forEach(function(p){
+      var pts=pathPts(p.path), segs=pts.length-1, prog=Math.max(0,Math.min(1,(t-p.delay)/p.dur));
+      if(prog<1) all=false;
+      var stopAt=p.lost?0.55:1, f=Math.min(prog,stopAt)*segs, i=Math.min(Math.floor(f),segs-1), r=f-i;
+      if(prog<=0) return;
+      var x=pts[i][0]+(pts[i+1][0]-pts[i][0])*r, y=pts[i][1]+(pts[i+1][1]-pts[i][1])*r;
+      if(prog>=1&&!p.lost) return;
+      s+='<circle class="pk'+(p.lost&&prog>=stopAt?" lost":"")+'" cx="'+x+'" cy="'+y+'" r="11"/><text class="pkt" x="'+x+'" y="'+(y+4)+'">'+(p.lost&&prog>=stopAt?"✗":p.n)+'</text>';
+    });
+    $("net").innerHTML=s;
+    if(!all) raf=requestAnimationFrame(frame); else {raf=null; done();}
+  }
+  if(raf) cancelAnimationFrame(raf);
+  raf=requestAnimationFrame(frame);
+}
+
+function send(){
+  if(busy||!packets.length) return;
+  busy=true; $("resend").hidden=true; $("part3").hidden=true;
+  used={}; arrivedOrder=[];
+  var lostN=$("lose").checked?1+Math.floor(Math.random()*packets.length):0;
+  packets.forEach(function(p,i){
+    p.path=PATHS[Math.floor(Math.random()*PATHS.length)];
+    p.path.forEach(function(k,j){if(j) used[p.path[j-1]+k]=1;});
+    p.delay=i*260; p.dur=(p.path.length-1)*(380+Math.random()*420); p.lost=p.n===lostN; p.arrive=p.delay+p.dur;
+  });
+  $("fb1").className="fb"; $("fb1").textContent="Sending… Each packet finds its own route through the routers.";
+  animate(packets,function(){
+    arrivedOrder=packets.filter(function(p){return !p.lost;}).sort(function(a,b){return a.arrive-b.arrive;});
+    var order=arrivedOrder.map(function(p){return p.n;}).join(", ");
+    var inOrder=arrivedOrder.every(function(p,i){return i===0||p.n>arrivedOrder[i-1].n;});
+    var msg="They arrived in this order: "+order+". "+(inOrder?"This time they happened to arrive in order, but often they do not.":"They took different routes with different delays, so they arrived out of order.");
+    if(lostN){msg+=" Packet "+lostN+" never arrived. The receiver can see a gap in the numbers, so it asks for packet "+lostN+" again."; $("resend").hidden=false; $("resend").focus();}
+    else busy=false;
+    $("fb1").className="fb"+(lostN?" bad":" good"); $("fb1").textContent=msg;
+    showArrived(lostN);
+  });
+}
+function showArrived(lostN){
+  next=1; $("rebuilt").textContent=""; $("fb2").textContent=""; $("fb2").className="fb";
+  var h=arrivedOrder.map(function(p){return card(p,true);}).join("");
+  if(lostN) h+='<div class="pkt missing"><div class="hd">Packet '+lostN+' of '+packets.length+'</div><div class="bd">missing</div></div>';
+  $("arrived").innerHTML=h; $("part3").hidden=false;
+}
+$("resend").addEventListener("click",function(){
+  var p=packets.filter(function(x){return x.lost;})[0]; if(!p) return;
+  p.lost=false; p.path=PATHS[Math.floor(Math.random()*PATHS.length)]; p.delay=0; p.dur=(p.path.length-1)*450;
+  $("resend").hidden=true; $("fb1").className="fb"; $("fb1").textContent="Sending packet "+p.n+" again…";
+  animate([p],function(){
+    arrivedOrder.push(p);
+    $("fb1").className="fb good"; $("fb1").textContent="Packet "+p.n+" arrived this time. Now every packet is here, so the message can be rebuilt.";
+    busy=false; showArrived(0);
+    var f=$("arrived").querySelector("button"); if(f) f.focus();
+  });
+});
+$("arrived").addEventListener("click",function(e){
+  var b=e.target.closest("button.pkt"); if(!b||b.classList.contains("used")) return;
+  if($("arrived").querySelector(".missing")){$("fb2").className="fb bad"; $("fb2").textContent="A packet is still missing. Ask for it first."; return;}
+  var n=+b.getAttribute("data-n");
+  if(n!==next){$("fb2").className="fb bad"; $("fb2").textContent="That is packet "+n+". Look at the headers: which packet number comes next?"; return;}
+  b.classList.add("used"); $("rebuilt").textContent+=packets[n-1].data; next++;
+  if(next>packets.length){$("fb2").className="fb good"; $("fb2").textContent="Message rebuilt! The packet numbers in the headers made it possible, even though they arrived out of order.";}
+  else {$("fb2").className="fb"; $("fb2").textContent="Good. Now find packet "+next+".";}
+});
+$("auto").addEventListener("click",function(){
+  if($("arrived").querySelector(".missing")){$("fb2").className="fb bad"; $("fb2").textContent="A packet is still missing. Ask for it first."; return;}
+  $("rebuilt").textContent=packets.map(function(p){return p.data;}).join("");
+  $("arrived").querySelectorAll("button.pkt").forEach(function(b){b.classList.add("used");}); next=packets.length+1;
+  $("fb2").className="fb good"; $("fb2").textContent="Sorted by packet number and joined: the message is back in one piece.";
+});
+$("split").addEventListener("click",split);
+$("send").addEventListener("click",send);
+$("msgIn").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault(); split();}});
+$("net").innerHTML=base();
+split();
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>
