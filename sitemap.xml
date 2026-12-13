@@ -4,6 +4,7 @@
   <url><loc>https://justplaincornel.co.uk/about/</loc></url>
   <url><loc>https://justplaincornel.co.uk/algorithms/</loc></url>
   <url><loc>https://justplaincornel.co.uk/algorithms/condition-lab/</loc></url>
+  <url><loc>https://justplaincornel.co.uk/algorithms/decomposition-and-abstraction-sort/</loc></url>
   <url><loc>https://justplaincornel.co.uk/algorithms/flowchart-tracer/</loc></url>
   <url><loc>https://justplaincornel.co.uk/algorithms/leading-zero-checker/</loc></url>
   <url><loc>https://justplaincornel.co.uk/algorithms/remainder-machine/</loc></url>
@@ -11,24 +12,32 @@
   <url><loc>https://justplaincornel.co.uk/algorithms/sorting-step-through/</loc></url>
   <url><loc>https://justplaincornel.co.uk/algorithms/spot-the-bug/</loc></url>
   <url><loc>https://justplaincornel.co.uk/algorithms/trace-table-trainer/</loc></url>
+  <url><loc>https://justplaincornel.co.uk/algorithms/validation-lab/</loc></url>
   <url><loc>https://justplaincornel.co.uk/computer-systems/</loc></url>
   <url><loc>https://justplaincornel.co.uk/computer-systems/caesar-cipher-wheel/</loc></url>
   <url><loc>https://justplaincornel.co.uk/computer-systems/cpu-cycle-stepper/</loc></url>
+  <url><loc>https://justplaincornel.co.uk/computer-systems/expression-circuit-table-match/</loc></url>
   <url><loc>https://justplaincornel.co.uk/computer-systems/full-adder-workshop/</loc></url>
   <url><loc>https://justplaincornel.co.uk/computer-systems/gate-switchboard/</loc></url>
   <url><loc>https://justplaincornel.co.uk/computer-systems/half-adder-workshop/</loc></url>
+  <url><loc>https://justplaincornel.co.uk/computer-systems/logic-circuit-builder/</loc></url>
   <url><loc>https://justplaincornel.co.uk/computer-systems/memory-hierarchy-race/</loc></url>
   <url><loc>https://justplaincornel.co.uk/computer-systems/network-topology-lab/</loc></url>
   <url><loc>https://justplaincornel.co.uk/computer-systems/packet-journey/</loc></url>
+  <url><loc>https://justplaincornel.co.uk/computer-systems/packet-switching-lab/</loc></url>
   <url><loc>https://justplaincornel.co.uk/computer-systems/password-strength-timer/</loc></url>
   <url><loc>https://justplaincornel.co.uk/computer-systems/phishing-red-flag-spotter/</loc></url>
+  <url><loc>https://justplaincornel.co.uk/computer-systems/register-walkthrough/</loc></url>
   <url><loc>https://justplaincornel.co.uk/computer-systems/sql-query-builder/</loc></url>
+  <url><loc>https://justplaincornel.co.uk/computer-systems/storage-chooser/</loc></url>
   <url><loc>https://justplaincornel.co.uk/computer-systems/switch-and-gate-lab/</loc></url>
+  <url><loc>https://justplaincornel.co.uk/computer-systems/threats-and-defences/</loc></url>
   <url><loc>https://justplaincornel.co.uk/computer-systems/truth-table-builder/</loc></url>
   <url><loc>https://justplaincornel.co.uk/data-representation/</loc></url>
   <url><loc>https://justplaincornel.co.uk/data-representation/binary-addition-and-overflow/</loc></url>
   <url><loc>https://justplaincornel.co.uk/data-representation/binary-and-ascii-trainer/</loc></url>
   <url><loc>https://justplaincornel.co.uk/data-representation/hex-colour-lab/</loc></url>
+  <url><loc>https://justplaincornel.co.uk/data-representation/hex-converter/</loc></url>
   <url><loc>https://justplaincornel.co.uk/data-representation/huffman-tree-builder/</loc></url>
   <url><loc>https://justplaincornel.co.uk/data-representation/image-formats-lab/</loc></url>
   <url><loc>https://justplaincornel.co.uk/data-representation/pixel-bits-lab/</loc></url>

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validation Lab · Computer Science with Mr Cornel</title>
+<meta name="description" content="Try range, type, length, presence and format checks, and test them with normal, boundary and erroneous data.">
+<link rel="canonical" href="https://justplaincornel.co.uk/algorithms/validation-lab/">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../assets/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.activity .checks li{border:1.5px solid var(--line);border-radius:6px;padding:8px 10px;background:var(--surface)}
+.activity .checks li.pass{border-color:var(--good);background:var(--good-bg)}
+.activity .checks li.fail{border-color:var(--bad);background:var(--bad-bg)}
+.activity .checks .res{font-weight:700}
+.activity .checks code{display:block;font-size:14px;background:#1F2533;color:#E6F0FF;border-radius:4px;padding:6px 8px;margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.activity .verdict{font-size:20px;font-weight:700;margin:0}
+.activity .q{font:700 22px var(--mono);margin:0}
+.activity .rule{margin:0}
+.activity .prog{font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/">Computer systems</a></li>
+        <li><a href="../../algorithms/" aria-current="page">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../algorithms/">Algorithms</a></p>
+<h1>Validation Lab</h1>
+<p class="lead">A robust program checks the data it is given before it uses it. I made this lab so you can see each kind of validation check at work, and practise choosing good test data.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>On <b>Try the checks</b>, choose a field, type a value and see which checks pass.</li>
+      <li>Read the Python code for each check underneath.</li>
+      <li>On <b>Test data</b>, decide whether each value is normal, boundary or erroneous.</li>
+      <li>On <b>Pick the check</b>, choose the best check for each field.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Validation Lab">
+<div class="app">
+  <div class="card">
+    <p class="rule"><b>Validation</b> checks that data is sensible and follows the rules before a program uses it. It cannot check that the data is true: someone could still type the wrong age, as long as it looks like a real age.</p>
+  </div>
+  <div class="card">
+    <div class="tabs" role="tablist" aria-label="Validation Lab">
+      <button role="tab" id="t1" aria-controls="p1" aria-selected="true" type="button">Try the checks</button>
+      <button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1" type="button">Test data</button>
+      <button role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1" type="button">Pick the check</button>
+    </div>
+    <div role="tabpanel" id="p1" aria-labelledby="t1">
+      <div class="row">
+        <label class="lbl" for="field">Field</label>
+        <select id="field">
+          <option value="age">Age in years (0 to 120)</option>
+          <option value="user">Username (3 to 12 letters or digits)</option>
+          <option value="email">Email address</option>
+          <option value="tickets">Number of tickets (1 to 6)</option>
+        </select>
+      </div>
+      <div class="row">
+        <label class="lbl" for="val">Value</label>
+        <input id="val" type="text" autocomplete="off" spellcheck="false" style="width:14em">
+      </div>
+      <p class="verdict" id="verdict" aria-live="polite"></p>
+      <ul class="checks" id="checks"></ul>
+    </div>
+    <div role="tabpanel" id="p2" aria-labelledby="t2" hidden>
+      <div class="row" style="justify-content:space-between"><span class="prog" id="tProg"></span><span class="prog" id="tScore"></span></div>
+      <p class="rule" id="tRule"></p>
+      <p>Is this test value normal, boundary or erroneous?</p>
+      <p class="q" id="tVal"></p>
+      <div class="opts" role="group" aria-label="Kind of test data">
+        <button class="btn" type="button" data-k="normal">Normal</button>
+        <button class="btn" type="button" data-k="boundary">Boundary</button>
+        <button class="btn" type="button" data-k="erroneous">Erroneous</button>
+      </div>
+      <p class="fb" id="tFb" aria-live="polite"></p>
+      <div class="row"><button class="btn go" id="tNext" type="button" hidden>Next value</button></div>
+      <p class="note"><b>Normal</b>: sensible data that should be accepted. <b>Boundary</b>: data right at the edge of what is allowed, or just past it. <b>Erroneous</b>: data that is clearly wrong and must be rejected.</p>
+    </div>
+    <div role="tabpanel" id="p3" aria-labelledby="t3" hidden>
+      <div class="row" style="justify-content:space-between"><span class="prog" id="cProg"></span><span class="prog" id="cScore"></span></div>
+      <p class="q" style="font:600 19px var(--font)" id="cQ"></p>
+      <div class="opts" role="group" aria-label="Kind of check" id="cOpts">
+        <button class="btn" type="button" data-c="Range">Range</button>
+        <button class="btn" type="button" data-c="Length">Length</button>
+        <button class="btn" type="button" data-c="Type">Type</button>
+        <button class="btn" type="button" data-c="Presence">Presence</button>
+        <button class="btn" type="button" data-c="Format">Format</button>
+        <button class="btn" type="button" data-c="Lookup">Lookup</button>
+      </div>
+      <p class="fb" id="cFb" aria-live="polite"></p>
+      <div class="row"><button class="btn go" id="cNext" type="button" hidden>Next field</button></div>
+      <p class="note"><b>Lookup</b> means checking the value against a list of allowed values.</p>
+    </div>
+  </div>
+</div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Algorithms</a></p>
+<script>
+// ~ fiecare camp are o lista de verificari; fiecare verificare are codul Python si o functie care o face
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var FIELDS={
+ age:{ex:"34",checks:[
+  ["Presence check","Something must be typed.",function(v){return v.trim()!=="";},'if age_text == "":\n    print("Please enter your age")'],
+  ["Type check","It must be a whole number.",function(v){return /^\d+$/.test(v.trim());},'if not age_text.isdigit():\n    print("Please use a whole number")'],
+  ["Range check","It must be from 0 to 120.",function(v){var n=+v; return /^\d+$/.test(v.trim())&&n>=0&&n<=120;},'age = int(age_text)\nif age < 0 or age > 120:\n    print("Age must be 0 to 120")']]},
+ user:{ex:"sky_runner",checks:[
+  ["Presence check","Something must be typed.",function(v){return v!=="";},'if name == "":\n    print("Please choose a username")'],
+  ["Length check","It must be 3 to 12 characters long.",function(v){return v.length>=3&&v.length<=12;},'if len(name) < 3 or len(name) > 12:\n    print("Use 3 to 12 characters")'],
+  ["Format check","Only letters and digits.",function(v){return /^[A-Za-z0-9]+$/.test(v);},'if not name.isalnum():\n    print("Letters and digits only")']]},
+ email:{ex:"sam@example.com",checks:[
+  ["Presence check","Something must be typed.",function(v){return v.trim()!=="";},'if email == "":\n    print("Please enter your email")'],
+  ["Format check","Exactly one @, something before it, and a dot somewhere after it.",function(v){return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);},'parts = email.split("@")\nif len(parts) != 2 or parts[0] == "" or "." not in parts[1]:\n    print("That does not look like an email address")']]},
+ tickets:{ex:"7",checks:[
+  ["Presence check","Something must be typed.",function(v){return v.trim()!=="";},'if text == "":\n    print("How many tickets?")'],
+  ["Type check","It must be a whole number.",function(v){return /^\d+$/.test(v.trim());},'if not text.isdigit():\n    print("Please use a whole number")'],
+  ["Range check","It must be from 1 to 6.",function(v){var n=+v; return /^\d+$/.test(v.trim())&&n>=1&&n<=6;},'tickets = int(text)\nif tickets < 1 or tickets > 6:\n    print("You can buy 1 to 6 tickets")']]}
+};
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function runChecks(){
+  var F=FIELDS[$("field").value], v=$("val").value, all=true;
+  $("checks").innerHTML=F.checks.map(function(c){
+    var ok=c[2](v); if(!ok) all=false;
+    return '<li class="'+(ok?"pass":"fail")+'"><span class="res">'+(ok?"✓ Pass":"✗ Fail")+'</span> · <b>'+c[0]+'</b>: '+c[1]+'<code>'+esc(c[3])+'</code></li>';
+  }).join("");
+  $("verdict").textContent=all?"Accepted: every check passes.":"Rejected: the program asks again.";
+  $("verdict").style.color=all?"var(--good)":"var(--bad)";
+}
+$("field").addEventListener("change",function(){$("val").value=FIELDS[$("field").value].ex; runChecks();});
+$("val").addEventListener("input",runChecks);
+
+// ~ datele de test: valorile chiar de dincolo de limita le accept si ca boundary, si ca erroneous, cu explicatie
+var T=[
+ {rule:"Age must be a whole number from 0 to 120.",items:[["45","normal","45 is well inside 0 to 120, so it should be accepted."],["0","boundary","0 is the lowest age allowed. It should be accepted."],["120","boundary","120 is the highest age allowed. It should be accepted."],["121","boundary/erroneous","121 is just past the top limit, so it must be rejected. Many people call it boundary data because it tests the edge; some call it erroneous. Both are fine if you explain it."],["-1","boundary/erroneous","-1 is just below the limit, so it must be rejected. It tests the edge of the range."],["forty","erroneous","Text instead of a number: clearly wrong, it must be rejected."],["12.5","erroneous","Not a whole number, so it must be rejected."]]},
+ {rule:"Number of tickets must be a whole number from 1 to 6.",items:[["3","normal","3 is a sensible number of tickets."],["1","boundary","1 is the smallest number allowed."],["6","boundary","6 is the largest number allowed."],["7","boundary/erroneous","7 is just past the limit, so it must be rejected."],["0","boundary/erroneous","0 is just below the limit, so it must be rejected."],["","erroneous","Nothing was typed. The presence check must reject it."],["-20","erroneous","Clearly wrong: nobody buys minus 20 tickets."]]},
+ {rule:"A username must be 3 to 12 characters long.",items:[["skyrunner","normal","9 characters: comfortably inside 3 to 12."],["abc","boundary","Exactly 3 characters: the shortest allowed."],["abcdefghijkl","boundary","Exactly 12 characters: the longest allowed."],["ab","boundary/erroneous","2 characters: just too short, so it must be rejected."],["abcdefghijklm","boundary/erroneous","13 characters: just too long, so it must be rejected."],["a","erroneous","Far too short."]]}
+];
+var tq=[], ti=0, tRight=0, tDone=false;
+function buildT(){tq=[]; T.forEach(function(r){r.items.forEach(function(it){tq.push({rule:r.rule,v:it[0],k:it[1],why:it[2]});});}); for(var i=tq.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=tq[i];tq[i]=tq[j];tq[j]=x;} ti=0; tRight=0;}
+function loadT(){
+  var q=tq[ti]; tDone=false;
+  $("tProg").textContent="Value "+(ti+1)+" of "+tq.length; $("tScore").textContent="Correct: "+tRight;
+  $("tRule").textContent="Rule: "+q.rule; $("tVal").textContent=q.v===""?"(nothing typed)":'"'+q.v+'"';
+  $("tFb").textContent=""; $("tFb").className="fb"; $("tNext").hidden=true;
+}
+document.querySelectorAll("[data-k]").forEach(function(b){
+  b.addEventListener("click",function(){
+    if(tDone) return; tDone=true;
+    var q=tq[ti], ok=q.k.split("/").indexOf(b.getAttribute("data-k"))>=0; if(ok) tRight++;
+    $("tScore").textContent="Correct: "+tRight;
+    $("tFb").className="fb "+(ok?"good":"bad");
+    $("tFb").textContent=(ok?"Yes. ":"Not quite. ")+q.why;
+    $("tNext").hidden=false; $("tNext").textContent=ti<tq.length-1?"Next value":"Start again"; $("tNext").focus();
+  });
+});
+$("tNext").addEventListener("click",function(){if(ti<tq.length-1) ti++; else buildT(); loadT(); document.querySelector('[data-k="normal"]').focus();});
+
+var C=[
+ ["A percentage must be from 0 to 100.","Range","The value must sit between a lowest and a highest number."],
+ ["A password must have at least 8 characters.","Length","The rule is about how many characters there are."],
+ ["The surname box must not be left empty.","Presence","The only rule is that something is typed."],
+ ["Number of guests must be a whole number.","Type","The rule is about the kind of data: an integer."],
+ ["An email address must contain an @ with text on both sides.","Format","The data must follow a pattern."],
+ ["A shirt size must be S, M, L or XL.","Lookup","The value must be one of a short list of allowed values."],
+ ["A month number must be from 1 to 12.","Range","Between a lowest and a highest number."],
+ ["A UK postcode must look like AB1 2CD.","Format","Letters and digits must appear in a set pattern."],
+ ["A day of the week must be Monday to Sunday, written in full.","Lookup","Check it against the list of seven day names."]
+];
+var ci=0, cRight=0, cDone=false;
+function loadC(){
+  cDone=false;
+  $("cProg").textContent="Field "+(ci+1)+" of "+C.length; $("cScore").textContent="Correct: "+cRight;
+  $("cQ").textContent=C[ci][0]; $("cFb").textContent=""; $("cFb").className="fb"; $("cNext").hidden=true;
+}
+document.querySelectorAll("[data-c]").forEach(function(b){
+  b.addEventListener("click",function(){
+    if(cDone) return; cDone=true;
+    var ok=b.getAttribute("data-c")===C[ci][1]; if(ok) cRight++;
+    $("cScore").textContent="Correct: "+cRight;
+    $("cFb").className="fb "+(ok?"good":"bad");
+    $("cFb").textContent=(ok?"Yes, a "+C[ci][1].toLowerCase()+" check. ":"The best fit is a "+C[ci][1].toLowerCase()+" check. ")+C[ci][2];
+    $("cNext").hidden=false; $("cNext").textContent=ci<C.length-1?"Next field":"Start again"; $("cNext").focus();
+  });
+});
+$("cNext").addEventListener("click",function(){if(ci<C.length-1) ci++; else {ci=0; cRight=0;} loadC(); document.querySelector('[data-c="Range"]').focus();});
+
+var tabs=[$("t1"),$("t2"),$("t3")];
+function pick(t){tabs.forEach(function(x){var on=x===t;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1;$(x.getAttribute("aria-controls")).hidden=!on;});}
+tabs.forEach(function(t,k){
+  t.addEventListener("click",function(){pick(t);});
+  t.addEventListener("keydown",function(e){if(e.key==="ArrowRight"||e.key==="ArrowLeft"){var n=tabs[(k+(e.key==="ArrowRight"?1:2))%3];pick(n);n.focus();e.preventDefault();}});
+});
+$("val").value=FIELDS.age.ex; runChecks(); buildT(); loadT(); loadC();
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>
