@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Code Order · Computer Science with Mr Cornel</title>
+<meta name="description" content="Put jumbled lines of Python into the right order: if and elif, loops, lists, functions, input checks and 2D lists.">
+<link rel="canonical" href="https://justplaincornel.co.uk/python/python-code-order/">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../assets/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .goal{margin:0;font-size:17px}
+.activity .lines{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.activity .lines li{display:flex;align-items:center;gap:6px;background:var(--surface);border:1.5px solid var(--line);border-radius:6px;padding:4px 6px;min-width:0}
+.activity .lines li.ok{border-color:var(--good);background:var(--good-bg)}
+.activity .lines li.no{border-color:var(--bad);background:var(--bad-bg)}
+.activity .lines pre{flex:1;margin:0;font:15px/1.4 var(--mono);white-space:pre;overflow-x:auto;padding:6px 4px;min-width:0}
+.activity .lines .mv{display:flex;gap:4px;flex:none}
+.activity .out{background:#1B2430;color:#E8F0E8;font:15px/1.4 var(--mono);border-radius:6px;padding:10px 12px;margin:0;white-space:pre-wrap}
+@media (max-width:520px){.activity .lines pre{font-size:13px}}
+.activity .dots{display:flex;gap:6px;flex-wrap:wrap}
+.activity .dots span{width:14px;height:14px;border-radius:50%;border:2px solid var(--head)}
+.activity .dots span.done{background:var(--good);border-color:var(--good)}
+.activity .dots span.cur{outline:3px solid var(--hi);outline-offset:1px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/" aria-current="page">Python practice</a></li>
+        <li><a href="../../scratch/">Scratch</a></li>
+        <li><a href="../../impacts/">Impacts of technology</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../python/">Python practice</a></p>
+<h1>Python Code Order</h1>
+<p class="lead">Reading code is a skill, just like writing it. In these puzzles all the lines are there, but they are in the wrong order. I made them so you can practise how a program fits together.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>Choose a puzzle and read what the program should do.</li>
+      <li>Move the lines with the ↑ and ↓ buttons until the order is right. The indents are already done for you.</li>
+      <li>Press <b>Check my order</b>. Green lines are in the right place.</li>
+      <li>Stuck? Press <b>Hint</b>. When you solve it, you see what the program prints.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Python Code Order">
+<div class="app">
+  <div class="card">
+    <div class="row">
+      <label class="lbl" for="pz">Puzzle</label>
+      <select id="pz"></select>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+    </div>
+    <p class="goal" id="goal"></p>
+    <ol class="lines" id="lines" aria-label="The lines of code, in your order"></ol>
+    <div class="row">
+      <button class="btn go" id="chk" type="button">Check my order</button>
+      <button class="btn" id="mix" type="button">Shuffle again</button>
+      <button class="btn" id="hint" type="button">Hint</button>
+      <button class="btn" id="nx" type="button">Next puzzle</button>
+    </div>
+    <p class="fb" id="fb" aria-live="polite"></p>
+    <div id="outBox" hidden>
+      <span class="lbl">What the program prints</span>
+      <pre class="out" id="out"></pre>
+    </div>
+  </div>
+</div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Python practice</a></p>
+<script>
+// ~ fiecare puzzle are liniile in ordinea buna; le amestec, iar tu le muti cu butoanele sus si jos
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+// ~ alt = alte ordini care merg la fel de bine (indicii din lista buna)
+var P=[
+ {t:"Hot, warm or cold",g:"Ask for the temperature. Print Hot above 25, Warm above 15, and Cold otherwise.",
+  l:['temp = int(input("Temperature: "))','if temp > 25:','    print("Hot")','elif temp > 15:','    print("Warm")','else:','    print("Cold")'],
+  o:'Temperature: 18\nWarm',h:"An if statement starts with if, then any elif parts, then else last."},
+ {t:"Add up 1 to 5",g:"Add the numbers 1 to 5 and print the total once, at the end.",
+  l:['total = 0','for n in range(1, 6):','    total = total + n','print(total)'],
+  o:'15',h:"The total must start at 0 before the loop. The print is not indented, so it runs once, after the loop."},
+ {t:"Countdown",g:"Print 3, 2, 1, then Lift off!",
+  l:['count = 3','while count > 0:','    print(count)','    count = count - 1','print("Lift off!")'],
+  o:'3\n2\n1\nLift off!',h:"Print the number before you take 1 away, or the countdown starts at 2."},
+ {t:"A function that returns",g:"Write a function that works out the area of a rectangle, then print the area of a 4 by 5 rectangle.",
+  l:['def area(width, height):','    result = width * height','    return result','print(area(4, 5))'],
+  o:'20',h:"The def line comes first. A function must be defined before you call it."},
+ {t:"Build a list",g:"Ask for 3 names, add each one to a list, then print the list.",
+  l:['names = []','for i in range(3):','    name = input("Name: ")','    names.append(name)','print(names)'],
+  o:"Name: Ada\nName: Alan\nName: Grace\n['Ada', 'Alan', 'Grace']",h:"Make the empty list before the loop, or it is emptied again every time."},
+ {t:"Check the input",g:"Keep asking for an age until it is between 0 and 120, then say thank you.",
+  l:['age = int(input("Age: "))','while age < 0 or age > 120:','    print("Please try again.")','    age = int(input("Age: "))','print("Thank you")'],
+  o:'Age: 150\nPlease try again.\nAge: 15\nThank you',h:"Ask once before the loop. Inside the loop, ask again, or the loop never ends."},
+ {t:"Rows and columns",g:"Print every number in a 2D list, one row on each line.",
+  l:['grid = [[1, 2, 3], [4, 5, 6]]','for row in grid:','    for item in row:','        print(item, end=" ")','    print()'],
+  o:'1 2 3 \n4 5 6 ',h:"The inner loop goes through one row. print() on its own ends the line after each row."},
+ {t:"Count the vowels",g:"Ask for a word and count how many vowels it has.",
+  l:['word = input("Word: ").lower()','vowels = 0','for letter in word:','    if letter in "aeiou":','        vowels = vowels + 1','print(vowels)'],
+  alt:[[1,0,2,3,4,5]],o:'Word: Banana\n3',h:"Both the word and the counter must be ready before the loop starts."}];
+var cur=0,order=[],solved={};
+P.forEach(function(p,i){var o=document.createElement("option");o.value=i;o.textContent=(i+1)+". "+p.t;$("pz").appendChild(o);});
+function dots(){$("dots").innerHTML=P.map(function(p,i){return '<span class="'+(solved[i]?"done ":"")+(i===cur?"cur":"")+'"></span>';}).join("");}
+function shuffle(){
+  var n=P[cur].l.length,a;
+  do{a=[];for(var i=0;i<n;i++)a.push(i);for(var j=n-1;j>0;j--){var k=Math.floor(Math.random()*(j+1)),t=a[j];a[j]=a[k];a[k]=t;}}while(isRight(a));
+  order=a;
+}
+function isRight(a){
+  var p=P[cur],ok=[p.l.map(function(_,i){return i;})].concat(p.alt||[]);
+  return ok.some(function(o){return o.join()===a.join();});
+}
+function load(i){cur=i;$("pz").value=i;$("goal").textContent=P[i].g;shuffle();draw();$("fb").textContent="";$("fb").className="fb";$("outBox").hidden=true;dots();}
+function draw(focusIdx,dir){
+  var p=P[cur],ul=$("lines");ul.innerHTML="";
+  order.forEach(function(li,pos){
+    var el=document.createElement("li");
+    var pre=document.createElement("pre");pre.textContent=p.l[li];el.appendChild(pre);
+    var mv=document.createElement("span");mv.className="mv";
+    var short=p.l[li].trim();
+    [["up","↑","Move up: "],["down","↓","Move down: "]].forEach(function(d){
+      var b=document.createElement("button");b.type="button";b.className="btn sm";b.textContent=d[1];b.setAttribute("aria-label",d[2]+short);
+      b.disabled=(d[0]==="up"&&pos===0)||(d[0]==="down"&&pos===order.length-1);
+      b.addEventListener("click",function(){move(pos,d[0]==="up"?-1:1,d[0]);});
+      mv.appendChild(b);
+    });
+    el.appendChild(mv);ul.appendChild(el);
+  });
+  if(focusIdx!=null){var row=ul.children[focusIdx];if(row){var bs=row.querySelectorAll("button"),b=dir==="up"?bs[0]:bs[1];if(b.disabled)b=dir==="up"?bs[1]:bs[0];b.focus();}}
+}
+function move(pos,d,dir){
+  var np=pos+d;if(np<0||np>=order.length)return;
+  var t=order[pos];order[pos]=order[np];order[np]=t;
+  $("fb").textContent="";$("fb").className="fb";$("outBox").hidden=true;
+  draw(np,dir);
+}
+function check(){
+  var p=P[cur],rows=$("lines").children;
+  if(isRight(order)){
+    Array.prototype.forEach.call(rows,function(r){r.className="ok";});
+    solved[cur]=true;dots();
+    $("fb").className="fb good";$("fb").textContent="That's it! The program works. Here is what it prints.";
+    $("out").textContent=p.o;$("outBox").hidden=false;return;
+  }
+  var good=0;
+  order.forEach(function(li,pos){var ok=li===pos;if(ok)good++;rows[pos].className=ok?"ok":"no";});
+  $("fb").className="fb bad";$("fb").textContent=good+" of "+order.length+" lines are in the right place. The green ones are right; move the red ones.";
+}
+$("chk").addEventListener("click",check);
+$("mix").addEventListener("click",function(){load(cur);});
+$("hint").addEventListener("click",function(){$("fb").className="fb";$("fb").textContent="Hint: "+P[cur].h;});
+$("nx").addEventListener("click",function(){load((cur+1)%P.length);$("pz").focus();});
+$("pz").addEventListener("change",function(){load(+$("pz").value);});
+load(0);
+window.__PCO={solve:function(){var p=P[cur];order=p.l.map(function(_,i){return i;});draw();},order:function(){return order.slice();},n:P.length};
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coordinate Catch · Computer Science with Mr Cornel</title>
+<meta name="description" content="Read the x and y position of dots on the Scratch stage, from −240 to 240 and from −180 to 180.">
+<link rel="canonical" href="https://justplaincornel.co.uk/scratch/coordinate-catch/">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../assets/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-weight:700;margin-bottom:6px}
+.activity .hint{font-size:15px;background:#fff8e8;border:1px solid #f0d9a4;border-radius:8px;padding:6px 10px;margin-bottom:8px}
+.activity svg{width:100%;height:auto;display:block}
+.activity .form{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.activity label{font-weight:700;font-size:20px}
+.activity input{font:20px ui-monospace,Menlo,Consolas,monospace;width:100px;padding:6px 8px;border:2px solid var(--line);border-radius:8px}
+.activity .fb{min-height:1.6em;margin-top:10px;font-size:18px;font-weight:600}
+.activity .end{display:none;text-align:center;border:2px solid var(--ok);background:#eef8f2;border-radius:12px;padding:14px;margin-top:10px}
+.activity .end .big{font-size:32px;font-weight:800;color:var(--ok)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../scratch/" aria-current="page">Scratch</a></li>
+        <li><a href="../../impacts/">Impacts of technology</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../scratch/">Scratch</a></p>
+<h1>Coordinate Catch</h1>
+<p class="lead">Every sprite in Scratch has an x and a y position. I made this game so you can practise reading positions on the stage, including the negative ones on the left and at the bottom.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>Look at the blue dot on the stage.</li>
+      <li>Type its x position (left and right) and its y position (up and down).</li>
+      <li>Press <b>Check</b>, or Enter. You are right if you are within 10 steps.</li>
+      <li>There are 10 dots in a round. Aim for 8 or more.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Coordinate Catch">
+<div class="top"><span id="prog">Dot 1 of 10</span><span id="score">Score: 0</span></div>
+  <div class="hint">x first: left/right. y: up/down. Left and down are negative.</div>
+  <svg id="stage" viewBox="-40 -30 560 420" aria-label="Stage 480 by 360, centre 0,0">
+    <rect x="0" y="0" width="480" height="360" fill="#ffffff" stroke="#9fb3d6" stroke-width="2"/>
+    <g stroke="#eef1f6" stroke-width="1" id="gridlines"></g>
+    <line x1="240" y1="0" x2="240" y2="360" stroke="#b9c4d8" stroke-width="1.5"/>
+    <line x1="0" y1="180" x2="480" y2="180" stroke="#b9c4d8" stroke-width="1.5"/>
+    <g font-size="14" fill="#5b6478" font-family="ui-monospace,Menlo,Consolas,monospace">
+      <text x="0" y="200" text-anchor="end" dx="-4">−240</text>
+      <text x="480" y="200" dx="4">240</text>
+      <text x="246" y="-8">180</text>
+      <text x="246" y="378">−180</text>
+      <text x="244" y="196">0</text>
+      <text x="482" y="176" font-weight="700">x</text>
+      <text x="232" y="-10" font-weight="700" text-anchor="end">y</text>
+    </g>
+    <g id="guessMark" class="hidden"><line x1="-8" y1="-8" x2="8" y2="8" stroke="#b3261e" stroke-width="3"/><line x1="-8" y1="8" x2="8" y2="-8" stroke="#b3261e" stroke-width="3"/></g>
+    <circle id="dot" r="9" fill="#1f5fbf" stroke="#fff" stroke-width="3"/>
+    <text id="dotLabel" font-size="15" font-weight="700" fill="#1d7a46" class="hidden"></text>
+  </svg>
+  <div class="form" id="form">
+    <label for="gx">x</label><input id="gx" type="text" inputmode="text" autocomplete="off" aria-label="x">
+    <label for="gy">y</label><input id="gy" type="text" inputmode="text" autocomplete="off" aria-label="y">
+    <button type="button" class="btn go" id="check">Check</button>
+    <button type="button" class="btn hidden" id="next">Next dot →</button>
+  </div>
+  <div class="fb" id="fb" aria-live="polite"></div>
+  <div class="end" id="end"><div class="big" id="final"></div><div id="endmsg"></div><p><button type="button" class="btn go" id="again">Play again</button></p></div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Scratch</a></p>
+<script>
+// ~ scena are 480 x 360 de puncte, cu 0,0 in mijloc; accept un raspuns daca e la cel mult 10 puncte de punct
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var ROUND=10, TOL=10;
+var gl=$("gridlines");
+for(var x=40;x<480;x+=40){if(x===240)continue;var l=document.createElementNS("http://www.w3.org/2000/svg","line");l.setAttribute("x1",x);l.setAttribute("x2",x);l.setAttribute("y1",0);l.setAttribute("y2",360);gl.appendChild(l);}
+for(var y=40;y<360;y+=40){if(y===180)continue;var m=document.createElementNS("http://www.w3.org/2000/svg","line");m.setAttribute("y1",y);m.setAttribute("y2",y);m.setAttribute("x1",0);m.setAttribute("x2",480);gl.appendChild(m);}
+function sx(x){return x+240;} function sy(y){return 180-y;}
+function rnd10(lo,hi){return 10*(Math.floor(Math.random()*((hi-lo)/10+1))+lo/10);}
+function isRight(tx,ty,gx,gy){return Math.abs(gx-tx)<=TOL&&Math.abs(gy-ty)<=TOL;}
+function parse(s){s=String(s).trim().replace(/[−–—]/g,"-").replace(/\s+/g,"");if(!/^[+-]?\d+(\.\d+)?$/.test(s))return null;return parseFloat(s);}
+function makeDots(){
+  var out=[],seen={};
+  while(out.length<ROUND){
+    var x=rnd10(-240,240),y=rnd10(-180,180),k=x+","+y;
+    if(seen[k]||(x===0&&y===0))continue;   
+    seen[k]=1;out.push({x:x,y:y});
+  }
+  
+  if(!out.some(function(d){return d.x<0;}))out[0].x=-out[0].x||-120;
+  if(!out.some(function(d){return d.y<0;}))out[1].y=-out[1].y||-90;
+  return out;
+}
+var dots=[],i=0,score=0,answered=false;
+function start(first){dots=makeDots();i=0;score=0;$("end").style.display="none";$("form").classList.remove("hidden");show(first);}
+function show(noFocus){
+  answered=false;var d=dots[i];
+  $("dot").setAttribute("cx",sx(d.x));$("dot").setAttribute("cy",sy(d.y));
+  $("guessMark").classList.add("hidden");$("dotLabel").classList.add("hidden");
+  $("prog").textContent="Dot "+(i+1)+" of "+ROUND;$("score").textContent="Score: "+score;
+  $("gx").value="";$("gy").value="";$("fb").textContent="";$("fb").className="fb";
+  $("check").classList.remove("hidden");$("next").classList.add("hidden");if(!noFocus)$("gx").focus();
+}
+function check(){
+  if(answered)return;
+  var gx=parse($("gx").value),gy=parse($("gy").value);
+  if(gx===null||gy===null){$("fb").className="fb no";$("fb").textContent="Type a number in both boxes (for example -120 or 90).";return;}
+  answered=true;var d=dots[i],ok=isRight(d.x,d.y,gx,gy);
+  if(ok)score++;
+  var gm=$("guessMark");gm.setAttribute("transform","translate("+sx(Math.max(-250,Math.min(250,gx)))+","+sy(Math.max(-190,Math.min(190,gy)))+")");gm.classList.remove("hidden");
+  var lab=$("dotLabel");lab.textContent="("+d.x+", "+d.y+")";lab.setAttribute("x",sx(d.x)+(d.x>150?-90:12));lab.setAttribute("y",sy(d.y)+(d.y>150?22:-12));lab.classList.remove("hidden");
+  $("fb").className="fb "+(ok?"ok":"no");
+  $("fb").textContent=(ok?"✓ Caught it! ":"✗ Not close enough. ")+"The dot is at x: "+d.x+", y: "+d.y+". You said x: "+gx+", y: "+gy+".";
+  $("score").textContent="Score: "+score;
+  $("check").classList.add("hidden");
+  if(i<ROUND-1){$("next").classList.remove("hidden");$("next").focus();}
+  else setTimeout(finish,900);
+}
+function finish(){
+  $("form").classList.add("hidden");$("prog").textContent="Finished";
+  $("final").textContent="Score: "+score+" out of "+ROUND;
+  $("endmsg").textContent=(score>=8?"Great work! 8 or more means you really know your coordinates.":"Aim for 8 or more. Press Play again to try new dots.");
+  $("end").style.display="block";$("again").focus();
+}
+$("check").addEventListener("click",check);
+["gx","gy"].forEach(function(id){$(id).addEventListener("keydown",function(e){if(e.key==="Enter"){if(id==="gx"&&$("gy").value===""){$("gy").focus();}else check();}});});
+$("next").addEventListener("click",function(){i++;show();});
+$("again").addEventListener("click",function(){start(false);});
+start(true);
+window.__CC={isRight:isRight,parse:parse,dots:function(){return dots.slice();},setDot:function(x,y){dots[i]={x:x,y:y};show();}};
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tech Law Case Files · Computer Science with Mr Cornel</title>
+<meta name="description" content="Decide which UK law applies in each case: the Computer Misuse Act, the Data Protection Act, or copyright law. Then sort the impacts of new technology.">
+<link rel="canonical" href="https://justplaincornel.co.uk/impacts/tech-law-case-files/">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../assets/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .laws{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.activity .law{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:14px}
+.activity .law b{display:block;color:var(--head);font-size:15px}
+.activity .case{font-size:18px;font-weight:600;margin:0}
+.activity .choices{display:flex;flex-direction:column;gap:8px}
+.activity .choices .btn{text-align:left}
+.activity .choices .btn.right{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+.activity .choices .btn.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.activity .stm{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.activity .stm li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:var(--surface);border:1.5px solid var(--line);border-radius:6px;padding:8px 10px}
+.activity .stm li span{flex:1 1 260px}
+.activity .stm li.ok{border-color:var(--good);background:var(--good-bg)}
+.activity .stm li.no{border-color:var(--bad);background:var(--bad-bg)}
+.activity .stm .why{flex-basis:100%;font-size:14px;color:var(--muted);margin:0}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../scratch/">Scratch</a></li>
+        <li><a href="../../impacts/" aria-current="page">Impacts of technology</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../impacts/">Impacts of technology</a></p>
+<h1>Tech Law Case Files</h1>
+<p class="lead">Some uses of technology break the law, and some are legal but still raise hard questions. I made these case files so you can practise telling the laws apart and thinking about impacts.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>On <b>Case files</b>, read each case and choose the law that applies, or none.</li>
+      <li>Read my reason after each answer. The three laws are summed up at the top.</li>
+      <li>On <b>Weigh it up</b>, choose a technology and decide what kind of impact each statement describes.</li>
+      <li>Some statements fit more than one kind. Choose the best fit.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Tech Law Case Files">
+<div class="app">
+  <div class="card">
+    <div class="tabs" role="tablist" aria-label="Tech Law Case Files">
+      <button role="tab" id="t1" aria-controls="p1" aria-selected="true" type="button">Case files</button>
+      <button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1" type="button">Weigh it up</button>
+    </div>
+    <div role="tabpanel" id="p1" aria-labelledby="t1">
+      <div class="laws">
+        <div class="law"><b>Computer Misuse Act 1990</b>Getting into a computer or data without permission, doing it to commit another crime, or changing or damaging data and programs.</div>
+        <div class="law"><b>Data Protection Act 2018</b>Organisations must keep personal data safe, use it fairly, collect only what they need, keep it only as long as they need it, and show you your data if you ask.</div>
+        <div class="law"><b>Copyright, Designs and Patents Act 1988</b>Protects the work people create, such as music, films, books, pictures and software. You need permission to copy or share it.</div>
+      </div>
+      <div class="row"><span>Case <b id="cn">1</b> of <b id="ct"></b></span><span>Score: <b id="sc">0</b></span></div>
+      <p class="case" id="case"></p>
+      <div class="choices" id="choices"></div>
+      <p class="fb" id="fb" aria-live="polite"></p>
+      <div class="row"><button class="btn go" id="next" type="button">Next case</button></div>
+      <p class="note">This is a simple guide to UK law for learning, not legal advice.</p>
+    </div>
+    <div role="tabpanel" id="p2" aria-labelledby="t2" hidden>
+      <div class="row">
+        <label class="lbl" for="topic">Technology</label>
+        <select id="topic"></select>
+      </div>
+      <p class="rule">New technology affects people in many ways. For each statement, choose the kind of impact it describes best: <b>ethical</b> (is it right or fair?), <b>legal</b> (what does the law say?), <b>environmental</b> (what does it do to the planet?) or <b>cultural</b> (how does it change the way people live?).</p>
+      <ul class="stm" id="stm"></ul>
+      <div class="row"><button class="btn go" id="chk2" type="button">Check</button></div>
+      <p class="fb" id="fb2" aria-live="polite"></p>
+      <p class="note">Some statements touch more than one kind of impact. Pick the one that fits best, then read my reason.</p>
+    </div>
+  </div>
+</div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Impacts of technology</a></p>
+<script>
+// ~ cazuri inventate de mine; pentru fiecare alegi legea care se aplica (sau niciuna)
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var LAWS=["Computer Misuse Act 1990","Data Protection Act 2018","Copyright, Designs and Patents Act 1988","None of these laws, but it is worth asking whether it is right"];
+var C=[
+ {q:"Jake guesses his friend's password and reads her messages, just to see what she says.",a:0,why:"Getting into an account without permission is unauthorised access, even if nothing is changed."},
+ {q:"An online shop sells its customers' email addresses to another company without asking them.",a:1,why:"Personal data must be used fairly and only for the reason it was collected."},
+ {q:"Mia copies a new film and puts it online for anyone to download free.",a:2,why:"The film belongs to the people who made it. Sharing copies without permission breaks copyright."},
+ {q:"Someone sends a virus that deletes files on a company's computers.",a:0,why:"Changing or damaging data and programs without permission is an offence under this Act."},
+ {q:"A website keeps people's details for years after they closed their accounts, for no reason.",a:1,why:"Personal data should be kept only for as long as it is needed."},
+ {q:"Leo puts a famous song in his video and uploads it without permission.",a:2,why:"The song is protected by copyright. He needs permission or a licence to use it."},
+ {q:"An office worker logs in to a colleague's account to change where her pay goes.",a:0,why:"Getting in without permission in order to commit another crime, here theft, is a more serious offence under this Act."},
+ {q:"A company will not tell a customer what personal data it holds about him.",a:1,why:"People have the right to ask for a copy of the personal data an organisation holds about them."},
+ {q:"Ana writes her own game and shares it free. Someone else starts selling copies of it.",a:2,why:"Software is protected by copyright, just like music or books. Ana's permission is needed."},
+ {q:"A gym asks for your home address, date of birth and phone number, when it only needs an email address to send receipts.",a:1,why:"Organisations should collect only the personal data they actually need."},
+ {q:"A supermarket replaces most of its checkout staff with self-service machines.",a:3,why:"This is legal. But it raises ethical questions about jobs, and about people who find the machines hard to use."},
+ {q:"A company makes a new phone every year, so people feel their old one is out of date.",a:3,why:"No law is broken. It is an environmental and ethical question: more phones mean more waste and more mining."}];
+var ci=0,score=0,answered=false;
+$("ct").textContent=C.length;
+function showC(){
+  answered=false;var c=C[ci];$("cn").textContent=ci+1;$("case").textContent=c.q;$("fb").textContent="";$("fb").className="fb";
+  $("choices").innerHTML="";
+  LAWS.forEach(function(l,i){var b=document.createElement("button");b.type="button";b.className="btn";b.textContent=l;
+    b.addEventListener("click",function(){choose(i,b);});$("choices").appendChild(b);});
+  $("next").textContent=ci===C.length-1?"Start again":"Next case";
+}
+function choose(i,b){
+  if(answered)return;answered=true;var c=C[ci],ok=i===c.a;if(ok)score++;$("sc").textContent=score;
+  $("choices").querySelectorAll("button")[c.a].classList.add("right");if(!ok)b.classList.add("wrong");
+  $("fb").className="fb "+(ok?"good":"bad");$("fb").textContent=(ok?"Correct! ":"Not this one. ")+c.why;
+}
+$("next").addEventListener("click",function(){if(ci===C.length-1){ci=0;score=0;$("sc").textContent=0;}else ci++;showC();$("choices").querySelector("button").focus();});
+
+// ~ al doilea tab: fiecare afirmatie are un singur tip de impact care se potriveste cel mai bine
+var K=["ethical","legal","environmental","cultural"];
+var T=[
+ {n:"Self-driving cars",s:[
+  ["If a crash cannot be avoided, should the car protect its passenger or the people on the road?",0,"This is a question of right and wrong, so it is ethical."],
+  ["The law has to decide who is responsible after a crash: the owner, the maker or the software company.",1,"Deciding who is responsible is a legal question."],
+  ["Electric self-driving cars that share journeys could mean fewer cars and cleaner air in cities.",2,"Cleaner air and fewer cars are environmental impacts."],
+  ["Fewer people might learn to drive, and owning a car might stop being normal.",3,"A change in how people live is a cultural impact."]]},
+ {n:"Throwing away old phones",s:[
+  ["Old phones contain metals that can leak from landfill into soil and water.",2,"Pollution of soil and water is an environmental impact."],
+  ["Mining the metals for new phones can involve unsafe and badly paid work.",0,"Whether this is fair to the workers is an ethical question."],
+  ["A business that sells old work phones with customer data still on them could break the Data Protection Act.",1,"Breaking a law is a legal impact."],
+  ["Many people now expect to get a new phone every two years.",3,"What people expect and how they live is cultural."]]},
+ {n:"Smart doorbell cameras",s:[
+  ["The camera also films neighbours and people walking past, who never agreed to it.",0,"Is it fair to record people without asking? That is ethical."],
+  ["If a camera films beyond your own home and garden, data protection rules can apply to you.",1,"Rules about recording other people are legal."],
+  ["Millions of devices switched on all day use a lot of electricity.",2,"Energy use is an environmental impact."],
+  ["People start to expect that they might be filmed whenever they walk down a street.",3,"A change in how people feel and behave in daily life is cultural."]]}];
+T.forEach(function(t,i){var o=document.createElement("option");o.value=i;o.textContent=t.n;$("topic").appendChild(o);});
+function showT(){
+  var t=T[+$("topic").value];
+  $("stm").innerHTML=t.s.map(function(s,i){return '<li><span>'+s[0]+'</span><select id="k'+i+'" aria-label="Kind of impact for: '+s[0].replace(/"/g,"&quot;")+'"><option value="">Choose…</option>'+K.map(function(k,j){return '<option value="'+j+'">'+k+'</option>';}).join("")+'</select><p class="why" hidden></p></li>';}).join("");
+  $("fb2").textContent="";$("fb2").className="fb";
+}
+function check2(){
+  var t=T[+$("topic").value],good=0,empty=0,rows=$("stm").children;
+  t.s.forEach(function(s,i){var v=$("k"+i).value,w=rows[i].querySelector(".why");
+    if(v===""){empty++;rows[i].className="";w.hidden=true;return;}
+    var ok=+v===s[1];if(ok)good++;rows[i].className=ok?"ok":"no";w.hidden=false;w.textContent=(ok?"Yes. ":"Best fit: "+K[s[1]]+". ")+s[2];});
+  var f=$("fb2");
+  if(empty){f.className="fb";f.textContent="Choose a kind of impact for every statement first ("+empty+" left).";return;}
+  f.className="fb "+(good===t.s.length?"good":"bad");
+  f.textContent=good===t.s.length?"All 4 right! Try another technology.":good+" of 4 right. Read the reasons, then try again.";
+}
+$("topic").addEventListener("change",showT);
+$("chk2").addEventListener("click",check2);
+
+var tabs=[$("t1"),$("t2")];
+function pick(t){tabs.forEach(function(x){var on=x===t;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1;$(x.getAttribute("aria-controls")).hidden=!on;});}
+tabs.forEach(function(t,k){
+  t.addEventListener("click",function(){pick(t);});
+  t.addEventListener("keydown",function(e){if(e.key==="ArrowRight"||e.key==="ArrowLeft"){var n=tabs[1-k];pick(n);n.focus();e.preventDefault();}});
+});
+showC();showT();
+window.__TLC={C:C,T:T};
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

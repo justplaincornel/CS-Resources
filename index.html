@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Computer Science with Mr Cornel</title>
-<meta name="description" content="Free interactive computer science activities and explanations: data representation, computer systems, algorithms and Python practice.">
+<meta name="description" content="Free interactive computer science activities and explanations: data representation, computer systems, algorithms, Python, Scratch and the impacts of technology.">
 <link rel="canonical" href="https://justplaincornel.co.uk/">
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" href="assets/icons/icon-192.png" type="image/png" sizes="192x192">
@@ -23,6 +23,8 @@
         <li><a href="computer-systems/">Computer systems</a></li>
         <li><a href="algorithms/">Algorithms</a></li>
         <li><a href="python/">Python practice</a></li>
+        <li><a href="scratch/">Scratch</a></li>
+        <li><a href="impacts/">Impacts of technology</a></li>
         <li><a href="about/">About</a></li>
       </ul>
     </nav>
@@ -31,15 +33,256 @@
 <main id="main">
 <h1>Computer science, explained and practised</h1>
 <p class="lead">Hello, I'm Mr Cornel. I made this site to help anyone learn computer science by doing it. You'll find short explanations and interactive activities you can use on a computer, a tablet or a phone.</p>
+<section class="finder" aria-labelledby="find">
+  <h2 id="find">Find an activity</h2>
+  <p>There are 58 activities. Type a word, such as <i>binary</i>, <i>loop</i> or <i>network</i>, to find the ones you need.</p>
+  <label for="find-q" class="find-label" hidden>Search the activities</label>
+  <input id="find-q" class="find-q" type="search" autocomplete="off" spellcheck="false" hidden>
+  <p class="find-count" id="find-count" aria-live="polite"></p>
+  <ul class="find-list" id="find-list">
+  <li data-find="binary and ascii trainer data representation unlimited practice with binary numbers, ascii codes and picture sizes, with the working shown. practise binary to decimal, decimal to binary, how many values a number of bits can store, ascii codes and picture file sizes.">
+    <a href="data-representation/binary-and-ascii-trainer/">Binary and ASCII Trainer</a> <span class="find-strand">Data representation</span>
+    <p>Unlimited practice with binary numbers, ASCII codes and picture sizes, with the working shown.</p>
+  </li>
+  <li data-find="pixel bits lab data representation draw a small picture and read the bits behind it, then turn bits back into a picture. draw a picture pixel by pixel and read the bits that store it, then decode bits back into a picture.">
+    <a href="data-representation/pixel-bits-lab/">Pixel Bits Lab</a> <span class="find-strand">Data representation</span>
+    <p>Draw a small picture and read the bits behind it, then turn bits back into a picture.</p>
+  </li>
+  <li data-find="hex colour lab data representation mix, decode and match colours written as hex codes like #ff8800. mix colours with hex codes, decode hex colours, and match a target colour by its red, green and blue pairs.">
+    <a href="data-representation/hex-colour-lab/">Hex Colour Lab</a> <span class="find-strand">Data representation</span>
+    <p>Mix, decode and match colours written as hex codes like #FF8800.</p>
+  </li>
+  <li data-find="image formats lab data representation save one picture in different formats, measure the file sizes and zoom in to spot the damage. save the same picture as jpeg, png and gif, compare file sizes, look closely for damage, and choose the right format.">
+    <a href="data-representation/image-formats-lab/">Image Formats Lab</a> <span class="find-strand">Data representation</span>
+    <p>Save one picture in different formats, measure the file sizes and zoom in to spot the damage.</p>
+  </li>
+  <li data-find="run-length lab data representation squash a black and white picture with run-length encoding, and find out when it helps and when it doesn&#x27;t. compress black and white pictures with run-length encoding (rle): encode, decode, and see when it helps.">
+    <a href="data-representation/run-length-lab/">Run-Length Lab</a> <span class="find-strand">Data representation</span>
+    <p>Squash a black and white picture with run-length encoding, and find out when it helps and when it doesn't.</p>
+  </li>
+  <li data-find="sampling lab data representation turn a sound wave into samples, change the sampling rate and bit depth, and hear what you stored. see how sampling rate and bit depth turn a sound wave into numbers, hear the result, and work out file sizes.">
+    <a href="data-representation/sampling-lab/">Sampling Lab</a> <span class="find-strand">Data representation</span>
+    <p>Turn a sound wave into samples, change the sampling rate and bit depth, and hear what you stored.</p>
+  </li>
+  <li data-find="sound file size calculator data representation see how sampling rate, bit depth and channels change the size of a sound file, then compare wav, flac and mp3. work out the size of a sound file from its sampling rate, bit depth, channels and length, and compare wav, flac and mp3.">
+    <a href="data-representation/sound-file-size-calculator/">Sound File Size Calculator</a> <span class="find-strand">Data representation</span>
+    <p>See how sampling rate, bit depth and channels change the size of a sound file, then compare WAV, FLAC and MP3.</p>
+  </li>
+  <li data-find="binary addition and overflow data representation add two 8-bit numbers column by column, carry the 1s, and find out what overflow means. add two 8-bit binary numbers column by column with carries, and see what happens when the answer is too big for 8 bits.">
+    <a href="data-representation/binary-addition-and-overflow/">Binary Addition and Overflow</a> <span class="find-strand">Data representation</span>
+    <p>Add two 8-bit numbers column by column, carry the 1s, and find out what overflow means.</p>
+  </li>
+  <li data-find="shift lab data representation shift bits left and right, see the number double or halve, and watch bits fall off the end. shift the bits of a binary number left and right, see the number double or halve, and spot the bits that fall off the end.">
+    <a href="data-representation/shift-lab/">Shift Lab</a> <span class="find-strand">Data representation</span>
+    <p>Shift bits left and right, see the number double or halve, and watch bits fall off the end.</p>
+  </li>
+  <li data-find="units ladder data representation climb up and down the ladder from bits to terabytes, and estimate the size of real files. convert between bits, bytes, kilobytes, megabytes, gigabytes and terabytes, and estimate how big real files are.">
+    <a href="data-representation/units-ladder/">Units Ladder</a> <span class="find-strand">Data representation</span>
+    <p>Climb up and down the ladder from bits to terabytes, and estimate the size of real files.</p>
+  </li>
+  <li data-find="huffman tree builder data representation join the two least frequent letters again and again to build a huffman tree, then compare it with ascii. build a huffman tree from a short phrase, read off the codes, and compare the size in bits with ascii.">
+    <a href="data-representation/huffman-tree-builder/">Huffman Tree Builder</a> <span class="find-strand">Data representation</span>
+    <p>Join the two least frequent letters again and again to build a Huffman tree, then compare it with ASCII.</p>
+  </li>
+  <li data-find="hex converter data representation convert between binary, hex and denary with the nibble method, then race the clock. convert between binary, hexadecimal and denary with the nibble method, then race the clock.">
+    <a href="data-representation/hex-converter/">Hex Converter</a> <span class="find-strand">Data representation</span>
+    <p>Convert between binary, hex and denary with the nibble method, then race the clock.</p>
+  </li>
+  <li data-find="image file size data representation work out how big a real photo is from its resolution and colour depth, step by step. work out the file size of a real picture from its width, height and colour depth, in bits, bytes, kb and mb.">
+    <a href="data-representation/image-file-size/">Image File Size</a> <span class="find-strand">Data representation</span>
+    <p>Work out how big a real photo is from its resolution and colour depth, step by step.</p>
+  </li>
+  <li data-find="negative binary lab data representation store negative numbers with two&#x27;s complement, and subtract in binary by adding a negative. store negative numbers in 8-bit two&#x27;s complement, convert both ways, and subtract by adding a negative number.">
+    <a href="data-representation/negative-binary-lab/">Negative Binary Lab</a> <span class="find-strand">Data representation</span>
+    <p>Store negative numbers with two's complement, and subtract in binary by adding a negative.</p>
+  </li>
+  <li data-find="gate switchboard computer systems flip switches into and, or and not gates, then work out which gate is hiding in a box. flip switches into and, or and not gates, predict the lamp, and work out which gate is hidden in a mystery box.">
+    <a href="computer-systems/gate-switchboard/">Gate Switchboard</a> <span class="find-strand">Computer systems</span>
+    <p>Flip switches into AND, OR and NOT gates, then work out which gate is hiding in a box.</p>
+  </li>
+  <li data-find="switch and gate lab computer systems see why two switches in series behave like and, and two in parallel behave like or. compare switches in series and in parallel with the and and or gates they match.">
+    <a href="computer-systems/switch-and-gate-lab/">Switch and Gate Lab</a> <span class="find-strand">Computer systems</span>
+    <p>See why two switches in series behave like AND, and two in parallel behave like OR.</p>
+  </li>
+  <li data-find="truth table builder computer systems fill in truth tables, then check whether two logic expressions always agree. fill in truth tables for and, or and not, and compare two logic expressions to see if they always give the same answer.">
+    <a href="computer-systems/truth-table-builder/">Truth Table Builder</a> <span class="find-strand">Computer systems</span>
+    <p>Fill in truth tables, then check whether two logic expressions always agree.</p>
+  </li>
+  <li data-find="half-adder workshop computer systems build a circuit that adds two bits, test it, then find the fault in a broken one. build a half adder from logic gates, test every input, and find the fault in a broken adder.">
+    <a href="computer-systems/half-adder-workshop/">Half-Adder Workshop</a> <span class="find-strand">Computer systems</span>
+    <p>Build a circuit that adds two bits, test it, then find the fault in a broken one.</p>
+  </li>
+  <li data-find="full-adder workshop computer systems see how two half adders and an or gate add three bits, then follow the carry along a row of adders. explore a full adder made from two half adders, predict its truth table, and follow the carry ripple through a multi-bit adder.">
+    <a href="computer-systems/full-adder-workshop/">Full-Adder Workshop</a> <span class="find-strand">Computer systems</span>
+    <p>See how two half adders and an OR gate add three bits, then follow the carry along a row of adders.</p>
+  </li>
+  <li data-find="cpu cycle stepper computer systems predict what the pc, ir and accumulator hold at each stage of the fetch-decode-execute cycle. step through the fetch-decode-execute cycle of a small cpu, predict the registers, and write your own program.">
+    <a href="computer-systems/cpu-cycle-stepper/">CPU Cycle Stepper</a> <span class="find-strand">Computer systems</span>
+    <p>Predict what the PC, IR and accumulator hold at each stage of the fetch-decode-execute cycle.</p>
+  </li>
+  <li data-find="memory hierarchy race computer systems race registers, cache, ram and storage against each other, then build the memory pyramid. race the different kinds of memory, build the memory pyramid, and diagnose which level is slowing a computer down.">
+    <a href="computer-systems/memory-hierarchy-race/">Memory Hierarchy Race</a> <span class="find-strand">Computer systems</span>
+    <p>Race registers, cache, RAM and storage against each other, then build the memory pyramid.</p>
+  </li>
+  <li data-find="packet journey computer systems follow a web page request from your device to the web server and back, and see what happens when dns breaks. put the stops of a web request in order, then follow a request through the router, isp, dns server and web server.">
+    <a href="computer-systems/packet-journey/">Packet Journey</a> <span class="find-strand">Computer systems</span>
+    <p>Follow a web page request from your device to the web server and back, and see what happens when DNS breaks.</p>
+  </li>
+  <li data-find="caesar cipher wheel computer systems encrypt and decrypt with a caesar cipher, then crack one by counting letters or trying every key. encrypt and decrypt messages with a caesar cipher, then break one with frequency analysis and brute force.">
+    <a href="computer-systems/caesar-cipher-wheel/">Caesar Cipher Wheel</a> <span class="find-strand">Computer systems</span>
+    <p>Encrypt and decrypt with a Caesar cipher, then crack one by counting letters or trying every key.</p>
+  </li>
+  <li data-find="phishing red-flag spotter computer systems find the warning signs in practice messages, then decide: phishing or real? practise spotting the warning signs in made-up phishing messages and decide which messages are real.">
+    <a href="computer-systems/phishing-red-flag-spotter/">Phishing Red-Flag Spotter</a> <span class="find-strand">Computer systems</span>
+    <p>Find the warning signs in practice messages, then decide: phishing or real?</p>
+  </li>
+  <li data-find="network topology lab computer systems break cables and devices in star, bus and mesh networks, and see who can still talk. build star, bus and mesh networks, break a cable or a device, and see which computers can still talk to each other.">
+    <a href="computer-systems/network-topology-lab/">Network Topology Lab</a> <span class="find-strand">Computer systems</span>
+    <p>Break cables and devices in star, bus and mesh networks, and see who can still talk.</p>
+  </li>
+  <li data-find="password strength timer computer systems type a made-up password and see roughly how long a brute-force attack would need to guess it. see roughly how long a brute-force attack would take to guess a password, and why length matters more than anything else.">
+    <a href="computer-systems/password-strength-timer/">Password Strength Timer</a> <span class="find-strand">Computer systems</span>
+    <p>Type a made-up password and see roughly how long a brute-force attack would need to guess it.</p>
+  </li>
+  <li data-find="sql query builder computer systems write select, where and order by queries on a small table and see the result straight away. query a small table of invented films with select, from, where and order by, and see the result straight away.">
+    <a href="computer-systems/sql-query-builder/">SQL Query Builder</a> <span class="find-strand">Computer systems</span>
+    <p>Write SELECT, WHERE and ORDER BY queries on a small table and see the result straight away.</p>
+  </li>
+  <li data-find="logic circuit builder computer systems join two or three gates, including nand, nor and xor, and make your circuit match a target truth table. join two or three logic gates, including nand, nor and xor, into one circuit, see its truth table, and build a circuit that matches a target.">
+    <a href="computer-systems/logic-circuit-builder/">Logic Circuit Builder</a> <span class="find-strand">Computer systems</span>
+    <p>Join two or three gates, including NAND, NOR and XOR, and make your circuit match a target truth table.</p>
+  </li>
+  <li data-find="expression, circuit, table match computer systems one idea, three ways to write it: match each expression with its circuit and its truth table. match each boolean expression with its logic circuit and its truth table.">
+    <a href="computer-systems/expression-circuit-table-match/">Expression, Circuit, Table Match</a> <span class="find-strand">Computer systems</span>
+    <p>One idea, three ways to write it: match each expression with its circuit and its truth table.</p>
+  </li>
+  <li data-find="register walkthrough computer systems follow each value through the pc, mar, mdr, cir and acc, and along the buses. follow the fetch-decode-execute cycle through the pc, mar, mdr, cir and acc, and the address and data buses.">
+    <a href="computer-systems/register-walkthrough/">Register Walkthrough</a> <span class="find-strand">Computer systems</span>
+    <p>Follow each value through the PC, MAR, MDR, CIR and ACC, and along the buses.</p>
+  </li>
+  <li data-find="packet switching lab computer systems split a message into packets, send them by different routes, and put them back together. split a message into numbered packets, send them by different routes, put them back in order, and resend a lost packet.">
+    <a href="computer-systems/packet-switching-lab/">Packet Switching Lab</a> <span class="find-strand">Computer systems</span>
+    <p>Split a message into packets, send them by different routes, and put them back together.</p>
+  </li>
+  <li data-find="threats and defences computer systems name the threat in each case, from malware to sql injection, and choose the best defence. read short cases, name the threat, from malware to sql injection, and choose the best way to defend against it.">
+    <a href="computer-systems/threats-and-defences/">Threats and Defences</a> <span class="find-strand">Computer systems</span>
+    <p>Name the threat in each case, from malware to SQL injection, and choose the best defence.</p>
+  </li>
+  <li data-find="storage chooser computer systems compare magnetic, optical and solid-state storage, then choose the best one for each job. compare magnetic, optical and solid-state storage by capacity, speed, cost, portability and durability, and choose the best for each job.">
+    <a href="computer-systems/storage-chooser/">Storage Chooser</a> <span class="find-strand">Computer systems</span>
+    <p>Compare magnetic, optical and solid-state storage, then choose the best one for each job.</p>
+  </li>
+  <li data-find="cpu performance lab computer systems change clock speed, cores and cache, and find out which upgrade really makes a job faster. change the clock speed, the number of cores and the cache size, and see how each one changes the time a job takes.">
+    <a href="computer-systems/cpu-performance-lab/">CPU Performance Lab</a> <span class="find-strand">Computer systems</span>
+    <p>Change clock speed, cores and cache, and find out which upgrade really makes a job faster.</p>
+  </li>
+  <li data-find="flowchart tracer algorithms follow four flowcharts one arrow at a time, with the matching python code beside each one. trace four flowcharts step by step beside the same program in python, and check you know the flowchart symbols.">
+    <a href="algorithms/flowchart-tracer/">Flowchart Tracer</a> <span class="find-strand">Algorithms</span>
+    <p>Follow four flowcharts one arrow at a time, with the matching Python code beside each one.</p>
+  </li>
+  <li data-find="condition lab algorithms predict whether game rules with and, or and not are true or false, then build and test your own conditions. decide if conditions joined with and, or and not are true or false, then build and test your own.">
+    <a href="algorithms/condition-lab/">Condition Lab</a> <span class="find-strand">Algorithms</span>
+    <p>Predict whether game rules with AND, OR and NOT are true or false, then build and test your own conditions.</p>
+  </li>
+  <li data-find="remainder machine algorithms turn any number of seconds into hours, minutes and seconds, step by step, with division and remainders. turn a number of seconds into hours, minutes and seconds with whole-number division and remainders.">
+    <a href="algorithms/remainder-machine/">Remainder Machine</a> <span class="find-strand">Algorithms</span>
+    <p>Turn any number of seconds into hours, minutes and seconds, step by step, with division and remainders.</p>
+  </li>
+  <li data-find="leading zero checker algorithms see why 14:7:3 looks wrong, and follow the rule that turns it into 14:07:03. see why times need a leading zero, and follow the if-else rule that adds one.">
+    <a href="algorithms/leading-zero-checker/">Leading Zero Checker</a> <span class="find-strand">Algorithms</span>
+    <p>See why 14:7:3 looks wrong, and follow the rule that turns it into 14:07:03.</p>
+  </li>
+  <li data-find="search race algorithms hunt for a hidden number with linear search, then with binary search, and count the checks. find a hidden number in a sorted list with linear search and with binary search, and count how many checks each one needs.">
+    <a href="algorithms/search-race/">Search Race</a> <span class="find-strand">Algorithms</span>
+    <p>Hunt for a hidden number with linear search, then with binary search, and count the checks.</p>
+  </li>
+  <li data-find="sorting step-through algorithms watch bubble, insertion and merge sort put bars in order, one comparison at a time. step through bubble sort, insertion sort and merge sort on a row of bars, with every comparison and swap counted.">
+    <a href="algorithms/sorting-step-through/">Sorting Step-Through</a> <span class="find-strand">Algorithms</span>
+    <p>Watch bubble, insertion and merge sort put bars in order, one comparison at a time.</p>
+  </li>
+  <li data-find="trace table trainer algorithms run short pseudocode in your head and fill in the trace table, one row at a time. fill in a trace table for short pseudocode programs, one line at a time, with instant checking.">
+    <a href="algorithms/trace-table-trainer/">Trace Table Trainer</a> <span class="find-strand">Algorithms</span>
+    <p>Run short pseudocode in your head and fill in the trace table, one row at a time.</p>
+  </li>
+  <li data-find="spot the bug algorithms find the bug in short programs: is it a syntax, runtime or logic error? then pick the fix. read short python programs, decide whether the bug is a syntax, runtime or logic error, then choose the fix.">
+    <a href="algorithms/spot-the-bug/">Spot the Bug</a> <span class="find-strand">Algorithms</span>
+    <p>Find the bug in short programs: is it a syntax, runtime or logic error? Then pick the fix.</p>
+  </li>
+  <li data-find="decomposition and abstraction sort algorithms break a big problem into smaller parts, then decide which details matter and which to leave out. break big problems into smaller parts, and decide which details matter and which you can leave out.">
+    <a href="algorithms/decomposition-and-abstraction-sort/">Decomposition and Abstraction Sort</a> <span class="find-strand">Algorithms</span>
+    <p>Break a big problem into smaller parts, then decide which details matter and which to leave out.</p>
+  </li>
+  <li data-find="validation lab algorithms test range, length, type, presence and format checks with normal, boundary and erroneous data. try range, type, length, presence and format checks, and test them with normal, boundary and erroneous data.">
+    <a href="algorithms/validation-lab/">Validation Lab</a> <span class="find-strand">Algorithms</span>
+    <p>Test range, length, type, presence and format checks with normal, boundary and erroneous data.</p>
+  </li>
+  <li data-find="range() explorer python practice change start, stop and step and see exactly which numbers a for loop gets. then test yourself. see exactly which numbers range() gives in a python for loop, step through the loop, and test yourself.">
+    <a href="python/range-explorer/">range() Explorer</a> <span class="find-strand">Python practice</span>
+    <p>Change start, stop and step and see exactly which numbers a for loop gets. Then test yourself.</p>
+  </li>
+  <li data-find="list index explorer python practice see a python list as a row of boxes and find out what each index, including negative ones, gives you. practise python list indexes, including negative indexes and indexerror, with a list drawn as boxes.">
+    <a href="python/list-index-explorer/">List Index Explorer</a> <span class="find-strand">Python practice</span>
+    <p>See a Python list as a row of boxes and find out what each index, including negative ones, gives you.</p>
+  </li>
+  <li data-find="list operations lab python practice use append() and remove() on a list drawn as boxes, and see exactly what changes. practise python append() and remove() on a list drawn as boxes, including the error when a value is missing.">
+    <a href="python/list-operations-lab/">List Operations Lab</a> <span class="find-strand">Python practice</span>
+    <p>Use append() and remove() on a list drawn as boxes, and see exactly what changes.</p>
+  </li>
+  <li data-find="for-loop list tracer python practice watch a for loop visit every item in a list, one step at a time, with a running total. step through a python for loop over a list, watching the loop variable, a running total and the output.">
+    <a href="python/for-loop-list-tracer/">For-Loop List Tracer</a> <span class="find-strand">Python practice</span>
+    <p>Watch a for loop visit every item in a list, one step at a time, with a running total.</p>
+  </li>
+  <li data-find="while-loop tracer python practice predict what a while loop will do, then run it one line at a time and watch every variable. predict, then trace python while loops one line at a time, watching every variable and the output.">
+    <a href="python/while-loop-tracer/">While-Loop Tracer</a> <span class="find-strand">Python practice</span>
+    <p>Predict what a while loop will do, then run it one line at a time and watch every variable.</p>
+  </li>
+  <li data-find="function call tracer python practice follow a python program into a function and back out again, with parameters and return values. trace python functions step by step: calls, parameters, return values and the output.">
+    <a href="python/function-call-tracer/">Function Call Tracer</a> <span class="find-strand">Python practice</span>
+    <p>Follow a Python program into a function and back out again, with parameters and return values.</p>
+  </li>
+  <li data-find="dice roll lab python practice roll dice with random.randint() and pick answers with random.choice(), then see how fair they are. explore python random.randint() and random.choice() with dice rolls, a frequency chart and your own lists.">
+    <a href="python/dice-roll-lab/">Dice Roll Lab</a> <span class="find-strand">Python practice</span>
+    <p>Roll dice with random.randint() and pick answers with random.choice(), then see how fair they are.</p>
+  </li>
+  <li data-find="string slicing explorer python practice type slices like word[1:4] and word[::-1] and see which characters they pick out. type python string slices such as word[1:4] and word[::-1] and see exactly which characters they pick out.">
+    <a href="python/string-slicing-explorer/">String Slicing Explorer</a> <span class="find-strand">Python practice</span>
+    <p>Type slices like word[1:4] and word[::-1] and see which characters they pick out.</p>
+  </li>
+  <li data-find="python code order python practice put jumbled lines of python back in the right order, then see what the program prints. put jumbled lines of python into the right order: if and elif, loops, lists, functions, input checks and 2d lists.">
+    <a href="python/python-code-order/">Python Code Order</a> <span class="find-strand">Python practice</span>
+    <p>Put jumbled lines of Python back in the right order, then see what the program prints.</p>
+  </li>
+  <li data-find="be the sprite scratch stack move and turn blocks, predict where the sprite will stop, then press play. build a short scratch-style script of move and turn blocks, predict where the sprite stops, then run it.">
+    <a href="scratch/be-the-sprite/">Be the Sprite</a> <span class="find-strand">Scratch</span>
+    <p>Stack move and turn blocks, predict where the sprite will stop, then press Play.</p>
+  </li>
+  <li data-find="coordinate catch scratch read the x and y position of dots on the scratch stage, including negative numbers. read the x and y position of dots on the scratch stage, from −240 to 240 and from −180 to 180.">
+    <a href="scratch/coordinate-catch/">Coordinate Catch</a> <span class="find-strand">Scratch</span>
+    <p>Read the x and y position of dots on the Scratch stage, including negative numbers.</p>
+  </li>
+  <li data-find="collision and lives lab scratch drive a sprite into walls and find out why the touching check needs a forever loop. see why a touching check must sit inside a forever loop, then use a lives variable to end a game.">
+    <a href="scratch/collision-and-lives-lab/">Collision and Lives Lab</a> <span class="find-strand">Scratch</span>
+    <p>Drive a sprite into walls and find out why the touching check needs a forever loop.</p>
+  </li>
+  <li data-find="tech law case files impacts of technology decide which uk law each case breaks, then sort the ethical, legal, cultural and environmental impacts of new technology. decide which uk law applies in each case: the computer misuse act, the data protection act, or copyright law. then sort the impacts of new technology.">
+    <a href="impacts/tech-law-case-files/">Tech Law Case Files</a> <span class="find-strand">Impacts of technology</span>
+    <p>Decide which UK law each case breaks, then sort the ethical, legal, cultural and environmental impacts of new technology.</p>
+  </li>
+  <li data-find="sound source detective impacts of technology check who made each sound and its licence, then decide which ones you may use in a project. decide which sounds you may use in a project by checking who made them and their licence: cc0, cc by, cc by-sa or all rights reserved.">
+    <a href="impacts/sound-source-detective/">Sound Source Detective</a> <span class="find-strand">Impacts of technology</span>
+    <p>Check who made each sound and its licence, then decide which ones you may use in a project.</p>
+  </li>
+  </ul>
+</section>
 <h2>Choose a topic</h2>
 <ul class="cards">
   <li>
-    <span class="kicker">12 activities</span>
+    <span class="kicker">14 activities</span>
     <h3><a href="data-representation/">Data representation</a></h3>
     <p>Everything inside a computer is stored as 0s and 1s. Here I show you how numbers, text, pictures and sound become binary.</p>
   </li>
   <li>
-    <span class="kicker">19 activities</span>
+    <span class="kicker">20 activities</span>
     <h3><a href="computer-systems/">Computer systems</a></h3>
     <p>Here I look inside the machine: the logic gates it is built from, how the processor runs a program, and how computers talk to each other and stay secure.</p>
   </li>
@@ -49,9 +292,19 @@
     <p>An algorithm is a clear list of steps that solves a problem. Here I help you plan algorithms, trace them and make them decide things.</p>
   </li>
   <li>
-    <span class="kicker">8 activities</span>
+    <span class="kicker">9 activities</span>
     <h3><a href="python/">Python practice</a></h3>
     <p>Short, focused practice for the parts of Python that people find tricky. You see the code and what it does, side by side.</p>
+  </li>
+  <li>
+    <span class="kicker">3 activities</span>
+    <h3><a href="scratch/">Scratch</a></h3>
+    <p>Scratch lets you build programs from blocks. Here I help you predict what the blocks will do before you press the green flag.</p>
+  </li>
+  <li>
+    <span class="kicker">2 activities</span>
+    <h3><a href="impacts/">Impacts of technology</a></h3>
+    <p>Technology changes the way we live. Here I look at the laws that protect people and their work, and at the questions that technology raises.</p>
   </li>
 </ul>
 <section class="panel" aria-labelledby="how">

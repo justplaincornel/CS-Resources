@@ -88,6 +88,20 @@ main > .panel > :last-child{margin-bottom:0}
 .site-foot .inner{max-width:1040px;margin:0 auto;padding:18px 20px;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px;color:var(--muted)}
 .site-foot a{color:var(--muted)}
 
+/* ~ cautarea de pe prima pagina: lista apare doar cand scrii ceva */
+.finder{margin:8px 0 8px}
+.find-label{display:block;font-weight:600;margin-bottom:6px}
+.find-q{width:100%;max-width:520px;min-height:48px;font:18px var(--font);padding:0 14px;border:1.5px solid var(--line);border-radius:var(--radius);background:var(--surface);color:var(--ink)}
+.find-q:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.find-count{color:var(--muted);margin:10px 0}
+.find-count:empty{display:none}
+.find-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.find-list li{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px}
+.find-list li[hidden]{display:none}
+.find-list a{font-weight:700;font-size:17px}
+.find-list p{margin:4px 0 0;color:var(--muted);font-size:15px}
+.find-strand{display:inline-block;font-size:13px;color:var(--green);background:var(--green-bg);border-radius:999px;padding:1px 10px;margin-left:6px;vertical-align:2px}
+
 /* ~ de aici in jos sunt piesele comune ale activitatilor; totul sta sub .activity ca sa nu schimbe restul paginii */
 .activity{
   --bg:#F4F6F3;--surface:#FFFFFF;--ink:#1B2430;--muted:#55626F;--mut:#55626F;--line:#C9D3CC;
