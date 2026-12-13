@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Negative Binary Lab · Computer Science with Mr Cornel</title>
+<meta name="description" content="Store negative numbers in 8-bit two&#x27;s complement, convert both ways, and subtract by adding a negative number.">
+<link rel="canonical" href="https://justplaincornel.co.uk/data-representation/negative-binary-lab/">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../assets/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .bits{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:560px}
+.activity .bit{display:flex;flex-direction:column;align-items:center;gap:4px}
+.activity .bit .pv{font:12px var(--mono);color:var(--muted)}
+.activity .bit .pv.neg{color:var(--bad);font-weight:700}
+.activity .bit button{width:100%;min-height:52px;font:700 24px var(--mono);border:1.5px solid var(--line);border-radius:6px;background:var(--surface);cursor:pointer}
+.activity .bit button[aria-pressed="true"]{background:var(--head);color:var(--head-ink);border-color:var(--head)}
+.activity .sum{font:16px var(--mono);overflow-wrap:anywhere;margin:0}
+.activity .big{font:700 30px var(--font);color:var(--head);margin:0}
+.activity .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.activity .steps li{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.activity .steps code{font:700 18px var(--mono);letter-spacing:.06em}
+.activity .q{font-size:18px;font-weight:600;margin:0}
+.activity .q code{font:700 20px var(--mono);letter-spacing:.06em}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/" aria-current="page">Data representation</a></li>
+        <li><a href="../../computer-systems/">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../scratch/">Scratch</a></li>
+        <li><a href="../../impacts/">Impacts of technology</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../data-representation/">Data representation</a></p>
+<h1>Negative Binary Lab</h1>
+<p class="lead">Computers need negative numbers too, but there is no minus sign in binary. I made this lab to show you two's complement: the clever trick that makes the leftmost bit negative.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>On <b>Explore</b>, click the bits and watch the value. The left bit is worth −128.</li>
+      <li>On <b>Make it negative</b>, type a number such as −37 and follow the three steps.</li>
+      <li>On <b>Practise</b>, convert numbers both ways and do subtraction in binary.</li>
+      <li>Type binary answers with all 8 bits.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Negative Binary Lab">
+<div class="app">
+  <div class="card">
+    <div class="tabs" role="tablist" aria-label="Negative Binary Lab">
+      <button role="tab" id="t1" aria-controls="p1" aria-selected="true" type="button">Explore</button>
+      <button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1" type="button">Make it negative</button>
+      <button role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1" type="button">Practise</button>
+    </div>
+    <div role="tabpanel" id="p1" aria-labelledby="t1">
+      <p class="rule">In two's complement, the leftmost bit is worth <b>−128</b> instead of +128. Every other bit keeps its normal value. So if the left bit is 1, the number is negative.</p>
+      <div class="bits" id="bits"></div>
+      <p class="sum" id="sum"></p>
+      <p class="big" id="val" aria-live="polite"></p>
+      <div class="row">
+        <button class="btn sm" id="zero" type="button">All 0s</button>
+        <button class="btn sm" id="ones" type="button">All 1s</button>
+        <button class="btn sm" id="min" type="button">Smallest</button>
+        <button class="btn sm" id="max" type="button">Biggest</button>
+      </div>
+      <p class="note">8 bits in two's complement can hold every whole number from −128 to 127.</p>
+    </div>
+    <div role="tabpanel" id="p2" aria-labelledby="t2" hidden>
+      <div class="row">
+        <label class="lbl" for="n">A negative number from −1 to −128</label>
+        <input id="n" type="text" inputmode="numeric" autocomplete="off" value="-37" style="width:7em">
+        <button class="btn go" id="show" type="button">Show the steps</button>
+      </div>
+      <p class="fb" id="nfb" aria-live="polite"></p>
+      <ol class="steps" id="steps"></ol>
+      <p class="note">Check: put the answer back into the Explore tab and see if you get the same number.</p>
+    </div>
+    <div role="tabpanel" id="p3" aria-labelledby="t3" hidden>
+      <div class="row"><span>Question <b id="qn">1</b></span><span>Score: <b id="sc">0</b></span></div>
+      <p class="q" id="q"></p>
+      <div class="row">
+        <label class="lbl" for="a">Your answer</label>
+        <input id="a" type="text" autocomplete="off" spellcheck="false" style="width:10em;font-family:var(--mono)">
+        <button class="btn go" id="chk" type="button">Check</button>
+        <button class="btn" id="nx" type="button">Next question</button>
+      </div>
+      <p class="fb" id="pfb" aria-live="polite"></p>
+      <p class="note">Binary answers need all 8 bits. Subtraction works by adding the negative number and ignoring any carry out of the left bit.</p>
+    </div>
+  </div>
+</div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Data representation</a></p>
+<script>
+// ~ un singur octet; bitul din stanga valoreaza -128, restul ca de obicei
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var PV=[-128,64,32,16,8,4,2,1], bits=[1,1,0,1,1,0,1,1];
+function toBits(n){var u=(n+256)%256;return ("00000000"+u.toString(2)).slice(-8);}
+function fromBits(s){var u=parseInt(s,2);return u>127?u-256:u;}
+var host=$("bits");
+PV.forEach(function(p,i){
+  var d=document.createElement("div");d.className="bit";
+  d.innerHTML='<span class="pv'+(i===0?' neg':'')+'">'+p+'</span><button type="button" aria-label="Bit worth '+p+'"></button>';
+  d.querySelector("button").addEventListener("click",function(){bits[i]=1-bits[i];draw();});
+  host.appendChild(d);
+});
+function draw(){
+  var btns=host.querySelectorAll("button"),total=0,parts=[];
+  bits.forEach(function(b,i){btns[i].textContent=b;btns[i].setAttribute("aria-pressed",b?"true":"false");if(b){total+=PV[i];parts.push(PV[i]<0?"(−128)":PV[i]);}});
+  $("sum").textContent=parts.length?parts.join(" + ")+" = "+String(total).replace("-","−"):"No bits are on, so the value is 0.";
+  $("val").textContent=bits.join("")+" = "+String(total).replace("-","−");
+}
+function set(s){bits=s.split("").map(Number);draw();}
+$("zero").addEventListener("click",function(){set("00000000");});
+$("ones").addEventListener("click",function(){set("11111111");});
+$("min").addEventListener("click",function(){set("10000000");});
+$("max").addEventListener("click",function(){set("01111111");});
+
+// ~ cei trei pasi: numarul pozitiv in binar, inversez bitii, adun 1
+function num(s){s=String(s).trim().replace(/[−–—]/g,"-");return /^[+-]?\d+$/.test(s)?parseInt(s,10):null;}
+function steps(){
+  var n=num($("n").value);
+  if(n===null||n>-1||n<-128){$("nfb").className="fb bad";$("nfb").textContent="Type a whole number from −1 to −128, with the minus sign.";$("steps").innerHTML="";return;}
+  $("nfb").textContent="";$("nfb").className="fb";
+  var pos=-n,s=[];
+  if(pos===128){
+    s.push("128 does not fit in 8-bit two's complement as a positive number, but −128 does: it is just the left bit on its own.");
+    s.push("Answer: <code>10000000</code> = −128");
+  }else{
+    var b=toBits(pos),f=b.split("").map(function(c){return c==="0"?"1":"0";}).join(""),r=toBits(-pos);
+    s.push("<b>Step 1.</b> Write the positive number "+pos+" in binary: <code>"+b+"</code>");
+    s.push("<b>Step 2.</b> Flip every bit (0 becomes 1, 1 becomes 0): <code>"+f+"</code>");
+    s.push("<b>Step 3.</b> Add 1: <code>"+f+"</code> + 1 = <code>"+r+"</code>");
+    s.push("<b>Answer:</b> −"+pos+" is <code>"+r+"</code>. Check: −128 + "+(128-pos)+" = −"+pos+".");
+  }
+  $("steps").innerHTML=s.map(function(x){return "<li>"+x+"</li>";}).join("");
+}
+$("show").addEventListener("click",steps);
+$("n").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();steps();}});
+
+// ~ trei feluri de intrebari: binar in zecimal, zecimal in binar, scadere prin adunare
+var Q=null,qn=1,score=0,done=false;
+function r(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function newQ(){
+  done=false;var k=r(0,2);
+  if(k===0){var v=r(-128,-1);if(Math.random()<.25)v=r(1,127);var s=toBits(v);
+    Q={q:"What is the two's complement number <code>"+s+"</code> in denary?",a:String(v),norm:function(t){var x=num(t);return x===null?"":String(x);},
+      why:"The bits on are worth "+PV.filter(function(p,i){return s[i]==="1";}).join(" + ").replace(/-128/,"(−128)")+" = "+v+"."};}
+  else if(k===1){var v2=r(-100,-1);
+    Q={q:"Write "+String(v2).replace("-","−")+" as an 8-bit two's complement number.",a:toBits(v2),norm:function(t){return t.replace(/\s/g,"");},
+      why:"Positive "+(-v2)+" is "+toBits(-v2)+". Flip the bits and add 1 to get "+toBits(v2)+"."};}
+  else{var x=r(10,90),y=r(5,60),res=x-y;
+    Q={q:"Work out "+x+" − "+y+" in 8-bit binary, by adding "+x+" and −"+y+". Give the 8-bit answer.",a:toBits(res),norm:function(t){return t.replace(/\s/g,"");},
+      why:toBits(x)+" + "+toBits(-y)+" = "+toBits(res)+" (the carry out of the left bit is ignored). That is "+res+"."};}
+  $("q").innerHTML=Q.q;$("a").value="";$("pfb").textContent="";$("pfb").className="fb";$("qn").textContent=qn;
+}
+function check(){
+  if(done)return;var t=$("a").value.trim();if(!t)return;
+  done=true;var ok=Q.norm(t)===Q.a;if(ok)score++;$("sc").textContent=score;
+  $("pfb").className="fb "+(ok?"good":"bad");
+  $("pfb").textContent=(ok?"Correct! ":"Not quite. The answer is "+Q.a.replace("-","−")+". ")+Q.why.replace(/-(\d)/g,"−$1");
+}
+$("chk").addEventListener("click",check);
+$("a").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();if(done){qn++;newQ();}else check();}});
+$("nx").addEventListener("click",function(){qn++;newQ();$("a").focus();});
+
+var tabs=[$("t1"),$("t2"),$("t3")];
+function pick(t){tabs.forEach(function(x){var on=x===t;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1;$(x.getAttribute("aria-controls")).hidden=!on;});}
+tabs.forEach(function(t,k){
+  t.addEventListener("click",function(){pick(t);});
+  t.addEventListener("keydown",function(e){var d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(d){var n=tabs[(k+d+tabs.length)%tabs.length];pick(n);n.focus();e.preventDefault();}});
+});
+draw();newQ();
+window.__NB={q:function(){return Q;},toBits:toBits,fromBits:fromBits};
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

@@ -76,4 +76,36 @@
     });
   }
   laDerulare();
+
+  // ~ cautarea de pe prima pagina: ascund activitatile care nu contin toate cuvintele scrise
+  var cauta = document.getElementById("find-q");
+  var lista = document.getElementById("find-list");
+  if (cauta && lista) {
+    var eticheta = document.querySelector(".find-label");
+    var numar = document.getElementById("find-count");
+    var randuri = Array.prototype.slice.call(lista.children);
+    cauta.hidden = false;
+    if (eticheta) eticheta.hidden = false;
+    // ~ fara JavaScript lista ramane intreaga; cu JavaScript o arat doar dupa ce scrii
+    lista.hidden = true;
+    var filtreaza = function () {
+      var cuvinte = cauta.value.toLowerCase().split(/\s+/).filter(Boolean);
+      if (!cuvinte.length) {
+        lista.hidden = true;
+        numar.textContent = "";
+        return;
+      }
+      var gasite = 0;
+      randuri.forEach(function (r) {
+        var text = r.getAttribute("data-find") || "";
+        var ok = cuvinte.every(function (c) { return text.indexOf(c) !== -1; });
+        r.hidden = !ok;
+        if (ok) gasite++;
+      });
+      lista.hidden = gasite === 0;
+      numar.textContent = gasite === 0 ? "No activities match \u201c" + cauta.value.trim() + "\u201d. Try a shorter word." :
+        gasite === 1 ? "1 activity found." : gasite + " activities found.";
+    };
+    cauta.addEventListener("input", filtreaza);
+  }
 })();

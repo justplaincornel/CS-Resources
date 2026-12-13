@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image File Size · Computer Science with Mr Cornel</title>
+<meta name="description" content="Work out the file size of a real picture from its width, height and colour depth, in bits, bytes, KB and MB.">
+<link rel="canonical" href="https://justplaincornel.co.uk/data-representation/image-file-size/">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../assets/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.activity .calc label{display:flex;flex-direction:column;gap:4px;font-weight:600}
+.activity .calc input,.activity .calc select{width:100%}
+.activity .presets{display:flex;flex-wrap:wrap;gap:8px}
+.activity .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.activity .steps li{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-family:var(--mono);overflow-wrap:anywhere}
+.activity .steps li b{font-family:var(--font)}
+.activity .total{font:700 26px var(--font);color:var(--head);margin:0}
+.activity .swatch{display:flex;flex-wrap:wrap;gap:2px;max-width:100%}
+.activity .swatch span{width:16px;height:16px;border-radius:2px;border:1px solid rgba(0,0,0,.15)}
+.activity .q{font-size:18px;font-weight:600;margin:0}
+.activity .ans{width:12em}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/" aria-current="page">Data representation</a></li>
+        <li><a href="../../computer-systems/">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../scratch/">Scratch</a></li>
+        <li><a href="../../impacts/">Impacts of technology</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../data-representation/">Data representation</a></p>
+<h1>Image File Size</h1>
+<p class="lead">Why is a photo from a new phone so much bigger than an icon? I made this calculator so you can see how the resolution and the colour depth set the size of an image, step by step.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>Choose a real picture, or type your own width and height in pixels.</li>
+      <li>Choose the colour depth: how many bits each pixel uses.</li>
+      <li>Follow the five steps from pixels to megabytes.</li>
+      <li>On <b>Practise</b>, work out the answer on paper first, then check it.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Image File Size">
+<div class="app">
+  <div class="card">
+    <div class="tabs" role="tablist" aria-label="Image File Size">
+      <button role="tab" id="t1" aria-controls="p1" aria-selected="true" type="button">Calculate</button>
+      <button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1" type="button">Practise</button>
+    </div>
+    <div role="tabpanel" id="p1" aria-labelledby="t1">
+      <span class="lbl">Start from a real picture</span>
+      <div class="presets" id="presets"></div>
+      <div class="calc">
+        <label for="w">Width in pixels<input id="w" type="text" inputmode="numeric" autocomplete="off" value="1920"></label>
+        <label for="h">Height in pixels<input id="h" type="text" inputmode="numeric" autocomplete="off" value="1080"></label>
+        <label for="d">Colour depth
+          <select id="d">
+            <option value="1">1 bit (2 colours)</option>
+            <option value="2">2 bits (4 colours)</option>
+            <option value="4">4 bits (16 colours)</option>
+            <option value="8">8 bits (256 colours)</option>
+            <option value="16">16 bits (65,536 colours)</option>
+            <option value="24" selected>24 bits (about 16.7 million colours)</option>
+          </select>
+        </label>
+      </div>
+      <p class="fb" id="cfb" aria-live="polite"></p>
+      <span class="lbl">How the size is worked out</span>
+      <ol class="steps" id="steps"></ol>
+      <p class="total" id="total" aria-live="polite"></p>
+      <span class="lbl">Colours you can show with this colour depth</span>
+      <div class="swatch" id="sw" aria-hidden="true"></div>
+      <p class="note" id="swn"></p>
+      <p class="note">I use 1 KB = 1,000 bytes and 1 MB = 1,000,000 bytes here. Some books use 1,024 instead, which gives slightly smaller numbers. A real file is also a little bigger, because it stores extra data (metadata) such as the width, height and colour depth.</p>
+    </div>
+    <div role="tabpanel" id="p2" aria-labelledby="t2" hidden>
+      <div class="row"><span>Question <b id="qn">1</b></span><span>Score: <b id="sc">0</b></span></div>
+      <p class="q" id="q"></p>
+      <div class="row">
+        <label class="lbl" for="a">Your answer</label>
+        <input id="a" class="ans" type="text" inputmode="decimal" autocomplete="off">
+        <span id="unit"></span>
+        <button class="btn go" id="chk" type="button">Check</button>
+        <button class="btn" id="nx" type="button">Next question</button>
+      </div>
+      <p class="fb" id="pfb" aria-live="polite"></p>
+      <p class="note">Work it out on paper first. Give whole numbers, or up to 2 decimal places.</p>
+    </div>
+  </div>
+</div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Data representation</a></p>
+<script>
+// ~ dimensiunea = latime x inaltime x adancimea culorii, in biti; apoi impart la 8 si la 1000
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+function fmt(n){return n.toLocaleString("en-GB",{maximumFractionDigits:2});}
+var PRESETS=[["Icon",32,32,8],["Pixel art",16,16,4],["Old phone photo",640,480,24],["HD screen",1920,1080,24],["4K photo",3840,2160,24],["Black and white scan",2480,3508,1]];
+PRESETS.forEach(function(p){
+  var b=document.createElement("button");b.type="button";b.className="btn sm";b.textContent=p[0]+" ("+p[1]+" × "+p[2]+")";
+  b.addEventListener("click",function(){$("w").value=p[1];$("h").value=p[2];$("d").value=String(p[3]);calc();});
+  $("presets").appendChild(b);
+});
+function calc(){
+  var w=$("w").value.trim(),h=$("h").value.trim(),d=+$("d").value;
+  if(!/^\d{1,5}$/.test(w)||!/^\d{1,5}$/.test(h)||+w<1||+h<1){
+    $("cfb").className="fb bad";$("cfb").textContent="Type a whole number from 1 to 99999 for the width and the height.";
+    $("steps").innerHTML="";$("total").textContent="";return;}
+  $("cfb").textContent="";$("cfb").className="fb";
+  w=+w;h=+h;var px=w*h,bits=px*d,by=bits/8;
+  var rows=[
+    "<b>1. Pixels:</b> "+fmt(w)+" × "+fmt(h)+" = "+fmt(px)+" pixels",
+    "<b>2. Bits:</b> "+fmt(px)+" × "+d+" bit"+(d>1?"s":"")+" = "+fmt(bits)+" bits",
+    "<b>3. Bytes:</b> "+fmt(bits)+" ÷ 8 = "+fmt(by)+" bytes",
+    "<b>4. Kilobytes:</b> "+fmt(by)+" ÷ 1,000 = "+fmt(by/1000)+" KB",
+    "<b>5. Megabytes:</b> "+fmt(by/1000)+" ÷ 1,000 = "+fmt(by/1e6)+" MB"];
+  $("steps").innerHTML=rows.map(function(r){return "<li>"+r+"</li>";}).join("");
+  $("total").textContent="About "+(by>=1e6?fmt(by/1e6)+" MB":by>=1000?fmt(by/1000)+" KB":fmt(by)+" bytes");
+  // ~ arat cel mult 64 de culori, ca sa nu se blocheze pagina la 24 de biti
+  var n=Math.pow(2,d),show=Math.min(n,64),html="";
+  for(var i=0;i<show;i++){var hue=Math.round(i*360/show),l=d===1?(i?100:0):50;html+='<span style="background:'+(d===1?"hsl(0,0%,"+l+"%)":"hsl("+hue+",70%,"+(d===2?40+i*10:50)+"%)")+'"></span>';}
+  $("sw").innerHTML=html;
+  $("swn").textContent=d+" bit"+(d>1?"s":"")+" per pixel gives 2"+"^"+d+" = "+fmt(n)+" different colours"+(n>64?" (I show only 64 here).":".");
+}
+["w","h"].forEach(function(id){$(id).addEventListener("input",calc);});
+$("d").addEventListener("change",calc);
+
+// ~ intrebari: dimensiune in octeti sau KB, sau cati biti trebuie pentru un numar de culori
+var Q=null,num=1,score=0,done=false;
+function rnd(a){return a[Math.floor(Math.random()*a.length)];}
+function newQ(){
+  done=false;var k=Math.floor(Math.random()*3);
+  if(k===0){var w=rnd([8,10,16,20,32,40]),h=rnd([8,10,16,20,25]),d=rnd([1,2,4,8]);
+    Q={q:"An image is "+w+" × "+h+" pixels with a colour depth of "+d+" bit"+(d>1?"s":"")+". How big is it in bytes?",a:w*h*d/8,u:"bytes",
+      why:w+" × "+h+" × "+d+" = "+fmt(w*h*d)+" bits. "+fmt(w*h*d)+" ÷ 8 = "+fmt(w*h*d/8)+" bytes."};}
+  else if(k===1){var w2=rnd([100,200,400,500,800]),h2=rnd([100,200,250,400,600]),d2=rnd([8,16,24]);var b=w2*h2*d2/8;
+    Q={q:"A photo is "+w2+" × "+h2+" pixels with "+d2+"-bit colour. How big is it in KB? (1 KB = 1,000 bytes)",a:b/1000,u:"KB",
+      why:w2+" × "+h2+" × "+d2+" = "+fmt(w2*h2*d2)+" bits = "+fmt(b)+" bytes = "+fmt(b/1000)+" KB."};}
+  else{var c=rnd([2,3,4,5,8,10,16,20,50,100,200,256]),need=Math.ceil(Math.log2(c));
+    Q={q:"An image needs "+c+" different colours. What is the smallest colour depth that can store them?",a:need,u:"bits",
+      why:"2^"+need+" = "+Math.pow(2,need)+(need>1?", but 2^"+(need-1)+" = "+Math.pow(2,need-1)+" is not enough":"")+". So you need "+need+" bit"+(need>1?"s":"")+" per pixel."};}
+  $("q").textContent=Q.q;$("unit").textContent=Q.u;$("a").value="";$("pfb").textContent="";$("pfb").className="fb";$("qn").textContent=num;
+}
+function check(){
+  if(done)return;
+  var t=$("a").value.replace(/,/g,"").trim();
+  if(!/^\d+(\.\d+)?$/.test(t)){$("pfb").className="fb bad";$("pfb").textContent="Type a number, for example 160 or 1.5.";return;}
+  done=true;var ok=Math.abs(+t-Q.a)<0.005;if(ok)score++;
+  $("sc").textContent=score;
+  $("pfb").className="fb "+(ok?"good":"bad");
+  $("pfb").textContent=(ok?"Correct! ":"Not quite. The answer is "+fmt(Q.a)+" "+Q.u+". ")+Q.why;
+}
+$("chk").addEventListener("click",check);
+$("a").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();if(done){num++;newQ();}else check();}});
+$("nx").addEventListener("click",function(){num++;newQ();$("a").focus();});
+
+var tabs=[$("t1"),$("t2")];
+function pick(t){tabs.forEach(function(x){var on=x===t;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1;$(x.getAttribute("aria-controls")).hidden=!on;});}
+tabs.forEach(function(t,k){
+  t.addEventListener("click",function(){pick(t);});
+  t.addEventListener("keydown",function(e){if(e.key==="ArrowRight"||e.key==="ArrowLeft"){var n=tabs[1-k];pick(n);n.focus();e.preventDefault();}});
+});
+calc();newQ();
+window.__IFS={q:function(){return Q;}};
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

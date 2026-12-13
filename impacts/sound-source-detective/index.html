@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sound Source Detective · Computer Science with Mr Cornel</title>
+<meta name="description" content="Decide which sounds you may use in a project by checking who made them and their licence: CC0, CC BY, CC BY-SA or all rights reserved.">
+<link rel="canonical" href="https://justplaincornel.co.uk/impacts/sound-source-detective/">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../assets/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.activity .lic{border-radius:8px;padding:8px;font-size:14px;border:2px solid}
+.activity .lic b{display:block;font-size:15px}
+.activity .l0{border-color:#2e7d32;background:#eef8f0}
+.activity .l1{border-color:#1f5fbf;background:#eef4ff}
+.activity .l2{border-color:#7b1fa2;background:#f6eefa}
+.activity .l3{border-color:#c62828;background:#fdecea}
+@media (max-width:640px){.activity .strip{grid-template-columns:1fr 1fr}}
+.activity .zones{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.activity .zone{border:3px dashed var(--line);border-radius:10px;padding:8px;min-height:120px}
+.activity .zone h3{margin:0 0 6px;font-size:16px}
+.activity .zone.keep{border-color:#7cc49a}
+.activity .zone.rem{border-color:#e39a9a}
+.activity .zone.over{background:#fff8e6}
+.activity .pool{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;min-height:60px}
+.activity .snd{border:2px solid #9fb3d6;border-radius:10px;padding:8px;background:#fff;cursor:grab;margin-bottom:8px}
+.activity .snd .nm{font-weight:800;font-size:16px}
+.activity .snd .ic{font-size:18px;margin-right:4px}
+.activity .snd dl{margin:4px 0;display:grid;grid-template-columns:auto 1fr;gap:0 6px;font-size:14px}
+.activity .snd dt{color:var(--mut)}
+.activity .snd dd{margin:0}
+.activity .snd .act{display:flex;gap:6px;margin-top:6px}
+.activity .snd .act button{font:inherit;font-size:14px;min-height:40px;padding:4px 12px;border-radius:6px;border:1px solid var(--acc);background:#fff;color:var(--acc);cursor:pointer}
+.activity .snd.ok{border-color:var(--ok);background:var(--good-bg)}
+.activity .snd.bad{border-color:var(--bad);background:var(--bad-bg)}
+.activity .snd .why{font-size:14px;font-weight:600;margin-top:4px}
+.activity .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.activity .msg{font-weight:700;min-height:1.4em}
+.activity .msg.ok{color:var(--ok)}
+.activity .msg.bad{color:var(--bad)}
+.activity table{border-collapse:collapse;width:100%;font-size:15px}
+.activity th,.activity td{border:1px solid var(--line);padding:6px;text-align:center}
+.activity th{background:var(--bg)}
+.activity td:first-child{text-align:left}
+.activity td.ok{background:var(--good-bg)}
+.activity td.bad{background:var(--bad-bg)}
+.activity .close{font-size:20px;font-weight:800;text-align:center;padding:10px;color:#7a4b00;background:#fff8e6;border:2px solid var(--hi);border-radius:10px}
+.activity .note{font-size:14px;color:var(--mut)}
+.activity h2{font-size:18px;margin:0 0 8px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../scratch/">Scratch</a></li>
+        <li><a href="../../impacts/" aria-current="page">Impacts of technology</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../impacts/">Impacts of technology</a></p>
+<h1>Sound Source Detective</h1>
+<p class="lead">Finding a sound online does not mean you may use it. I made this activity so you can practise checking who made a sound and what its licence lets you do.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>Read the four licences at the top.</li>
+      <li>Sort each sound card into KEEP or REMOVE. Drag it, or use its buttons.</li>
+      <li>Press <b>Check</b> and read the reason on each card.</li>
+      <li>Then tick what each licence lets you do with the sounds you kept.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Sound Source Detective">
+<div class="card">
+  <h2>The licences</h2>
+  <div class="strip">
+   <div class="lic l0"><b>CC0</b>Free to use. Credit is kind.</div>
+   <div class="lic l1"><b>CC BY</b>Use it. Credit the maker.</div>
+   <div class="lic l2"><b>CC BY-SA</b>Use it. Credit. Share your project the same way.</div>
+   <div class="lic l3"><b>All rights reserved or unknown</b>Ask first, or remove.</div>
+  </div>
+ </div>
+
+ <div class="card">
+  <h2>Step 1 · Keep or remove?</h2>
+  <p class="note" style="margin-top:0">Drag each card to KEEP or REMOVE. Or use its buttons. Then press Check.</p>
+  <div class="pool zone" id="pool" data-z="pool" aria-label="Cards to sort"></div>
+  <div class="zones" style="margin-top:12px">
+   <div class="zone keep" id="keep" data-z="keep"><h3>✅ KEEP</h3></div>
+   <div class="zone rem" id="rem" data-z="rem"><h3>❌ REMOVE</h3></div>
+  </div>
+  <div class="row" style="margin-top:10px">
+   <button type="button" class="btn go" id="check">Check</button>
+   <button type="button" class="btn" id="reset">Reset</button>
+   <span class="msg" id="msg" aria-live="polite"></span>
+  </div>
+ </div>
+
+ <div class="card" id="step2" hidden>
+  <h2>Step 2 · What does the licence let you do?</h2>
+  <p class="note" style="margin-top:0">For each sound you kept, tick what you may do or must do.</p>
+  <div style="overflow-x:auto"><table id="t2"></table></div>
+  <div class="row" style="margin-top:10px">
+   <button type="button" class="btn go" id="check2">Check step 2</button>
+   <span class="msg" id="msg2" aria-live="polite"></span>
+  </div>
+ </div>
+
+ <div class="close">Online is where you FOUND it — not who MADE it.</div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Impacts of technology</a></p>
+<script>
+// ~ opt sunete inventate de mine, fiecare cu sursa, autorul si licenta lui
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+var KEEP_WHY="Keep — we know who made it and the licence allows it.";
+var REM_WHY="Remove — nobody can say who made it or what we may do with it.";
+var C=[
+ {id:"pop",ic:"🔊",nm:"Pop",from:"Scratch sound library",who:"Scratch",lic:"CC BY-SA",ans:"keep",why:KEEP_WHY+" Credit Scratch.",can:[1,1,1,1]},
+ {id:"zoop",ic:"🔊",nm:"Zoop",from:"Scratch sound library",who:"Scratch",lic:"CC BY-SA",ans:"keep",why:KEEP_WHY+" Credit Scratch.",can:[1,1,1,1]},
+ {id:"beep",ic:"🎙️",nm:"Robot beep",from:"I recorded it myself",who:"Me",lic:"My own sound",ans:"keep",why:"Keep — you made it, so you know who made it and what you may do.",can:[1,1,0,0]},
+ {id:"rain",ic:"🌧️",nm:"Soft rain",from:"BeepBarn sound website",who:"Dana Ruiz",lic:"CC0",ans:"keep",why:KEEP_WHY+" Credit is kind: thank Dana Ruiz.",can:[1,1,0,0]},
+ {id:"coin",ic:"🪙",nm:"Coin jingle",from:"NoiseNook sound website",who:"Kofi Mensah",lic:"CC BY",ans:"keep",why:KEEP_WHY+" Credit Kofi Mensah.",can:[1,1,1,0]},
+ {id:"laugh",ic:"😂",nm:"Funny laugh",from:"Found online",who:"Unknown",lic:"Unknown",ans:"rem",why:REM_WHY,can:null},
+ {id:"drum",ic:"🥁",nm:"Drum loop",from:"Found online",who:"Unknown",lic:"Unknown",ans:"rem",why:REM_WHY,can:null},
+ {id:"wind",ic:"🌬️",nm:"Spooky wind",from:"NoiseNook sound website",who:"Mia Clarke",lic:"All rights reserved",ans:"rem",why:"Remove — the maker kept all the rights. Ask first, or remove it.",can:null}
+];
+var COLS=["use it","change it","must credit","must share the same way"];
+var place={};
+function card(c){
+ var d=document.createElement("div");d.className="snd";d.id="c_"+c.id;d.draggable=true;
+ d.innerHTML='<div class="nm"><span class="ic" aria-hidden="true">'+c.ic+"</span>"+esc(c.nm)+"</div><dl><dt>From</dt><dd>"+esc(c.from)+"</dd><dt>Made by</dt><dd>"+esc(c.who)+"</dd><dt>Licence</dt><dd>"+esc(c.lic)+'</dd></dl><div class="act"><button type="button" data-to="keep">→ Keep</button><button type="button" data-to="rem">→ Remove</button></div><div class="why" aria-live="polite"></div>';
+ d.addEventListener("dragstart",function(e){e.dataTransfer.setData("text/plain",c.id);});
+ d.querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){move(c.id,b.dataset.to);});});
+ return d;
+}
+function move(id,z){
+ place[id]=z;var el=$("c_"+id);el.className="snd";el.querySelector(".why").textContent="";
+ $(z==="pool"?"pool":z).appendChild(el);$("msg").textContent="";$("msg").className="msg";
+}
+["pool","keep","rem"].forEach(function(z){
+ var el=$(z);
+ el.addEventListener("dragover",function(e){e.preventDefault();el.classList.add("over");});
+ el.addEventListener("dragleave",function(){el.classList.remove("over");});
+ el.addEventListener("drop",function(e){e.preventDefault();el.classList.remove("over");var id=e.dataTransfer.getData("text/plain");if(id)move(id,z);});
+});
+function start(){
+ place={};$("pool").innerHTML="";$("keep").innerHTML="<h3>✅ KEEP</h3>";$("rem").innerHTML="<h3>❌ REMOVE</h3>";
+ var order=C.slice().sort(function(){return Math.random()-0.5;});
+ order.forEach(function(c){place[c.id]="pool";$("pool").appendChild(card(c));});
+ $("msg").textContent="";$("msg").className="msg";$("step2").hidden=true;
+}
+function check(){
+ var good=0,left=0;
+ C.forEach(function(c){
+  var el=$("c_"+c.id),z=place[c.id];
+  if(z==="pool"){left++;return;}
+  var ok=z===c.ans;if(ok)good++;
+  el.className="snd "+(ok?"ok":"bad");
+  el.querySelector(".why").textContent=(ok?"✔ ":"✘ ")+c.why;
+ });
+ var m=$("msg");
+ if(left){m.className="msg bad";m.textContent="Sort all 8 cards first ("+left+" left). "+good+" right so far.";return;}
+ if(good===C.length){m.className="msg ok";m.textContent="8 out of 8! Now do step 2.";buildStep2();}
+ else{m.className="msg bad";m.textContent=good+" out of 8. Read the red cards and move them.";}
+}
+function buildStep2(){
+ var h="<thead><tr><th>Sound</th>"+COLS.map(function(c){return "<th>"+c+"</th>";}).join("")+"</tr></thead><tbody>";
+ C.filter(function(c){return c.can;}).forEach(function(c){
+  h+="<tr><td><b>"+esc(c.nm)+"</b><br><span class=\"note\">"+esc(c.lic)+"</span></td>"+COLS.map(function(col,i){return '<td id="t_'+c.id+"_"+i+'"><input type="checkbox" aria-label="'+esc(c.nm)+": "+col+'"></td>';}).join("")+"</tr>";
+ });
+ $("t2").innerHTML=h+"</tbody>";$("step2").hidden=false;$("msg2").textContent="";
+}
+function check2(){
+ var good=0,all=0;
+ C.filter(function(c){return c.can;}).forEach(function(c){
+  c.can.forEach(function(v,i){all++;var td=$("t_"+c.id+"_"+i),on=td.querySelector("input").checked?1:0;
+   td.className=on===v?"ok":"bad";if(on===v)good++;});
+ });
+ var m=$("msg2");
+ if(good===all){m.className="msg ok";m.textContent="All right! Remember: credit the maker when the licence says so.";}
+ else{m.className="msg bad";m.textContent=good+" of "+all+" boxes right. Look at the licence strip at the top, then fix the red boxes.";}
+}
+$("check").addEventListener("click",check);
+$("check2").addEventListener("click",check2);
+$("reset").addEventListener("click",start);
+window.__SSD={cards:C,move:move,check:check};
+start();
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

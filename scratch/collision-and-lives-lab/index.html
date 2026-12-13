@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collision and Lives Lab · Computer Science with Mr Cornel</title>
+<meta name="description" content="See why a touching check must sit inside a forever loop, then use a lives variable to end a game.">
+<link rel="canonical" href="https://justplaincornel.co.uk/scratch/collision-and-lives-lab/">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../assets/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .grid{display:grid;grid-template-columns:1.35fr 1fr;gap:12px}
+@media (max-width:760px){.activity .grid{grid-template-columns:1fr}}
+.activity canvas{width:100%;height:auto;display:block;border:2px solid var(--line);border-radius:8px;background:#fff;touch-action:none}
+.activity .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.activity button.flag{background:#2e9e44;border-color:#2e9e44}
+.activity button.stop{background:#c62828;border-color:#c62828}
+.activity button.hit{background:#8a3b12;border-color:#8a3b12}
+.activity button:disabled{opacity:.45;cursor:default}
+.activity .tab:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.activity .seg{display:inline-flex;border:2px solid var(--acc);border-radius:10px;overflow:hidden}
+.activity .seg button{font:inherit;font-weight:600;padding:8px 14px;border:0;background:#fff;color:var(--acc);cursor:pointer}
+.activity .seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+.activity .pad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,44px);gap:4px;justify-content:center;margin-top:10px}
+.activity .pad button{font-size:20px;padding:0;border-radius:8px;border:1px solid var(--acc);background:#fff;color:var(--acc);cursor:pointer}
+.activity .pad .up{grid-column:2}
+.activity .pad .lf{grid-column:1;grid-row:2}
+.activity .pad .dn{grid-column:2;grid-row:2}
+.activity .pad .rt{grid-column:3;grid-row:2}
+.activity .counter{font:700 30px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+.activity .say{min-height:2.8em;margin-top:8px;border-radius:8px;padding:8px 12px;background:var(--bg)}
+.activity .say.hit{background:#fff1ef;border-left:5px solid var(--bad)}
+.activity .blocks{font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#3f4a56;white-space:pre;margin-top:10px;overflow-x:auto}
+.activity .blocks b{color:#5b6478}
+.activity .monitor{display:inline-flex;align-items:center;gap:10px;border:2px solid #c5ccd8;border-radius:8px;padding:4px 6px 4px 10px;background:#f6f8fb;font-weight:600}
+.activity .monitor .v{background:#ff8c1a;color:#fff;border-radius:6px;padding:2px 12px;font:700 26px ui-monospace,Menlo,Consolas,monospace;min-width:2em;text-align:center}
+.activity .over{font:700 28px inherit;font-family:inherit;color:var(--bad);margin-top:8px;min-height:1.3em}
+.activity .histline{font:15px/1.6 ui-monospace,Menlo,Consolas,monospace;background:#1f2533;color:#e6e9f0;border-radius:8px;padding:8px 12px;min-height:3em;white-space:pre-wrap;margin-top:8px}
+.activity .note{font-size:14px;color:var(--mut)}
+.activity h3{margin:0 0 6px;font-size:16px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../scratch/" aria-current="page">Scratch</a></li>
+        <li><a href="../../impacts/">Impacts of technology</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../scratch/">Scratch</a></p>
+<h1>Collision and Lives Lab</h1>
+<p class="lead">In a game, a sprite must keep checking whether it is touching a wall. I made this lab so you can see what goes wrong when the check runs only once, and then add a lives variable.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>On <b>Check once or forever?</b>, choose where the check runs, then click the green flag.</li>
+      <li>Drive the sprite into a blue wall with the arrow buttons or the arrow keys.</li>
+      <li>Compare the two scripts. How many times did the check run?</li>
+      <li>On <b>Lives</b>, click the green flag, then hit a wall until the game is over.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="Collision and Lives Lab">
+<div class="tabs" role="tablist">
+    <button type="button" class="tab" role="tab" id="t1" aria-controls="p1" aria-selected="true">1 · Check once or forever?</button>
+    <button type="button" class="tab" role="tab" id="t2" aria-controls="p2" aria-selected="false">2 · Lives</button>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <canvas id="cv" width="480" height="360" tabindex="0" aria-label="Maze. The walls are blue. Use the arrow keys or the arrow buttons."></canvas>
+      <div id="padBox">
+        <div class="pad" aria-label="Arrow buttons">
+          <button type="button" class="up" data-d="0,-1" aria-label="Up">▲</button>
+          <button type="button" class="lf" data-d="-1,0" aria-label="Left">◀</button>
+          <button type="button" class="dn" data-d="0,1" aria-label="Down">▼</button>
+          <button type="button" class="rt" data-d="1,0" aria-label="Right">▶</button>
+        </div>
+        <div class="note" style="text-align:center">You can also use the arrow keys on the keyboard.</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" id="p1">
+        <h3>Where does the check run?</h3>
+        <div class="seg" role="group" aria-label="Where the check runs">
+          <button type="button" id="once" aria-pressed="true">Check once</button>
+          <button type="button" id="forever" aria-pressed="false">Check forever</button>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button type="button" class="btn go flag" id="go1">🏁 Green flag</button>
+          <button type="button" class="btn go stop" id="stop1">Stop</button>
+        </div>
+        <div style="margin-top:10px">Checks so far: <span class="counter" id="checks">0</span></div>
+        <div class="say" id="say1" aria-live="polite">Choose Check once or Check forever. Click the green flag. Then drive into a blue wall.</div>
+        <div class="blocks" id="blocks1"></div>
+      </div>
+
+      <div class="card" id="p2" hidden>
+        <h3>A lives variable</h3>
+        <span class="monitor">lives <span class="v" id="lives">–</span></span>
+        <div class="row" style="margin-top:10px">
+          <button type="button" class="btn go flag" id="go2">🏁 Green flag</button>
+          <button type="button" class="btn go hit" id="hit" disabled>💥 Hit a wall</button>
+        </div>
+        <div class="over" id="over" aria-live="polite"></div>
+        <div class="histline" id="hist2" aria-live="polite">Click the green flag to start.</div>
+        <div class="blocks" id="blocks2"></div>
+      </div>
+    </div>
+  </div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Scratch</a></p>
+<script>
+// ~ verific peretii o singura data sau mereu, ca sa se vada de ce verificarea trebuie pusa intr-o bucla forever
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var cv=$("cv"),ctx=cv.getContext("2d");
+var WALL="#2b59c3",R=11,START={x:50,y:52},STEP=6;
+var WALLS=[[0,0,480,16],[0,344,480,16],[0,0,16,360],[464,0,16,360],[100,16,16,220],[200,124,16,220],[300,16,16,220],[400,124,16,220]];
+var pos={x:START.x,y:START.y},mode=1,where="once",running=false,checks=0,timer=null,flash=0;
+var lives=null,gameOver=false,hist=[];
+function touching(p){
+  return WALLS.some(function(w){
+    var cx=Math.max(w[0],Math.min(p.x,w[0]+w[2])),cy=Math.max(w[1],Math.min(p.y,w[1]+w[3]));
+    var dx=p.x-cx,dy=p.y-cy;return dx*dx+dy*dy<R*R;
+  });
+}
+function draw(){
+  ctx.clearRect(0,0,480,360);
+  ctx.fillStyle="#fbfcfe";ctx.fillRect(0,0,480,360);
+  ctx.fillStyle=WALL;WALLS.forEach(function(w){ctx.fillRect(w[0],w[1],w[2],w[3]);});
+  ctx.strokeStyle="#2e9e44";ctx.lineWidth=2;ctx.setLineDash([4,3]);ctx.strokeRect(START.x-16,START.y-16,32,32);ctx.setLineDash([]);
+  ctx.fillStyle="#2e9e44";ctx.font="11px sans-serif";ctx.fillText("start",START.x-13,START.y+28);
+  var hit=touching(pos);
+  ctx.beginPath();ctx.arc(pos.x,pos.y,R,0,Math.PI*2);ctx.fillStyle=flash>0?"#ff5a3c":"#ff8c1a";ctx.fill();
+  ctx.lineWidth=2;ctx.strokeStyle=hit?"#c62828":"#b35a00";ctx.stroke();
+  ctx.fillStyle="#1d2433";ctx.beginPath();ctx.arc(pos.x-4,pos.y-3,2,0,Math.PI*2);ctx.arc(pos.x+4,pos.y-3,2,0,Math.PI*2);ctx.fill();
+  if(mode===1&&hit&&running&&where==="once"){ctx.fillStyle="rgba(198,40,40,.9)";ctx.font="bold 14px sans-serif";ctx.fillText("Touching blue – but nobody is checking!",Math.min(pos.x+14,220),Math.max(pos.y-14,30));}
+  if(mode===2&&gameOver){ctx.fillStyle="rgba(255,255,255,.85)";ctx.fillRect(110,140,260,70);ctx.fillStyle="#c62828";ctx.font="bold 32px sans-serif";ctx.textAlign="center";ctx.fillText("Game over!",240,186);ctx.textAlign="start";}
+  if(flash>0)flash--;
+}
+function say1(t,isHit){$("say1").textContent=t;$("say1").className="say"+(isHit?" hit":"");}
+function goStart(){pos={x:START.x,y:START.y};}
+function check(){
+  checks++;$("checks").textContent=checks;
+  if(touching(pos)){goStart();flash=8;say1("The check ran and the sprite was touching blue, so it went back to the start.",true);}
+}
+function tick(){
+  if(mode===1&&running&&where==="forever")check();
+  draw();
+}
+function stopLoop(){if(timer){clearInterval(timer);timer=null;}}
+function startLoop(){stopLoop();timer=setInterval(tick,1000/30);}
+function flag1(){
+  running=true;checks=0;$("checks").textContent="0";goStart();
+  if(where==="once"){check();say1("The check ran ONE time, when you clicked the flag. Now drive into a wall. Does anything stop you?");}
+  else say1("The check runs again and again, about 30 times every second. Now drive into a wall.");
+  startLoop();
+}
+function stop1(){running=false;stopLoop();draw();say1("Stopped. Click the green flag to run the script again.");}
+function move(dx,dy){
+  if(mode!==1)return;
+  if(!running){say1("Click the green flag first. In Scratch, the script starts with the green flag.");return;}
+  for(var i=0;i<STEP;i++){pos.x=Math.max(R,Math.min(480-R,pos.x+dx));pos.y=Math.max(R,Math.min(360-R,pos.y+dy));if(where==="forever"&&touching(pos))break;}
+  if(where==="once"&&touching(pos))say1("The sprite is ON the wall and walks through it. The check ran once, at the start, and never again.",true);
+  draw();
+}
+function blocks1(){
+  var s=where==="once"?
+"<b>when green flag clicked</b>\ngo to x: -190 y: 128\nif &lt;touching color [blue] ?&gt; then\n    go to x: -190 y: 128\nend":
+"<b>when green flag clicked</b>\ngo to x: -190 y: 128\nforever\n    if &lt;touching color [blue] ?&gt; then\n        go to x: -190 y: 128\n    end\nend";
+  $("blocks1").innerHTML="The Scratch blocks:\n"+s;
+}
+function setWhere(w){
+  where=w;$("once").setAttribute("aria-pressed",w==="once"?"true":"false");$("forever").setAttribute("aria-pressed",w==="forever"?"true":"false");
+  blocks1();running=false;stopLoop();checks=0;$("checks").textContent="0";goStart();draw();
+  say1("You changed the script to \""+(w==="once"?"Check once":"Check forever")+"\". Click the green flag to run it.");
+}
+$("once").addEventListener("click",function(){setWhere("once");});
+$("forever").addEventListener("click",function(){setWhere("forever");});
+$("go1").addEventListener("click",flag1);
+$("stop1").addEventListener("click",stop1);
+Array.prototype.forEach.call(document.querySelectorAll(".pad button"),function(b){
+  var d=b.getAttribute("data-d").split(",").map(Number);
+  b.addEventListener("click",function(){move(d[0],d[1]);move(d[0],d[1]);});
+});
+document.addEventListener("keydown",function(e){
+  var k={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+  if(k&&mode===1){e.preventDefault();move(k[0],k[1]);}
+});
+
+function blocks2(){
+  $("blocks2").innerHTML="The Scratch blocks:\n<b>when green flag clicked</b>\nset [lives] to 3\ngo to x: -190 y: 128\nforever\n    if &lt;touching color [blue] ?&gt; then\n        go to x: -190 y: 128\n        change [lives] by -1\n    end\n    if &lt;(lives) = 0&gt; then\n        say [Game over!]\n        stop [all]\n    end\nend";
+}
+function showHist(){$("hist2").textContent=hist.join("\n");}
+$("go2").addEventListener("click",function(){
+  lives=3;gameOver=false;goStart();$("lives").textContent="3";$("over").textContent="";$("hit").disabled=false;
+  hist=["green flag: set lives to 3 → lives = 3"];showHist();draw();
+});
+var hitTimer=null;
+$("hit").addEventListener("click",function(){
+  if(gameOver||lives===null)return;
+  $("hit").disabled=true;
+  pos={x:100-R+3,y:120};flash=10;draw();
+  clearTimeout(hitTimer);
+  hitTimer=setTimeout(function(){
+    goStart();lives=lives-1;$("lives").textContent=String(lives);
+    hist.push("hit a wall: go to start, change lives by -1 → lives = "+lives);
+    if(lives===0){gameOver=true;hist.push("lives = 0 → say Game over! and stop all");$("over").textContent="Game over!";}
+    else $("hit").disabled=false;
+    showHist();draw();
+  },450);
+});
+function setMode(m){
+  mode=m;$("t1").setAttribute("aria-selected",m===1?"true":"false");$("t2").setAttribute("aria-selected",m===2?"true":"false");
+  $("p1").hidden=m!==1;$("p2").hidden=m!==2;$("padBox").hidden=m!==1;
+  running=false;stopLoop();goStart();
+  if(m===1){checks=0;$("checks").textContent="0";say1("Choose Check once or Check forever. Click the green flag. Then drive into a blue wall.");}
+  else{lives=null;gameOver=false;$("lives").textContent="–";$("over").textContent="";$("hit").disabled=true;hist=["Click the green flag to start."];showHist();}
+  startLoop();
+}
+$("t1").addEventListener("click",function(){setMode(1);});
+$("t2").addEventListener("click",function(){setMode(2);});
+blocks1();blocks2();draw();startLoop();
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

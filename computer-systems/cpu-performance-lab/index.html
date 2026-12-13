@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CPU Performance Lab · Computer Science with Mr Cornel</title>
+<meta name="description" content="Change the clock speed, the number of cores and the cache size, and see how each one changes the time a job takes.">
+<link rel="canonical" href="https://justplaincornel.co.uk/computer-systems/cpu-performance-lab/">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../assets/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* ~ stilurile doar pentru activitatea asta */
+.activity .ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.activity .ctl label{display:flex;flex-direction:column;gap:6px;font-weight:600}
+.activity .ctl select{width:100%}
+.activity .ctl input[type=range]{width:100%;min-height:36px;accent-color:var(--head)}
+.activity .ctl output{font:700 18px var(--mono);color:var(--head)}
+.activity .race{display:flex;flex-direction:column;gap:10px}
+.activity .lane .name{font-weight:600;margin-bottom:4px}
+.activity .track{background:var(--bg);border:1px solid var(--line);border-radius:6px;height:30px;position:relative;overflow:hidden}
+.activity .fill{position:absolute;left:0;top:0;bottom:0;background:var(--head);transition:width .4s ease}
+.activity .fill.me{background:var(--accent-solid)}
+.activity .lane .t{font:700 15px var(--mono);margin-top:2px}
+.activity .cores{display:flex;flex-wrap:wrap;gap:6px}
+.activity .core{width:46px;height:46px;border-radius:6px;border:2px solid var(--head);display:flex;align-items:center;justify-content:center;font:700 12px var(--mono);background:var(--surface);color:var(--muted)}
+.activity .core.busy{background:var(--accent-bg);color:var(--good)}
+.activity .choices{display:flex;flex-direction:column;gap:8px}
+.activity .choices .btn{text-align:left}
+.activity .choices .btn.right{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+.activity .choices .btn.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.activity .scen{font-size:18px;font-weight:600;margin:0}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="../../">justplaincornel <span>· Computer Science</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../../">Home</a></li>
+        <li><a href="../../data-representation/">Data representation</a></li>
+        <li><a href="../../computer-systems/" aria-current="page">Computer systems</a></li>
+        <li><a href="../../algorithms/">Algorithms</a></li>
+        <li><a href="../../python/">Python practice</a></li>
+        <li><a href="../../scratch/">Scratch</a></li>
+        <li><a href="../../impacts/">Impacts of technology</a></li>
+        <li><a href="../../about/">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<p class="crumbs"><a href="../../">Home</a><span aria-hidden="true">›</span><a href="../../computer-systems/">Computer systems</a></p>
+<h1>CPU Performance Lab</h1>
+<p class="lead">A faster computer is not just about one number. I made this lab so you can change the clock speed, the cores and the cache one at a time, and see which one helps each kind of job.</p>
+<section class="panel howto" aria-labelledby="how">
+  <h2 id="how" style="margin-top:0">How to use it</h2>
+  <ul>
+      <li>Choose a job, such as exporting a video or adding up a spreadsheet.</li>
+      <li>Change the clock speed, the number of cores or the cache size, one at a time.</li>
+      <li>Compare your computer with the starting computer, and read why it changed.</li>
+      <li>On <b>Which upgrade?</b>, choose the upgrade that helps most in each scenario.</li>
+  </ul>
+</section>
+<!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
+<section class="activity" aria-label="CPU Performance Lab">
+<div class="app">
+  <div class="card">
+    <div class="tabs" role="tablist" aria-label="CPU Performance Lab">
+      <button role="tab" id="t1" aria-controls="p1" aria-selected="true" type="button">Experiment</button>
+      <button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1" type="button">Which upgrade?</button>
+    </div>
+    <div role="tabpanel" id="p1" aria-labelledby="t1">
+      <div class="ctl">
+        <label for="job">The job
+          <select id="job">
+            <option value="0">Add up a huge spreadsheet column</option>
+            <option value="1">Export a long video</option>
+            <option value="2">Run a 3D game</option>
+            <option value="3">Search one big file again and again</option>
+          </select>
+        </label>
+        <label for="clk">Clock speed: <output id="clkO" for="clk"></output>
+          <input id="clk" type="range" min="1" max="5" step="0.5" value="2">
+        </label>
+        <label for="cor">Number of cores: <output id="corO" for="cor"></output>
+          <input id="cor" type="range" min="0" max="4" step="1" value="1">
+        </label>
+        <label for="cac">Cache size
+          <select id="cac">
+            <option value="0">Small (2 MB)</option>
+            <option value="1" selected>Medium (8 MB)</option>
+            <option value="2">Large (32 MB)</option>
+          </select>
+        </label>
+      </div>
+      <p class="rule" id="jobNote"></p>
+      <span class="lbl">Cores at work</span>
+      <div class="cores" id="cores" aria-hidden="true"></div>
+      <span class="lbl">Time to finish the job</span>
+      <div class="race">
+        <div class="lane"><div class="name">Starting computer: 2 GHz, 2 cores, medium cache</div><div class="track"><div class="fill" id="fBase"></div></div><div class="t" id="tBase"></div></div>
+        <div class="lane"><div class="name">Your computer</div><div class="track"><div class="fill me" id="fMe"></div></div><div class="t" id="tMe"></div></div>
+      </div>
+      <p class="fb" id="why" aria-live="polite"></p>
+      <p class="note">These times come from a simple model I made to show the idea. Real processors are more complicated, but the pattern is the same.</p>
+    </div>
+    <div role="tabpanel" id="p2" aria-labelledby="t2" hidden>
+      <div class="row"><span>Scenario <b id="sn">1</b> of <b id="st">6</b></span><span>Score: <b id="sc">0</b></span></div>
+      <p class="scen" id="scen"></p>
+      <div class="choices" id="choices"></div>
+      <p class="fb" id="sfb" aria-live="polite"></p>
+      <div class="row"><button class="btn go" id="next" type="button">Next scenario</button></div>
+    </div>
+  </div>
+</div>
+<p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
+</section>
+<!-- ~ aici se termina activitatea -->
+<section class="panel" aria-labelledby="help">
+  <h2 id="help" style="margin-top:0">Something not working?</h2>
+  <p>Try reloading the page first. If it still goes wrong, please tell me what you clicked and what happened. You can find my email address on the <a href="../../about/">About page</a>.</p>
+</section>
+<p class="back"><a href="../">← Back to Computer systems</a></p>
+<script>
+// ~ un model simplu: timpul = instructiuni / viteza ceasului, impartit intre nuclee doar pentru partea care se poate imparti
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var CORES=[1,2,4,8,16];
+// ~ p = cat din job se poate imparti intre nuclee; m = cat de des cere acelasi date din memorie
+var JOBS=[
+  {n:"Add up one huge column in a spreadsheet",ins:24,p:0,m:.2,note:"Each step needs the answer from the step before, so this job cannot be split between cores. Clock speed helps most."},
+  {n:"Export a long video",ins:120,p:.95,m:.2,note:"Every frame of the video can be worked on at the same time, so more cores help a lot."},
+  {n:"Run a 3D game",ins:60,p:.6,m:.4,note:"Some parts of a game run side by side and some do not. Clock speed and cores both help, but extra cores help less and less."},
+  {n:"Search the same big file again and again",ins:40,p:.5,m:1,note:"The processor uses the same data over and over. A bigger cache keeps more of it close by, so it waits less for the main memory."}];
+var CACHE=[{n:"small",miss:.9},{n:"medium",miss:.45},{n:"large",miss:.15}];
+function time(job,ghz,cores,cache){
+  var j=JOBS[job],base=j.ins/ghz;
+  var t=base*((1-j.p)+j.p/cores);
+  return t*(1+j.m*CACHE[cache].miss);
+}
+function f1(x){return (Math.round(x*10)/10).toFixed(1);}
+function upd(){
+  var job=+$("job").value,ghz=+$("clk").value,cores=CORES[+$("cor").value],cache=+$("cac").value;
+  $("clkO").textContent=ghz.toFixed(1)+" GHz ("+(ghz)+" billion cycles a second)";
+  $("corO").textContent=String(cores);
+  $("jobNote").textContent=JOBS[job].note;
+  var c="";for(var i=0;i<cores;i++){var busy=JOBS[job].p===0?i===0:true;c+='<div class="core'+(busy?' busy':'')+'">'+(busy?"busy":"idle")+'</div>';}
+  $("cores").innerHTML=c;
+  var tb=time(job,2,2,1),tm=time(job,ghz,cores,cache),mx=Math.max(tb,tm);
+  $("fBase").style.width=(tb/mx*100)+"%";$("fMe").style.width=(tm/mx*100)+"%";
+  $("tBase").textContent=f1(tb)+" seconds";$("tMe").textContent=f1(tm)+" seconds";
+  var r=tb/tm,w=$("why");
+  if(Math.abs(r-1)<0.03){w.className="fb";w.textContent="About the same as the starting computer. Try changing one thing at a time.";}
+  else if(r>1){w.className="fb good";w.textContent="Your computer is "+f1(r)+" times as fast as the starting computer for this job.";}
+  else{w.className="fb bad";w.textContent="Your computer is slower: it takes "+f1(1/r)+" times as long as the starting computer.";}
+}
+["job","cac"].forEach(function(id){$(id).addEventListener("change",upd);});
+["clk","cor"].forEach(function(id){$(id).addEventListener("input",upd);});
+
+// ~ scenarii: alegi upgrade-ul care ajuta cel mai mult si citesti de ce
+var S=[
+ {q:"Sam's laptop takes ages to add up a giant spreadsheet. Each sum needs the answer before it. Which upgrade helps most?",o:["Double the clock speed","Double the number of cores","A much bigger cache"],a:0,why:"The job can't be split, so extra cores sit idle. A faster clock does every step sooner."},
+ {q:"Priya edits videos and the export runs on 2 cores. Which upgrade helps most?",o:["A slightly faster clock (2.0 to 2.4 GHz)","8 cores instead of 2","A bigger hard disk"],a:1,why:"Video frames can be processed at the same time, so 8 cores can share the work. A bigger disk stores more but does not process faster."},
+ {q:"A program keeps reading the same small table of data millions of times. Which upgrade helps most?",o:["A bigger cache","More cores","A bigger monitor"],a:0,why:"The cache keeps data the processor uses often right next to it. With a bigger cache, it waits less for the main memory."},
+ {q:"Which statement about more cores is true?",o:["Doubling the cores always halves the time","Extra cores only help with the parts of a job that can run at the same time","More cores make the clock faster"],a:1,why:"If part of a job has to run step by step, that part takes just as long however many cores you have."},
+ {q:"What does a clock speed of 3 GHz mean?",o:["3 billion cycles a second","3 million instructions a minute","3 programs can run at once"],a:0,why:"Giga means a billion. In each cycle the processor can fetch, decode or execute part of an instruction."},
+ {q:"Why is the cache faster to use than RAM?",o:["It is bigger than RAM","It is built inside the processor, very close to the cores","It stores data even when the power is off"],a:1,why:"The cache is small but sits right next to the cores, so data travels a very short way. RAM is bigger but further away and slower."}];
+var si=0,score=0,answered=false;
+function showS(){
+  answered=false;var s=S[si];$("sn").textContent=si+1;$("st").textContent=S.length;$("scen").textContent=s.q;
+  $("sfb").textContent="";$("sfb").className="fb";
+  $("choices").innerHTML="";
+  s.o.forEach(function(o,i){var b=document.createElement("button");b.type="button";b.className="btn";b.textContent=o;
+    b.addEventListener("click",function(){choose(i,b);});$("choices").appendChild(b);});
+  $("next").textContent=si===S.length-1?"Start again":"Next scenario";
+}
+function choose(i,b){
+  if(answered)return;answered=true;var s=S[si],ok=i===s.a;if(ok)score++;$("sc").textContent=score;
+  var bs=$("choices").querySelectorAll("button");bs[s.a].classList.add("right");if(!ok)b.classList.add("wrong");
+  $("sfb").className="fb "+(ok?"good":"bad");$("sfb").textContent=(ok?"Correct! ":"Not this time. The best answer is \""+s.o[s.a]+"\". ")+s.why;
+}
+$("next").addEventListener("click",function(){if(si===S.length-1){si=0;score=0;$("sc").textContent=0;}else si++;showS();var f=$("choices").querySelector("button");if(f)f.focus();});
+
+var tabs=[$("t1"),$("t2")];
+function pick(t){tabs.forEach(function(x){var on=x===t;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1;$(x.getAttribute("aria-controls")).hidden=!on;});}
+tabs.forEach(function(t,k){
+  t.addEventListener("click",function(){pick(t);});
+  t.addEventListener("keydown",function(e){if(e.key==="ArrowRight"||e.key==="ArrowLeft"){var n=tabs[1-k];pick(n);n.focus();e.preventDefault();}});
+});
+upd();showS();
+window.__CPU={time:time};
+})();
+</script>
+</main>
+<footer class="site-foot">
+  <div class="inner">
+    <span>Made by Mr Cornel.</span>
+    <a href="../../privacy/">Privacy: nothing is stored or sent</a>
+    <a href="../../about/">About and contact</a>
+  </div>
+</footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>
