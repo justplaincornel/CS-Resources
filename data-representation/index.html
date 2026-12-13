@@ -10,13 +10,18 @@
 <link rel="icon" href="../assets/icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="../assets/css/site.css">
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
 <header class="site-head">
   <div class="inner">
-    <a class="brand" href="../">justplaincornel <span>· Computer Science</span></a>
-    <nav class="site-nav" aria-label="Main">
+    <a class="brand" href="../"><img src="../assets/icons/icon-192.png" alt="" width="36" height="36"><span class="brand-text">justplaincornel <span class="brand-sub">Computer Science</span></span></a>
+    <div class="head-tools">
+      <button type="button" class="search-btn" data-search hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><span class="search-btn-text">Search</span><kbd aria-hidden="true">/</kbd></button>
+      <button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-nav" hidden><span class="menu-lines" aria-hidden="true"></span><span class="menu-btn-text">Menu</span></button>
+    </div>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
       <ul>
         <li><a href="../">Home</a></li>
         <li><a href="../data-representation/" aria-current="page">Data representation</a></li>
@@ -32,9 +37,14 @@
 </header>
 <main id="main">
 <p class="crumbs"><a href="../">Home</a></p>
-<h1>Data representation</h1>
-<p class="lead">Everything inside a computer is stored as 0s and 1s. Here I show you how numbers, text, pictures and sound become binary.</p>
-<div class="narrow">
+<div class="page-head tint-blue">
+  <span class="tile"><svg class="ico" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><rect x="7" y="7" width="3" height="3" rx=".6" fill="currentColor" stroke="none"/><rect x="14" y="7" width="3" height="3" rx=".6" fill="currentColor" stroke="none"/><rect x="10.5" y="10.5" width="3" height="3" rx=".6" fill="currentColor" stroke="none"/><rect x="7" y="14" width="3" height="3" rx=".6" fill="currentColor" stroke="none"/><rect x="14" y="14" width="3" height="3" rx=".6"/></svg></span>
+  <div>
+    <h1>Data representation</h1>
+    <p class="lead">Everything inside a computer is stored as 0s and 1s. Here I show you how numbers, text, pictures and sound become binary.</p>
+  </div>
+</div>
+<div class="narrow intro">
 <p>A single 0 or 1 is called a bit. Eight bits make a byte. With more bits you can store more different values: every extra bit doubles them.</p>
 <p>Text is stored with a code such as ASCII, where every character has a number. Pictures are stored pixel by pixel, and sound is stored as samples taken many times a second. In every case, more detail means a bigger file.</p>
 <p>A colour can be written as a hex code, and a picture can often be made smaller with compression. Some compression, like run-length encoding, loses nothing; some, like JPEG, throws detail away.</p>
@@ -42,86 +52,106 @@
 <p>Hexadecimal is a short way to write binary: each hex digit stands for exactly four bits.</p>
 <p>The size of a picture depends on its width, height and colour depth. And with two's complement, binary can store negative numbers too.</p>
 </div>
-<h2>Activities</h2>
-<ul class="cards">
+<h2 class="section-title">Activities <span class="count">14</span></h2>
+<ul class="cards acts tint-blue">
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="binary-and-ascii-trainer/">Binary and ASCII Trainer</a></h3>
     <p>Unlimited practice with binary numbers, ASCII codes and picture sizes, with the working shown.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="pixel-bits-lab/">Pixel Bits Lab</a></h3>
     <p>Draw a small picture and read the bits behind it, then turn bits back into a picture.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="hex-colour-lab/">Hex Colour Lab</a></h3>
     <p>Mix, decode and match colours written as hex codes like #FF8800.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="image-formats-lab/">Image Formats Lab</a></h3>
     <p>Save one picture in different formats, measure the file sizes and zoom in to spot the damage.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="run-length-lab/">Run-Length Lab</a></h3>
     <p>Squash a black and white picture with run-length encoding, and find out when it helps and when it doesn't.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="sampling-lab/">Sampling Lab</a></h3>
     <p>Turn a sound wave into samples, change the sampling rate and bit depth, and hear what you stored.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="sound-file-size-calculator/">Sound File Size Calculator</a></h3>
     <p>See how sampling rate, bit depth and channels change the size of a sound file, then compare WAV, FLAC and MP3.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="binary-addition-and-overflow/">Binary Addition and Overflow</a></h3>
     <p>Add two 8-bit numbers column by column, carry the 1s, and find out what overflow means.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="shift-lab/">Shift Lab</a></h3>
     <p>Shift bits left and right, see the number double or halve, and watch bits fall off the end.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="units-ladder/">Units Ladder</a></h3>
     <p>Climb up and down the ladder from bits to terabytes, and estimate the size of real files.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="huffman-tree-builder/">Huffman Tree Builder</a></h3>
     <p>Join the two least frequent letters again and again to build a Huffman tree, then compare it with ASCII.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="hex-converter/">Hex Converter</a></h3>
     <p>Convert between binary, hex and denary with the nibble method, then race the clock.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="image-file-size/">Image File Size</a></h3>
     <p>Work out how big a real photo is from its resolution and colour depth, step by step.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="negative-binary-lab/">Negative Binary Lab</a></h3>
     <p>Store negative numbers with two's complement, and subtract in binary by adding a negative.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
 </ul>
 </main>
 <footer class="site-foot">
   <div class="inner">
-    <span>Made by Mr Cornel.</span>
-    <a href="../privacy/">Privacy: nothing is stored or sent</a>
-    <a href="../about/">About and contact</a>
+    <div class="foot-about">
+      <p class="foot-brand">justplaincornel</p>
+      <p>Free computer science activities and explanations, made by Mr Cornel. Nothing you do here is saved or sent.</p>
+    </div>
+    <nav class="foot-col" aria-label="Topics">
+      <p class="foot-head">Topics</p>
+      <ul>
+          <li><a href="../data-representation/">Data representation</a></li>
+          <li><a href="../computer-systems/">Computer systems</a></li>
+          <li><a href="../algorithms/">Algorithms</a></li>
+          <li><a href="../python/">Python practice</a></li>
+          <li><a href="../scratch/">Scratch</a></li>
+          <li><a href="../impacts/">Impacts of technology</a></li>
+      </ul>
+    </nav>
+    <nav class="foot-col" aria-label="This site">
+      <p class="foot-head">This site</p>
+      <ul>
+          <li><a href="../about/">About and contact</a></li>
+          <li><a href="../privacy/">Privacy: nothing is stored or sent</a></li>
+      </ul>
+    </nav>
   </div>
+  <p class="foot-line">Made by Mr Cornel.</p>
 </footer>
 <script src="../assets/js/site.js" defer></script>
 </body>

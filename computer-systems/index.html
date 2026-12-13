@@ -10,13 +10,18 @@
 <link rel="icon" href="../assets/icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="../assets/css/site.css">
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
 <header class="site-head">
   <div class="inner">
-    <a class="brand" href="../">justplaincornel <span>· Computer Science</span></a>
-    <nav class="site-nav" aria-label="Main">
+    <a class="brand" href="../"><img src="../assets/icons/icon-192.png" alt="" width="36" height="36"><span class="brand-text">justplaincornel <span class="brand-sub">Computer Science</span></span></a>
+    <div class="head-tools">
+      <button type="button" class="search-btn" data-search hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><span class="search-btn-text">Search</span><kbd aria-hidden="true">/</kbd></button>
+      <button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-nav" hidden><span class="menu-lines" aria-hidden="true"></span><span class="menu-btn-text">Menu</span></button>
+    </div>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
       <ul>
         <li><a href="../">Home</a></li>
         <li><a href="../data-representation/">Data representation</a></li>
@@ -32,9 +37,14 @@
 </header>
 <main id="main">
 <p class="crumbs"><a href="../">Home</a></p>
-<h1>Computer systems</h1>
-<p class="lead">Here I look inside the machine: the logic gates it is built from, how the processor runs a program, and how computers talk to each other and stay secure.</p>
-<div class="narrow">
+<div class="page-head tint-teal">
+  <span class="tile"><svg class="ico" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 2.5V6M15 2.5V6M9 18v3.5M15 18v3.5M2.5 9H6M2.5 15H6M18 9h3.5M18 15h3.5"/></svg></span>
+  <div>
+    <h1>Computer systems</h1>
+    <p class="lead">Here I look inside the machine: the logic gates it is built from, how the processor runs a program, and how computers talk to each other and stay secure.</p>
+  </div>
+</div>
+<div class="narrow intro">
 <p>Every processor is built from logic gates such as AND, OR and NOT. Join enough gates together and you get circuits that can add numbers.</p>
 <p>The CPU runs a program one instruction at a time, in a cycle: it fetches an instruction from memory, decodes it, then executes it. Small, fast stores called registers keep track of where it is.</p>
 <p>When you open a web page, your request travels through several stops before the page comes back. Each stop has one clear job.</p>
@@ -43,116 +53,136 @@
 <p>Inside the processor, registers such as the MAR and MDR pass each instruction along. Outside it, data is kept on magnetic, optical or solid-state storage, and it must be protected from many kinds of attack.</p>
 <p>How fast a processor runs depends on its clock speed, its number of cores and the size of its cache.</p>
 </div>
-<h2>Activities</h2>
-<ul class="cards">
+<h2 class="section-title">Activities <span class="count">20</span></h2>
+<ul class="cards acts tint-teal">
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="gate-switchboard/">Gate Switchboard</a></h3>
     <p>Flip switches into AND, OR and NOT gates, then work out which gate is hiding in a box.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="switch-and-gate-lab/">Switch and Gate Lab</a></h3>
     <p>See why two switches in series behave like AND, and two in parallel behave like OR.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="truth-table-builder/">Truth Table Builder</a></h3>
     <p>Fill in truth tables, then check whether two logic expressions always agree.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="half-adder-workshop/">Half-Adder Workshop</a></h3>
     <p>Build a circuit that adds two bits, test it, then find the fault in a broken one.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="full-adder-workshop/">Full-Adder Workshop</a></h3>
     <p>See how two half adders and an OR gate add three bits, then follow the carry along a row of adders.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="cpu-cycle-stepper/">CPU Cycle Stepper</a></h3>
     <p>Predict what the PC, IR and accumulator hold at each stage of the fetch-decode-execute cycle.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="memory-hierarchy-race/">Memory Hierarchy Race</a></h3>
     <p>Race registers, cache, RAM and storage against each other, then build the memory pyramid.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="packet-journey/">Packet Journey</a></h3>
     <p>Follow a web page request from your device to the web server and back, and see what happens when DNS breaks.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="caesar-cipher-wheel/">Caesar Cipher Wheel</a></h3>
     <p>Encrypt and decrypt with a Caesar cipher, then crack one by counting letters or trying every key.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="phishing-red-flag-spotter/">Phishing Red-Flag Spotter</a></h3>
     <p>Find the warning signs in practice messages, then decide: phishing or real?</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="network-topology-lab/">Network Topology Lab</a></h3>
     <p>Break cables and devices in star, bus and mesh networks, and see who can still talk.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="password-strength-timer/">Password Strength Timer</a></h3>
     <p>Type a made-up password and see roughly how long a brute-force attack would need to guess it.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="sql-query-builder/">SQL Query Builder</a></h3>
     <p>Write SELECT, WHERE and ORDER BY queries on a small table and see the result straight away.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="logic-circuit-builder/">Logic Circuit Builder</a></h3>
     <p>Join two or three gates, including NAND, NOR and XOR, and make your circuit match a target truth table.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="expression-circuit-table-match/">Expression, Circuit, Table Match</a></h3>
     <p>One idea, three ways to write it: match each expression with its circuit and its truth table.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="register-walkthrough/">Register Walkthrough</a></h3>
     <p>Follow each value through the PC, MAR, MDR, CIR and ACC, and along the buses.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="packet-switching-lab/">Packet Switching Lab</a></h3>
     <p>Split a message into packets, send them by different routes, and put them back together.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="threats-and-defences/">Threats and Defences</a></h3>
     <p>Name the threat in each case, from malware to SQL injection, and choose the best defence.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="storage-chooser/">Storage Chooser</a></h3>
     <p>Compare magnetic, optical and solid-state storage, then choose the best one for each job.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
   <li>
-    <span class="kicker">Activity</span>
     <h3><a href="cpu-performance-lab/">CPU Performance Lab</a></h3>
     <p>Change clock speed, cores and cache, and find out which upgrade really makes a job faster.</p>
+    <span class="go" aria-hidden="true">Open the activity</span>
   </li>
 </ul>
 </main>
 <footer class="site-foot">
   <div class="inner">
-    <span>Made by Mr Cornel.</span>
-    <a href="../privacy/">Privacy: nothing is stored or sent</a>
-    <a href="../about/">About and contact</a>
+    <div class="foot-about">
+      <p class="foot-brand">justplaincornel</p>
+      <p>Free computer science activities and explanations, made by Mr Cornel. Nothing you do here is saved or sent.</p>
+    </div>
+    <nav class="foot-col" aria-label="Topics">
+      <p class="foot-head">Topics</p>
+      <ul>
+          <li><a href="../data-representation/">Data representation</a></li>
+          <li><a href="../computer-systems/">Computer systems</a></li>
+          <li><a href="../algorithms/">Algorithms</a></li>
+          <li><a href="../python/">Python practice</a></li>
+          <li><a href="../scratch/">Scratch</a></li>
+          <li><a href="../impacts/">Impacts of technology</a></li>
+      </ul>
+    </nav>
+    <nav class="foot-col" aria-label="This site">
+      <p class="foot-head">This site</p>
+      <ul>
+          <li><a href="../about/">About and contact</a></li>
+          <li><a href="../privacy/">Privacy: nothing is stored or sent</a></li>
+      </ul>
+    </nav>
   </div>
+  <p class="foot-line">Made by Mr Cornel.</p>
 </footer>
 <script src="../assets/js/site.js" defer></script>
 </body>
