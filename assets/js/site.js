@@ -388,3 +388,52 @@
     }
   });
 })();
+
+// ~ dupa fiecare activitate pun un card cu urmatoarea activitate din acelasi capitol
+(function () {
+  "use strict";
+  var act = document.querySelector("section.activity");
+  var html = document.documentElement;
+  if (!act || html.classList.contains("embed") || html.classList.contains("present")) return;
+  var foaie = document.querySelector('link[rel="stylesheet"][href$="assets/css/site.css"]');
+  var radacina = foaie ? foaie.getAttribute("href").replace("assets/css/site.css", "") : "";
+
+  function curat(p) { return p.replace(/index\.html$/, ""); }
+
+  function pune() {
+    var lista = window.CAUTARE || [];
+    var aici = curat(location.pathname), poz = -1;
+    for (var i = 0; i < lista.length; i++) {
+      if (curat(new URL(radacina + lista[i].u, location.href).pathname) === aici) { poz = i; break; }
+    }
+    if (poz < 0 || document.querySelector(".next-up")) return;
+    var cap = lista[poz].s;
+    var din = lista.filter(function (a) { return a.s === cap; });
+    var k = din.indexOf(lista[poz]);
+    var urm = din[(k + 1) % din.length];
+    if (!urm || urm === lista[poz]) return;
+    var nav = document.createElement("nav");
+    nav.className = "next-up";
+    nav.setAttribute("aria-label", "Keep going");
+    var a = document.createElement("a");
+    a.className = "next-card";
+    a.href = radacina + urm.u;
+    a.innerHTML = '<span class="nu-l"></span><span class="nu-t"></span><span class="nu-c"></span>';
+    a.children[0].textContent = (k + 1 === din.length ? "Back to the first in " : "Next in ") + cap;
+    a.children[1].textContent = urm.t;
+    a.children[2].textContent = urm.c;
+    var toate = document.createElement("a");
+    toate.className = "next-all";
+    toate.href = "../";
+    toate.textContent = "All " + din.length + " " + cap + " activities";
+    nav.appendChild(a);
+    nav.appendChild(toate);
+    act.parentNode.insertBefore(nav, act.nextSibling);
+  }
+
+  if (window.CAUTARE) { pune(); return; }
+  var s = document.createElement("script");
+  s.src = radacina + "assets/js/search-index.js";
+  s.onload = pune;
+  document.head.appendChild(s);
+})();

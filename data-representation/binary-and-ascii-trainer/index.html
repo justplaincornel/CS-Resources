@@ -79,7 +79,8 @@
       <li>Work the answer out on paper first.</li>
       <li>Type your answer, or click the boxes to make 1s, then press <b>Check</b>.</li>
       <li>Read the working under the feedback, then press <b>New number</b> for the next one.</li>
-      <li>Aim for five right in a row on each tab.</li>
+      <li>Stuck? Press <b>I need a hint</b>. Each hint tells you a little more.</li>
+      <li>Aim for five right in a row on each tab. The dots show your streak.</li>
   </ul>
 </section>
 <!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
@@ -92,20 +93,20 @@
  <p class="q">What is this binary number in decimal?</p>
  <div class="pv" id="pv1"></div>
  <div class="inline"><label for="a1" class="lbl">Decimal</label><input type="text" class="cell" id="a1" inputmode="numeric" autocomplete="off"><button class="btn go" id="k1">Check</button><button class="btn" id="n1">New number</button></div>
- <p class="fb" id="f1" role="status"></p><p class="work" id="w1" hidden></p><span class="score" id="s1"></span>
+ <p class="fb" id="f1" role="status"></p><p class="work" id="w1" hidden></p><div id="h1"></div><div id="s1"></div>
 </section>
 
 <section id="p2" class="card" role="tabpanel" aria-labelledby="t2" hidden>
  <p class="q">Write <span class="big" id="d2"></span> in 8-bit binary. Click or tap the boxes to make 1s.</p>
  <div class="pv" id="pv2"></div>
  <div class="inline"><button class="btn go" id="k2">Check</button><button class="btn" id="n2">New number</button></div>
- <p class="fb" id="f2" role="status"></p><p class="work" id="w2" hidden></p><span class="score" id="s2"></span>
+ <p class="fb" id="f2" role="status"></p><p class="work" id="w2" hidden></p><div id="h2"></div><div id="s2"></div>
 </section>
 
 <section id="p3" class="card" role="tabpanel" aria-labelledby="t3" hidden>
  <p class="q" id="q3"></p>
  <div class="inline"><input type="text" class="cell" id="a3" inputmode="numeric" autocomplete="off" aria-label="Your answer"><button class="btn go" id="k3">Check</button><button class="btn" id="n3">New question</button></div>
- <p class="fb" id="f3" role="status"></p><p class="work" id="w3" hidden></p><span class="score" id="s3"></span>
+ <p class="fb" id="f3" role="status"></p><p class="work" id="w3" hidden></p><div id="h3"></div><div id="s3"></div>
 </section>
 
 <section id="p4" class="card" role="tabpanel" aria-labelledby="t4" hidden>
@@ -114,7 +115,7 @@
   <div class="inline"><input type="text" class="cell" style="width:8em" id="a4" autocomplete="off" aria-label="The word"><button class="btn go" id="k4">Check</button><button class="btn" id="n4">New word</button></div></div>
  <div id="enc4" hidden><p class="q">Encode the letter <span class="big" id="l4"></span> in 8-bit ASCII. Click or tap the boxes to make 1s.</p><div class="pv" id="pv4"></div>
   <div class="inline"><button class="btn go" id="k4e">Check</button><button class="btn" id="n4e">New letter</button></div></div>
- <p class="fb" id="f4" role="status"></p><p class="work" id="w4" hidden></p><span class="score" id="s4"></span>
+ <p class="fb" id="f4" role="status"></p><p class="work" id="w4" hidden></p><div id="h4"></div><div id="s4"></div>
  <details><summary>Show the ASCII table</summary><div class="card-ascii" id="card"></div></details>
 </section>
 
@@ -124,7 +125,8 @@
  <tr><td><input type="text" class="cell" id="p5a" inputmode="numeric" aria-label="Pixels"></td><td><input type="text" class="cell" id="p5b" inputmode="numeric" aria-label="Bits per pixel"></td><td><input type="text" class="cell" id="p5c" inputmode="numeric" aria-label="Size in bits"></td><td><input type="text" class="cell" id="p5d" inputmode="numeric" aria-label="Size in bytes"></td></tr></table></div>
  <p class="note">Colours → bits per pixel: 2 → 1 · 4 → 2 · 16 → 4 · 256 → 8. Then pixels × bits per pixel = bits, and bits ÷ 8 = bytes.</p>
  <div class="inline"><button class="btn go" id="k5">Check</button><button class="btn" id="n5">New picture</button></div>
- <p class="fb" id="f5" role="status"></p><p class="work" id="w5" hidden></p><span class="score" id="s5"></span></section></div>
+ <p class="fb" id="f5" role="status"></p><p class="work" id="w5" hidden></p><div id="h5"></div><div id="s5"></div></section></div>
+<script src="../../assets/js/kit.js"></script>
 <p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
 </section>
 <!-- ~ aici se termina activitatea -->
@@ -141,7 +143,7 @@ function initTabs(){const tabs=$$('[role=tab]');
  function show(id){tabs.forEach(t=>{const on=t.dataset.p===id;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;$('#'+t.dataset.p).hidden=!on})}
  tabs.forEach(t=>{t.onclick=()=>show(t.dataset.p);t.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const i=tabs.indexOf(t),n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];n.focus();show(n.dataset.p)}}});
  show(tabs[0].dataset.p)}
-function say(node,text,kind){node.textContent=text;node.className='fb'+(kind?' '+kind:'')}
+function say(node,text,kind){Kit.say(node,text,kind)}
 function tog(el,f){el.onclick=f;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}}
 const wd=(x1,y1,x2,y2)=>{const dx=Math.max(30,(x2-x1)*.5);return `M${x1} ${y1} C${x1+dx} ${y1} ${x2-dx} ${y2} ${x2} ${y2}`};
 
@@ -150,19 +152,24 @@ const PV=[128,64,32,16,8,4,2,1];
 
 const AVOIDN=new Set([]);
 const bin8=n=>n.toString(2).padStart(8,'0');
-const score={};function tick(id,ok){const s=score[id]||(score[id]={r:0,t:0});s.t++;if(ok)s.r++;$('#s'+id).textContent=`${s.r} right out of ${s.t}`}
+// ~ fiecare fila are seria ei; cand ajungi la cinci la rand pun o bifa pe fila
+const ser={},ind={};[1,2,3,4,5].forEach(i=>{ser[i]=Kit.streak($('#s'+i),{goal:5,onGoal:()=>{const t=$('#t'+i);if(!t.querySelector('.tick'))t.insertAdjacentHTML('beforeend','<span class="tick" aria-label="five in a row">✓</span>')}});ind[i]=Kit.hints($('#h'+i))});
+function tick(id,ok){ser[id].hit(ok)}
+const ones=n=>PV.filter((p,i)=>bin8(n)[i]==='1');
 function work(id,t){const w=$('#w'+id);w.textContent=t;w.hidden=!t}
 function pvRow(el,bits,clickable,onTog){el.innerHTML=PV.map(v=>`<div>${v}</div>`).join('')+bits.map((b,i)=>`<button class="bit ${b?'on':''}" data-i="${i}" ${clickable?'':'disabled'} aria-label="Place value ${PV[i]}: ${b}">${b}</button>`).join('');
  if(clickable)$$('.bit',el).forEach(x=>x.onclick=()=>onTog(+x.dataset.i))}
 function randN(lo,hi){let n;do{n=lo+rnd(hi-lo+1)}while(AVOIDN.has(n));return n}
 
-let N1;function new1(){N1=randN(5,255);pvRow($('#pv1'),bin8(N1).split('').map(Number),false);$('#a1').value='';say($('#f1'),'');work(1,'')}
+let N1;function new1(){N1=randN(5,255);pvRow($('#pv1'),bin8(N1).split('').map(Number),false);$('#a1').value='';say($('#f1'),'');work(1,'');
+ ind[1].set(['Each box has a place value above it: 128, 64, 32, 16, 8, 4, 2, 1.','Only the place values with a 1 under them count. Ignore the 0s.',`The 1s are under ${ones(N1).join(', ')}. Add these up.`])}
 $('#k1').onclick=()=>{const v=$('#a1').value.trim();if(!v)return;const ok=+v===N1;tick(1,ok);
  const parts=PV.filter((p,i)=>bin8(N1)[i]==='1');
  say($('#f1'),ok?'Correct.':'Not yet. Add the place values that have a 1 under them.',ok?'good':'bad');work(1,(ok?'':'')+`${parts.join(' + ')} = ${N1}`)};
 $('#a1').onkeydown=e=>{if(e.key==='Enter')$('#k1').click()};$('#n1').onclick=()=>{new1();$('#a1').focus()};new1();
 
-let N2,B2;function new2(){N2=randN(3,255);B2=[0,0,0,0,0,0,0,0];$('#d2').textContent=N2;draw2();say($('#f2'),'');work(2,'')}
+let N2,B2;function new2(){N2=randN(3,255);B2=[0,0,0,0,0,0,0,0];$('#d2').textContent=N2;draw2();say($('#f2'),'');work(2,'');
+ ind[2].set(['Start at the left with 128. If it fits into the number, make it 1 and take it away.',`Keep going to the right with what is left. The biggest place value that fits into ${N2} is ${PV.find(p=>p<=N2)}.`,`You need 1s under ${ones(N2).join(', ')}. Everything else stays 0.`])}
 function draw2(){pvRow($('#pv2'),B2,true,i=>{B2[i]=1-B2[i];draw2()})}
 function steps(n){let r=n,out=[];PV.forEach(p=>{if(p<=r){out.push(`${p} fits (${r} − ${p} = ${r-p})`);r-=p}else out.push(`${p} no`)});return out.join(' · ')+`\n→ ${bin8(n)}\nRound trip: ${PV.filter((p,i)=>bin8(n)[i]==='1').join(' + ')} = ${n} ✓`}
 $('#k2').onclick=()=>{const v=parseInt(B2.join(''),2),ok=v===N2;tick(2,ok);
@@ -172,19 +179,22 @@ $('#n2').onclick=new2;new2();
 let Q3;function new3(){const forward=Math.random()<.55;
  if(forward){const b=pick([1,2,3,4,6,7,8,9,10]);Q3={q:`A game stores a value using ${b} bit${b>1?'s':''}. How many different values can it store?`,a:2**b,w:Array.from({length:b},(_,i)=>`${i+1} bit${i?'s':''} → ${2**(i+1)}`).join('\n')}}
  else{const n=pick([3,10,20,30,50,60,120,200,300,500,1000]);let b=0;while(2**b<n)b++;Q3={q:`How many bits do you need to give each of ${n} players a different number?`,a:b,w:`${b-1} bit${b-1===1?'':'s'} → ${2**(b-1)} values — not enough for ${n}.\n${b} bits → ${2**b} values — enough for ${n}.`}}
- $('#q3').textContent=Q3.q;$('#a3').value='';say($('#f3'),'');work(3,'')}
+ $('#q3').textContent=Q3.q;$('#a3').value='';say($('#f3'),'');work(3,'');
+ ind[3].set(forward?['1 bit can store 2 values: 0 and 1.','Each extra bit doubles the number of values: 2, 4, 8, 16 …',`Keep doubling until you reach ${Q3.q.match(/using (\d+)/)[1]} bits.`]:['Count the values as you add bits: 1 bit gives 2, 2 bits give 4, 3 bits give 8 …','You need at least as many values as there are players.',`Find the first power of 2 that is ${Q3.q.match(/of (\d+)/)[1]} or more.`])}
 $('#k3').onclick=()=>{const v=$('#a3').value.trim();if(!v)return;const ok=+v===Q3.a;tick(3,ok);say($('#f3'),ok?'Correct. Each extra bit doubles the number of values.':`Not yet. Each extra bit DOUBLES the number of values.`,ok?'good':'bad');work(3,Q3.w)};
 $('#a3').onkeydown=e=>{if(e.key==='Enter')$('#k3').click()};$('#n3').onclick=new3;new3();
 
 const WORDS=['Hi','Yes','No','Bit','Byte','Mac','Fun','Code','Run','Win','Go','Map','Box','Sun','Key','Zip'];
 let W4,L4,B4;const code=ch=>ch.charCodeAt(0);
 function card(){let h='';for(let c=65;c<=90;c++)h+=`<span>${String.fromCharCode(c)} ${c} ${bin8(c)}</span>`;for(let c=97;c<=122;c++)h+=`<span>${String.fromCharCode(c)} ${c} ${bin8(c)}</span>`;$('#card').innerHTML=h}card();
-function new4(){W4=pick(WORDS.filter(w=>w!==W4));$('#b4').textContent=W4.split('').map(ch=>bin8(code(ch))).join('  ');$('#a4').value='';say($('#f4'),'');work(4,'')}
+function new4(){W4=pick(WORDS.filter(w=>w!==W4));$('#b4').textContent=W4.split('').map(ch=>bin8(code(ch))).join('  ');$('#a4').value='';say($('#f4'),'');work(4,'');
+ ind[4].set(['Each group of 8 bits is one letter.','Turn each byte into decimal. Capitals are 65 to 90, small letters are 97 to 122.',`The first byte is ${code(W4[0])}. Look it up in the ASCII table below.`])}
 $('#k4').onclick=()=>{const v=$('#a4').value.trim();if(!v)return;const ok=v===W4;tick(4,ok);
  say($('#f4'),ok?'Correct.':(v.toLowerCase()===W4.toLowerCase()?'Nearly — check capital and small letters. A capital is 32 less than its small letter.':'Not yet. Turn each byte into decimal, then find the letter in the ASCII table.'),ok?'good':'bad');
  work(4,W4.split('').map(ch=>`${bin8(code(ch))} = ${code(ch)} = ${ch}`).join('\n'))};
 $('#a4').onkeydown=e=>{if(e.key==='Enter')$('#k4').click()};$('#n4').onclick=new4;
-function new4e(){let c;do{c=Math.random()<.5?65+rnd(26):97+rnd(26)}while(String.fromCharCode(c)===L4);L4=String.fromCharCode(c);B4=[0,0,0,0,0,0,0,0];$('#l4').textContent=L4;draw4e();say($('#f4'),'');work(4,'')}
+function new4e(){let c;do{c=Math.random()<.5?65+rnd(26):97+rnd(26)}while(String.fromCharCode(c)===L4);L4=String.fromCharCode(c);B4=[0,0,0,0,0,0,0,0];$('#l4').textContent=L4;draw4e();say($('#f4'),'');work(4,'');
+ ind[4].set(['First find the letter\'s code in the ASCII table below.',`Capital A is 65 and small a is 97. ${L4} is ${code(L4)}.`,`Now write ${code(L4)} in binary: you need 1s under ${ones(code(L4)).join(', ')}.`])}
 function draw4e(){pvRow($('#pv4'),B4,true,i=>{B4[i]=1-B4[i];draw4e()})}
 $('#k4e').onclick=()=>{const v=parseInt(B4.join(''),2),c=code(L4),ok=v===c;tick(4,ok);say($('#f4'),ok?'Correct.':`Not yet. Your bits make ${v}${v>=32&&v<127?' ('+String.fromCharCode(v)+')':''}. Find ${L4} in the ASCII table first.`,ok?'good':'bad');work(4,ok?'':`${L4} = ${c} = ${bin8(c)}`)};
 $('#n4e').onclick=new4e;
@@ -193,7 +203,8 @@ $('#m4d').onclick=()=>mode4(true);$('#m4e').onclick=()=>mode4(false);new4();
 
 const BPP={2:1,4:2,16:4,256:8},AVOIDP=new Set([]);
 let P5;function new5(){let w,h,c;do{w=2+rnd(11);h=2+rnd(9);c=pick([2,4,16,256])}while(AVOIDP.has(`${w}x${h}x${c}`)||w===16||(w*h*BPP[c])%8!==0||(P5&&P5.w===w&&P5.h===h));
- P5={w,h,c};$('#q5').textContent=`A picture is ${w} × ${h} pixels and uses ${c} colours. How big is it?`;['a','b','c','d'].forEach(k=>{const e=$('#p5'+k);e.value='';e.parentElement.className=''});say($('#f5'),'');work(5,'')}
+ P5={w,h,c};$('#q5').textContent=`A picture is ${w} × ${h} pixels and uses ${c} colours. How big is it?`;['a','b','c','d'].forEach(k=>{const e=$('#p5'+k);e.value='';e.parentElement.className=''});say($('#f5'),'');work(5,'');
+ ind[5].set([`Pixels: multiply the width by the height, ${w} × ${h}.`,`Bits per pixel: 2 colours need 1 bit, 4 need 2, 16 need 4, 256 need 8. This picture uses ${c} colours.`,'Bits = pixels × bits per pixel. Bytes = bits ÷ 8.'])}
 $('#k5').onclick=()=>{const px=P5.w*P5.h,b=BPP[P5.c],bits=px*b,bytes=bits/8,exp={a:px,b,c:bits,d:bytes};let bad=0;
  Object.entries(exp).forEach(([k,v])=>{const e=$('#p5'+k),ok=e.value.trim()!==''&&+e.value===v;e.parentElement.className=ok?'ok':'no';if(!ok)bad++});tick(5,!bad);
  say($('#f5'),bad?'Not yet — check the red boxes.':'Correct.',bad?'bad':'good');
