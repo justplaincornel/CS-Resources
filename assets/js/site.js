@@ -235,3 +235,156 @@
     deschide(null);
   });
 })();
+
+// ~ modurile pentru activitati: incorporare (?embed=1) si prezentare la proiector (?present=1)
+(function () {
+  "use strict";
+  var activitate = document.querySelector("section.activity");
+  var main = document.getElementById("main");
+  if (!activitate || !main) return;
+  var html = document.documentElement;
+  var titlu = main.querySelector("h1");
+
+  // ~ fac adrese fara parametrii de mod, ca sa pot construi linkurile spre celelalte moduri
+  function adresa(mod) {
+    var p = new URLSearchParams(location.search);
+    p.delete("embed");
+    p.delete("present");
+    if (mod) p.set(mod, "1");
+    var q = p.toString();
+    return location.pathname + (q ? "?" + q : "") + location.hash;
+  }
+
+  function buton(text, eticheta) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = text;
+    if (eticheta) b.setAttribute("aria-label", eticheta);
+    return b;
+  }
+
+  function link(text, href, filaNoua) {
+    var a = document.createElement("a");
+    a.textContent = text;
+    a.href = href;
+    if (filaNoua) {
+      a.target = "_blank";
+      a.rel = "noopener";
+    }
+    return a;
+  }
+
+  // ~ instructiunile se pliaza: in embed si in prezentare se vede intai activitatea
+  function pliaza(howto, deschis) {
+    var h = howto && howto.querySelector("h2");
+    if (!h) return;
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "howto-toggle";
+    b.textContent = h.textContent;
+    h.textContent = "";
+    h.appendChild(b);
+    function seteaza(d) {
+      b.setAttribute("aria-expanded", d ? "true" : "false");
+      howto.classList.toggle("folded", !d);
+    }
+    b.addEventListener("click", function () {
+      seteaza(howto.classList.contains("folded"));
+    });
+    seteaza(deschis);
+    return b;
+  }
+
+  var howto = main.querySelector(".howto");
+
+  if (html.classList.contains("embed")) {
+    pliaza(howto, false);
+    var bara = document.createElement("p");
+    bara.className = "mode-bar";
+    bara.appendChild(link("Open full page ↗", adresa(null), true));
+    bara.appendChild(link("Present ↗", adresa("present"), true));
+    if (titlu) titlu.insertAdjacentElement("afterend", bara);
+    // ~ in embed orice link se deschide in fila noua, ca sa nu iasa din pagina gazda
+    Array.prototype.forEach.call(document.querySelectorAll("main a[href]"), function (a) {
+      if (a.getAttribute("href").charAt(0) === "#") return;
+      a.target = "_blank";
+      a.rel = "noopener";
+    });
+    return;
+  }
+
+  if (!html.classList.contains("present")) {
+    // ~ pe pagina obisnuita pun doar un buton Present sub titlu
+    var b2 = document.createElement("p");
+    b2.className = "mode-bar";
+    b2.appendChild(link("Present on a projector", adresa("present"), false));
+    var lead = main.querySelector(".lead");
+    (lead || titlu).insertAdjacentElement("afterend", b2);
+    return;
+  }
+
+  // ~ modul prezentare: o bara sus cu marimea textului, ecran complet si iesire
+  var zoom = 1.3;
+  var pasi = [1, 1.15, 1.3, 1.5, 1.75, 2];
+  function aplica() {
+    main.style.setProperty("--pz", String(zoom));
+  }
+  function mareste(d) {
+    var i = pasi.indexOf(zoom);
+    if (i < 0) i = 2;
+    i = Math.max(0, Math.min(pasi.length - 1, i + d));
+    zoom = pasi[i];
+    aplica();
+  }
+  aplica();
+  pliaza(howto, false);
+
+  var pb = document.createElement("div");
+  pb.className = "present-bar";
+  pb.setAttribute("role", "toolbar");
+  pb.setAttribute("aria-label", "Presentation controls");
+  var t = document.createElement("span");
+  t.className = "pb-title";
+  t.textContent = titlu ? titlu.textContent : document.title;
+  pb.appendChild(t);
+  var mic = buton("A−", "Smaller text (minus key)");
+  var mare = buton("A+", "Larger text (plus key)");
+  mic.addEventListener("click", function () { mareste(-1); });
+  mare.addEventListener("click", function () { mareste(1); });
+  pb.appendChild(mic);
+  pb.appendChild(mare);
+  var ecran = null;
+  if (document.fullscreenEnabled && html.requestFullscreen) {
+    ecran = buton("Full screen (F)");
+    ecran.addEventListener("click", comutaEcran);
+    pb.appendChild(ecran);
+    document.addEventListener("fullscreenchange", function () {
+      ecran.textContent = document.fullscreenElement ? "Leave full screen (F)" : "Full screen (F)";
+    });
+  }
+  var iesire = link("Exit (Esc)", adresa(null), false);
+  pb.appendChild(iesire);
+  document.body.insertBefore(pb, document.body.firstChild);
+
+  function comutaEcran() {
+    if (!ecran) return;
+    if (document.fullscreenElement) document.exitFullscreen();
+    else html.requestFullscreen().catch(function () {});
+  }
+
+  // ~ tastele merg doar cand nu scrii intr-o caseta, ca sa nu stric activitatea
+  document.addEventListener("keydown", function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var el = e.target;
+    var tag = el && el.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (el && el.isContentEditable)) return;
+    if (e.key === "f" || e.key === "F") { comutaEcran(); e.preventDefault(); }
+    else if (e.key === "+" || e.key === "=") { mareste(1); e.preventDefault(); }
+    else if (e.key === "-" || e.key === "_") { mareste(-1); e.preventDefault(); }
+    else if (e.key === "Escape" && !document.fullscreenElement) {
+      // ~ Esc iese din prezentare doar daca nu e deschis un dialog sau un ecran complet
+      if (document.querySelector("dialog[open]")) return;
+      location.href = iesire.href;
+    }
+  });
+})();

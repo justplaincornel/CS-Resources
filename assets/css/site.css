@@ -302,3 +302,37 @@ body.cautare-deschisa{overflow:hidden}
   .search-dlg{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0}
   .sd-foot{display:none}
 }
+
+/* ~ moduri pentru activitati: ?embed=1 pentru Google Sites si alte pagini, ?present=1 pentru proiector */
+.mode-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 0}
+.mode-bar a,.mode-bar button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border:1.5px solid var(--navy);border-radius:999px;background:var(--surface);color:var(--navy);font:600 15px var(--font);text-decoration:none;cursor:pointer}
+.mode-bar a:hover,.mode-bar button:hover{background:var(--navy-tint)}
+.mode-bar a:focus-visible,.mode-bar button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.mode-bar .grow{flex:1}
+html.embed .skip,html.embed .site-head,html.embed .site-foot,html.embed .crumbs,html.embed .back,html.embed .sus,html.embed .lead,html.embed main > .panel:not(.howto),
+html.present .skip,html.present .site-head,html.present .site-foot,html.present .crumbs,html.present .back,html.present .sus,html.present .lead,html.present main > .panel:not(.howto){display:none!important}
+html.embed body{background:var(--surface)}
+html.embed main{max-width:none;padding:10px 12px 14px}
+html.embed h1{font-size:24px;margin:0 0 8px}
+html.embed main > .panel.howto{margin:8px 0 12px;padding:10px 14px;box-shadow:none;animation:none}
+html.embed .mode-bar{margin:0 0 8px}
+html.embed .mode-bar a,html.embed .mode-bar button{min-height:34px;padding:4px 12px;font-size:14px}
+.howto-toggle{all:unset;cursor:pointer;font-weight:700;display:inline-flex;align-items:center;gap:8px}
+.howto-toggle:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:4px}
+.howto-toggle::before{content:"\25B8";display:inline-block;transition:transform .15s}
+.howto-toggle[aria-expanded="true"]::before{transform:rotate(90deg)}
+html.present body{background:#fff}
+html.present main{max-width:min(1600px,100%);padding:76px 28px 40px;zoom:var(--pz,1.3)}
+html.present h1{margin-top:0}
+html.present main > .panel.howto{box-shadow:none;animation:none}
+html.present main > .panel.howto.folded > :not(h2){display:none}
+html.embed main > .panel.howto.folded > :not(h2){display:none}
+html.embed main > .panel.howto.folded h2,html.present main > .panel.howto.folded h2{margin-bottom:0}
+.present-bar{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;background:var(--navy);color:var(--navy-ink)}
+.present-bar .pb-title{font-weight:700;margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:50vw}
+.present-bar button,.present-bar a{min-height:40px;padding:6px 14px;border:1.5px solid rgba(255,255,255,.7);border-radius:8px;background:transparent;color:#fff;font:600 16px var(--font);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.present-bar button:hover,.present-bar a:hover{background:rgba(255,255,255,.14)}
+.present-bar button:focus-visible,.present-bar a:focus-visible{outline:3px solid var(--lamp,#F2B705);outline-offset:2px}
+@media (max-width:640px){html.present main{zoom:1;padding-top:120px}.present-bar .pb-title{max-width:100%;flex-basis:100%}}
+html.embed main > .panel.howto h2{font-size:17px;margin:0 0 6px}
+html.embed main > .panel.howto li{font-size:15px}
