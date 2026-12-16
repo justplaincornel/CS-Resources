@@ -57,7 +57,7 @@
   <ul>
       <li>Choose a program. Read it carefully before you start.</li>
       <li>The highlighted line is the one that runs next. Type the new values in the empty row.</li>
-      <li>Leave a box empty if that variable does not change on this line.</li>
+      <li>If a variable does not change on this line, leave its box empty or copy its old value. Both are right.</li>
       <li>Press <b>Check row</b>, or Enter. Stuck? Press <b>I need a hint</b> first, and <b>Show me</b> only if you are still stuck.</li>
       <li>Every row you get right first time adds to your streak. Aim for five in a row.</li>
   </ul>
@@ -158,8 +158,8 @@ function indicii(){
   var r=P.rows[at], linie=P.lines[r.ln-1].trim().replace(/&/g,"&amp;").replace(/</g,"&lt;"), v=acum(), are=Object.keys(v);
   var schimba=r.v?Object.keys(r.v):[];
   var h2=r.out!==undefined
-    ? "This line only outputs a value. Fill in the OUTPUT box and leave the others empty."
-    : "On this line only <b>"+schimba.join("</b> and <b>")+"</b> change"+(schimba.length>1?"":"s")+". Leave the other boxes empty.";
+    ? "This line only outputs a value. Fill in the OUTPUT box. The other boxes stay empty, or you can copy their old values."
+    : "On this line only <b>"+schimba.join("</b> and <b>")+"</b> change"+(schimba.length>1?"":"s")+". The other boxes stay empty, or you can copy their old values.";
   ind.set([
     "Line "+r.ln+" runs next: <code>"+linie+"</code>. Read it slowly. What does it change?",
     h2,
@@ -199,9 +199,11 @@ function draw(){
 
 function norm(s){return s.replace(/\s+/g,"");}
 function check(){
-  var r=P.rows[at], bad=[], ins=$("tt").querySelectorAll("input");
+  var r=P.rows[at], bad=[], ins=$("tt").querySelectorAll("input"), v=acum();
   ins.forEach(function(inp){
-    var want=cell(r,inp.getAttribute("data-c")), ok=norm(inp.value)===want;
+    // ~ daca variabila nu se schimba pe linia asta, accept si casuta goala si valoarea veche copiata
+    var c=inp.getAttribute("data-c"), want=cell(r,c), got=norm(inp.value);
+    var ok=got===want||(want===""&&c!=="OUTPUT"&&v[c]!==undefined&&got===String(v[c]));
     inp.classList.toggle("wrong",!ok);
     if(!ok) bad.push(inp.getAttribute("data-c"));
   });
@@ -216,7 +218,7 @@ function check(){
   if(!tried) serie.hit(false);
   tried=true;
   var names=bad.map(function(x){return x==="OUTPUT"?"the output":x;}).join(" and ");
-  say("Not yet: check "+names+". Read line "+r.ln+" again. Leave a box empty if nothing changes there.","bad");
+  say("Not yet: check "+names+". Read line "+r.ln+" again. If a variable does not change, leave its box empty or copy its old value.","bad");
 }
 
 function show(){
