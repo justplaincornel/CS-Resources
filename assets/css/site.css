@@ -385,3 +385,68 @@ html.embed .next-up,html.present .next-up{display:none}
 .activity .fb.fbi-good::before{content:"\2713";background:var(--good)}
 .activity .fb.fbi-bad::before{content:"\2715";background:var(--bad)}
 .activity .kit-hints-end{margin-top:14px}
+
+/* ~ pagina unui capitol: titlul si desenul pe toata latimea, apoi ideile principale in carduri */
+.strand-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center;margin:8px 0 44px;padding:32px 36px;background:var(--surface);border:1px solid var(--rule);border-radius:22px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.strand-hero::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:var(--t,var(--navy))}
+.strand-hero .tile{width:60px;height:60px;border-radius:16px;margin-bottom:14px}
+.strand-hero .tile .ico{width:32px;height:32px}
+.strand-hero h1{font-size:clamp(32px,4vw,46px);margin:0 0 12px}
+.strand-hero .lead{margin:0 0 24px;font-size:19px}
+.strand-hero .hero-actions{margin:0}
+.sh-art{animation:apare .6s ease-out .1s backwards}
+.art{display:block;width:100%;height:auto;max-width:460px;margin:0 auto;font-family:var(--font)}
+.art .tb{fill:var(--tb,var(--navy-tint))}
+.art .tb2{fill:var(--tb,var(--navy-tint));opacity:.7}
+.art .card{fill:#fff;filter:drop-shadow(0 10px 14px rgba(31,58,95,.14))}
+.art .card2{fill:#fff;stroke:var(--t);stroke-width:2}
+.art .a,.art .cells .on,.art .px .on,.art .dot circle{fill:var(--t,var(--navy))}
+.art .s{stroke:var(--t,var(--navy))}
+.art .fl{fill:#fff}
+.art .fl2{fill:var(--tb,var(--navy-tint))}
+.art .cells rect{fill:#F3F6F9;stroke:#DCE2E9;stroke-width:1.5}
+.art .cells .on{stroke:none}
+.art .px rect{fill:#EEF2F6;stroke:#fff;stroke-width:2}
+.art .bar{fill:#F1F4F7}
+.art .blk{fill:var(--t)}
+.art .ink{fill:var(--ink)}
+.art .mut{fill:var(--muted)}
+.art .wt,.art .wtf{fill:#fff}
+.art .kw{fill:var(--t);font-weight:700}
+.ideas{list-style:none;margin:0 0 48px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.ideas li{background:var(--surface);border:1px solid var(--rule);border-radius:var(--round);padding:22px 22px 20px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px;position:relative}
+.ideas .num{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--tb,var(--navy-tint));color:var(--t,var(--navy));font-weight:800;margin-bottom:6px}
+.ideas h3{font-size:18px;margin:0;color:var(--navy-dark)}
+.ideas p{margin:0;color:#34414F;font-size:16px}
+@media (max-width:900px){
+  .strand-hero{grid-template-columns:1fr;gap:24px;padding:24px 22px}
+  .sh-art{max-width:420px;width:100%;margin:0 auto}
+}
+@media (max-width:640px){
+  .strand-hero{padding:22px 18px;border-radius:16px;margin-bottom:32px}
+  .strand-hero .hero-actions .btn{width:100%}
+  .ideas{grid-template-columns:1fr}
+}
+
+/* ~ pe ecrane late, la activitati pun "How to use it" in dreapta titlului, ca sa nu ramana gol jumatate de ecran */
+@media (min-width:1000px){
+  html:not(.embed):not(.present) main:has(> section.activity){display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);column-gap:36px;align-items:start}
+  html:not(.embed):not(.present) main:has(> section.activity) > *{grid-column:1 / -1}
+  html:not(.embed):not(.present) main:has(> section.activity) > .crumbs{grid-row:1}
+  html:not(.embed):not(.present) main:has(> section.activity) > h1{grid-column:1;grid-row:2}
+  html:not(.embed):not(.present) main:has(> section.activity) > .lead{grid-column:1;grid-row:3}
+  html:not(.embed):not(.present) main:has(> section.activity) > .mode-bar{grid-column:1;grid-row:4;margin-top:4px}
+  html:not(.embed):not(.present) main:has(> section.activity) > .panel.howto{grid-column:2;grid-row:2 / span 4;margin:6px 0 20px}
+  html:not(.embed):not(.present) main:has(> section.activity) > section.activity{margin-top:12px}
+}
+
+/* ~ pagina About: textul in stanga si un card scurt in dreapta */
+.split{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:40px;align-items:start}
+.side-card{background:var(--surface);border:1px solid var(--rule);border-radius:var(--round);padding:24px;box-shadow:var(--shadow);border-top:5px solid var(--navy)}
+.side-card h2{font-size:20px;margin:0 0 14px}
+.glance{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.glance li{display:flex;gap:14px;align-items:center;font-size:16px;color:#34414F}
+.glance .tile{width:42px;height:42px;border-radius:12px}
+.glance .tile .ico{width:22px;height:22px}
+.glance strong{color:var(--navy-dark)}
+@media (max-width:900px){.split{grid-template-columns:1fr;gap:24px}}
