@@ -10,7 +10,7 @@
 <link rel="icon" href="../../assets/icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="../../assets/css/site.css">
-<script>document.documentElement.classList.add("js")</script>
+<script>/* ~ pun clasele inainte sa se deseneze pagina, ca sa nu clipeasca */(function(d,q){d.classList.add("js");if(/[?&]embed=1(&|$)/.test(q))d.classList.add("embed");if(/[?&]present=1(&|$)/.test(q))d.classList.add("present")})(document.documentElement,location.search)</script>
 <style>
 /* ~ stilurile doar pentru activitatea asta */
 .activity .dia{width:100%;height:auto;max-height:340px;display:block}
@@ -71,6 +71,7 @@
       <li>On <b>Build and test</b>, choose a gate for SUM and a gate for CARRY.</li>
       <li>Click a switch to change A or B, and click a wire to connect or cut it. Check every row of the table.</li>
       <li>On <b>Spot the fault</b>, test the mystery box, record each row, then give your verdict.</li>
+      <li>Stuck? Press <b>I need a hint</b>. Try to get five verdicts right in a row.</li>
   </ul>
 </section>
 <!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
@@ -87,6 +88,7 @@
  <svg class="dia" viewBox="0 0 640 310" id="dia" aria-label="Half-adder circuit diagram"></svg>
  <p class="note">Tap a switch to change A or B. Tap a wire to connect or cut it. A half-adder needs both inputs to reach both gates.</p>
  <p class="fb" id="status" role="status"></p>
+ <div id="h1"></div>
  <div class="scroll"><table id="tt"></table></div>
 </section>
 
@@ -98,7 +100,10 @@
  <div class="row"><button class="btn" id="frec">Record this row</button><button class="btn" id="fnew">New box</button></div>
  <div class="scroll"><table id="ft"></table></div>
  <div><div class="lbl">My verdict</div><div class="opts"><button class="btn" data-v="ok">Correct half-adder</button><button class="btn" data-v="sum">SUM is wrong</button><button class="btn" data-v="carry">CARRY is wrong</button></div></div>
- <p class="fb" id="ffb" role="status"></p></section></div>
+ <p class="fb" id="ffb" role="status"></p>
+ <div id="h2"></div>
+ <div id="s2"></div></section></div>
+<script src="../../assets/js/kit.js"></script>
 <p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
 </section>
 <!-- ~ aici se termina activitatea -->
@@ -115,7 +120,11 @@ function initTabs(){const tabs=$$('[role=tab]');
  function show(id){tabs.forEach(t=>{const on=t.dataset.p===id;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;$('#'+t.dataset.p).hidden=!on})}
  tabs.forEach(t=>{t.onclick=()=>show(t.dataset.p);t.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const i=tabs.indexOf(t),n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];n.focus();show(n.dataset.p)}}});
  show(tabs[0].dataset.p)}
-function say(node,text,kind){node.textContent=text;node.className='fb'+(kind?' '+kind:'')}
+function say(node,text,kind){Kit.say(node,text,kind)}
+// ~ indicii pentru constructie si pentru cutia cu defect; seria numara verdictele bune din prima
+const ind1=Kit.hints($('#h1')),ind2=Kit.hints($('#h2')),serie=Kit.streak($('#s2'),{goal:5});
+ind1.set(['Look at the table: SUM is 1 when exactly one input is 1. Which gate gives 1 only when the inputs are different?','CARRY is 1 only when A and B are both 1. Which gate does that?','SUM needs XOR and CARRY needs AND. Then make sure all four wires are connected.']);
+ind2.set(['Test all four rows first: 0 0, 0 1, 1 0 and 1 1. Press Record this row after each one.','Write A + B in binary next to each row: 00, 01, 01 and 10. CARRY is the left digit and SUM is the right one.','Compare column by column. If only SUM is ever wrong, choose SUM is wrong. If only CARRY is wrong, choose CARRY is wrong.']);
 
 const G={AND:(a,b)=>a&b,OR:(a,b)=>a|b,XOR:(a,b)=>a^b};
 initTabs();
@@ -153,12 +162,12 @@ function drawBuild(){
   if(ys!==null&&ys!==es)bad++;if(yc!==null&&yc!==ec)bad++;
   html+=`<tr><td>${a}</td><td>${b}</td><td class="mono">${t.toString(2)}</td>${cs}${cc}</tr>`});
  $('#tt').innerHTML=html;
- let msg,kind='';
+ let msg,kind='',was=$('#status').classList.contains('good');
  if(!gt||!gb)msg='Choose a gate for SUM and a gate for CARRY.';
  else if(!(W.ta&&W.tb&&W.ba&&W.bb)){const miss=wires.filter(w=>!W[w[0]]).length;msg=`${miss} wire${miss>1?'s are':' is'} not connected. Both A and B must reach both gates.`}
  else if(bad){msg=`${bad} result${bad>1?'s do':' does'} not match. Look at the ✗ marks. Which gate rule gives the right answer in those rows?`;kind='bad'}
  else{msg='Your circuit adds correctly. For 1 + 1 the sum bit is 0 and the carry bit is 1, which reads as binary 10.';kind='good'}
- say($('#status'),msg,kind);
+ if(!(was&&kind==='good'))say($('#status'),msg,kind);
 }
 $('#gt').onchange=e=>{gt=e.target.value;drawBuild()};$('#gb').onchange=e=>{gb=e.target.value;drawBuild()};
 drawBuild();
@@ -182,7 +191,9 @@ $('#frec').onclick=()=>{if(!rec.some(r=>r[0]===fa&&r[1]===fb)){rec.push([fa,fb,G
 $('#fnew').onclick=newBox;
 $$('[data-v]').forEach(b=>b.onclick=()=>{
  const ok=b.dataset.v===box.id,miss=4-rec.length;
- say($('#ffb'),(ok?'Yes. ':'Not this time. ')+box.why+(ok&&miss?` You only tested ${rec.length} of 4 rows, so check all four next time.`:''),ok?'good':'bad')});
+ if(!fdone){serie.hit(ok);fdone=true}
+ say($('#ffb'),(ok?'Yes. ':'Not this time. ')+box.why+(ok&&miss?` You only tested ${rec.length} of 4 rows, so check all four next time.`:''),ok?'good':'bad');
+ if(ok)$('#fnew').focus()});
 newBox();
 </script>
 </main>

@@ -10,7 +10,7 @@
 <link rel="icon" href="../../assets/icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="../../assets/css/site.css">
-<script>document.documentElement.classList.add("js")</script>
+<script>/* ~ pun clasele inainte sa se deseneze pagina, ca sa nu clipeasca */(function(d,q){d.classList.add("js");if(/[?&]embed=1(&|$)/.test(q))d.classList.add("embed");if(/[?&]present=1(&|$)/.test(q))d.classList.add("present")})(document.documentElement,location.search)</script>
 <style>
 /* ~ stilurile doar pentru activitatea asta */
 .activity .pg{display:flex;flex-direction:column;gap:2px;width:fit-content;max-width:100%}
@@ -153,7 +153,7 @@ function rP2(){$('#pbuild').innerHTML=pixHTML(mine,'');$$('#pbuild .px').forEach
 $('#pm1').onclick=()=>{mode=1;newRow()};$('#pm2').onclick=()=>{mode=2;newRow()};$('#pnew').onclick=newRow;
 $('#pcheck').onclick=()=>{
  if(mode===2){const ok=mine.join('')===row.join('');say($('#pfb'),ok?'Correct. You decoded every pixel in the right order.':`Not yet. You have ${mine.join('')===''?0:mine.filter((v,i)=>v!==row[i]).length} wrong pixel(s). Count each run from left to right.`,ok?'good':'bad');return}
- const s=$('#pin').value.trim().toLowerCase();
+ const s=$('#pin').value.trim().toLowerCase().replace(/[×*]/g,'x').replace(/\s*x\s*/g,'x').replace(/[,;]+/g,' ').trim();
  if(!s){say($('#pfb'),'Type a run list first, for example 4x0 3x1.','bad');return}
  const tk=s.split(/\s+/),bad=tk.find(t=>!/^\d+x[01]$/.test(t));
  if(bad){say($('#pfb'),`"${bad}" is not in count x value form. Write a number, then x, then 0 or 1.`,'bad');return}

@@ -10,7 +10,7 @@
 <link rel="icon" href="../../assets/icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="../../assets/css/site.css">
-<script>document.documentElement.classList.add("js")</script>
+<script>/* ~ pun clasele inainte sa se deseneze pagina, ca sa nu clipeasca */(function(d,q){d.classList.add("js");if(/[?&]embed=1(&|$)/.test(q))d.classList.add("embed");if(/[?&]present=1(&|$)/.test(q))d.classList.add("present")})(document.documentElement,location.search)</script>
 <style>
 /* ~ stilurile doar pentru activitatea asta */
 .activity .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px}
@@ -57,8 +57,9 @@
   <ul>
       <li>Choose a program. Read it carefully before you start.</li>
       <li>The highlighted line is the one that runs next. Type the new values in the empty row.</li>
-      <li>Leave a box empty if that variable does not change on this line.</li>
-      <li>Press <b>Check row</b>, or Enter. If you get stuck, press <b>Show me</b>.</li>
+      <li>If a variable does not change on this line, leave its box empty or copy its old value. Both are right.</li>
+      <li>Press <b>Check row</b>, or Enter. Stuck? Press <b>I need a hint</b> first, and <b>Show me</b> only if you are still stuck.</li>
+      <li>Every row you get right first time adds to your streak. Aim for five in a row.</li>
   </ul>
 </section>
 <!-- ~ aici incepe activitatea; nu salveaza nimic si nu trimite nimic -->
@@ -91,9 +92,12 @@
         <button class="btn" id="show" type="button">Show me</button>
       </div>
       <p class="fb" id="fb" aria-live="polite"></p>
+      <div id="hints"></div>
+      <div id="streak"></div>
     </div>
   </div>
 </div>
+<script src="../../assets/js/kit.js"></script>
 <p class="act-foot">Works offline. Nothing is saved or sent anywhere.</p>
 </section>
 <!-- ~ aici se termina activitatea -->
@@ -141,10 +145,31 @@ var PROGS=[
 ];
 
 var P=null, at=0, firstTry=0, tried=false;
+// ~ seria numara randurile corecte din prima; indiciile se schimba la fiecare rand nou
+var serie=Kit.streak($("streak"),{goal:5}), ind=Kit.hints($("hints"));
+function say(t,k){Kit.say($("fb"),t,k);}
+function acum(){
+  var v={};
+  for(var i=0;i<at;i++){var r=P.rows[i]; if(r.v) for(var k in r.v) v[k]=r.v[k];}
+  return v;
+}
+function indicii(){
+  if(at>=P.rows.length){ind.set([]); return;}
+  var r=P.rows[at], linie=P.lines[r.ln-1].trim().replace(/&/g,"&amp;").replace(/</g,"&lt;"), v=acum(), are=Object.keys(v);
+  var schimba=r.v?Object.keys(r.v):[];
+  var h2=r.out!==undefined
+    ? "This line only outputs a value. Fill in the OUTPUT box. The other boxes stay empty, or you can copy their old values."
+    : "On this line only <b>"+schimba.join("</b> and <b>")+"</b> change"+(schimba.length>1?"":"s")+". The other boxes stay empty, or you can copy their old values.";
+  ind.set([
+    "Line "+r.ln+" runs next: <code>"+linie+"</code>. Read it slowly. What does it change?",
+    h2,
+    are.length ? "Use the latest values from the rows above: "+are.map(function(k){return k+" = "+v[k];}).join(", ")+"." : "Nothing has a value yet, so start from the line itself."
+  ]);
+}
 
 function load(){
   P=PROGS[+$("prog").value](); at=0; firstTry=0; tried=false;
-  $("aim").textContent=P.aim; $("fb").textContent=""; $("fb").className="fb";
+  $("aim").textContent=P.aim; say("");
   draw();
 }
 
@@ -163,45 +188,47 @@ function draw(){
     t+='<tr class="edit"><td class="ln">'+P.rows[at].ln+'</td>'+c.map(function(x,k){return '<td><input class="cell" type="text" autocomplete="off" spellcheck="false" data-c="'+x+'" aria-label="'+(x==="OUTPUT"?"Output":x)+' after line '+P.rows[at].ln+'"></td>';}).join("")+'</tr>';
   }
   $("tt").innerHTML=t+'</tbody>';
+  indicii();
   $("tt").querySelectorAll("input").forEach(function(inp){inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();check();}});});
   var done=at>=P.rows.length;
   $("check").hidden=done; $("show").hidden=done;
   if(done){
-    $("fb").className="fb good";
-    $("fb").textContent="Finished! You got "+firstTry+" of "+P.rows.length+" rows right first time. Press New numbers to try again with different values.";
+    say("Finished! You got "+firstTry+" of "+P.rows.length+" rows right first time. Press New numbers to try again with different values.","good");
   }
 }
 
 function norm(s){return s.replace(/\s+/g,"");}
 function check(){
-  var r=P.rows[at], bad=[], ins=$("tt").querySelectorAll("input");
+  var r=P.rows[at], bad=[], ins=$("tt").querySelectorAll("input"), v=acum();
   ins.forEach(function(inp){
-    var want=cell(r,inp.getAttribute("data-c")), ok=norm(inp.value)===want;
+    // ~ daca variabila nu se schimba pe linia asta, accept si casuta goala si valoarea veche copiata
+    var c=inp.getAttribute("data-c"), want=cell(r,c), got=norm(inp.value);
+    var ok=got===want||(want===""&&c!=="OUTPUT"&&v[c]!==undefined&&got===String(v[c]));
     inp.classList.toggle("wrong",!ok);
     if(!ok) bad.push(inp.getAttribute("data-c"));
   });
   if(!bad.length){
-    if(!tried) firstTry++;
+    if(!tried){firstTry++; serie.hit(true);}
     at++; tried=false; draw();
     var nx=$("tt").querySelector("input");
     if(nx) nx.focus(); else $("again").focus();
-    if(at<P.rows.length){$("fb").className="fb good"; $("fb").textContent="Right. Now line "+P.rows[at].ln+" runs.";}
+    if(at<P.rows.length) say("Right. Now line "+P.rows[at].ln+" runs.","good");
     return;
   }
+  if(!tried) serie.hit(false);
   tried=true;
-  $("fb").className="fb bad";
   var names=bad.map(function(x){return x==="OUTPUT"?"the output":x;}).join(" and ");
-  $("fb").textContent="Not yet: check "+names+". Read line "+r.ln+" again. Leave a box empty if nothing changes there.";
+  say("Not yet: check "+names+". Read line "+r.ln+" again. If a variable does not change, leave its box empty or copy its old value.","bad");
 }
 
 function show(){
   var r=P.rows[at];
-  $("fb").className="fb";
   var parts=cols().filter(function(c){return cell(r,c)!=="";}).map(function(c){return (c==="OUTPUT"?"the output is ":c+" becomes ")+cell(r,c);});
-  $("fb").textContent="Line "+r.ln+": "+parts.join(", ")+".";
+  if(!tried) serie.hit(false);
+  say("Line "+r.ln+": "+parts.join(", ")+".");
   tried=true; at++; draw();
   if(at>=P.rows.length) $("again").focus();
-  if(at<P.rows.length){$("fb").className="fb"; $("fb").textContent="Line "+r.ln+": "+parts.join(", ")+". Now line "+P.rows[at].ln+" runs.";}
+  if(at<P.rows.length) say("Line "+r.ln+": "+parts.join(", ")+". Now line "+P.rows[at].ln+" runs.");
 }
 
 $("prog").addEventListener("change",load);

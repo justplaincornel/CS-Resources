@@ -10,7 +10,7 @@
 <link rel="icon" href="../../assets/icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="../../assets/css/site.css">
-<script>document.documentElement.classList.add("js")</script>
+<script>/* ~ pun clasele inainte sa se deseneze pagina, ca sa nu clipeasca */(function(d,q){d.classList.add("js");if(/[?&]embed=1(&|$)/.test(q))d.classList.add("embed");if(/[?&]present=1(&|$)/.test(q))d.classList.add("present")})(document.documentElement,location.search)</script>
 <style>
 /* ~ stilurile doar pentru activitatea asta */
 .activity .calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
@@ -174,9 +174,10 @@ function newQ(){
 }
 function check(){
   if(done)return;
-  var t=$("a").value.replace(/,/g,"").trim();
+  // ~ accept si unitatea scrisa dupa numar, de exemplu 12.5 KB
+  var t=$("a").value.replace(/,/g,"").trim().replace(/\s*(bytes?|kb|mb|gb|bits?)\.?$/i,"");
   if(!/^\d+(\.\d+)?$/.test(t)){$("pfb").className="fb bad";$("pfb").textContent="Type a number, for example 160 or 1.5.";return;}
-  done=true;var ok=Math.abs(+t-Q.a)<0.005;if(ok)score++;
+  done=true;var dp=(t.split(".")[1]||"").length,ok=Math.abs(+t-Q.a)<0.005||(dp>0&&Math.abs(+t-Q.a)<=0.5*Math.pow(10,-dp)+1e-9);if(ok)score++;
   $("sc").textContent=score;
   $("pfb").className="fb "+(ok?"good":"bad");
   $("pfb").textContent=(ok?"Correct! ":"Not quite. The answer is "+fmt(Q.a)+" "+Q.u+". ")+Q.why;
