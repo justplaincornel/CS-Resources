@@ -437,3 +437,69 @@
   s.onload = pune;
   document.head.appendChild(s);
 })();
+
+// ~ pe toate activitatile: iconita la raspuns si indiciile din hints.js
+(function () {
+  "use strict";
+  var act = document.querySelector("section.activity");
+  if (!act) return;
+  var foaie = document.querySelector('link[rel="stylesheet"][href$="assets/css/site.css"]');
+  var radacina = foaie ? foaie.getAttribute("href").replace("assets/css/site.css", "") : "";
+
+  // ~ urmaresc raspunsurile: pun bifa sau X si o mica animatie cand se schimba ceva
+  var ultim = new WeakMap();
+  function marcheaza(fb) {
+    if (fb.classList.contains("kit")) return;
+    var c = fb.classList, text = fb.textContent.trim();
+    var fel = (c.contains("good") || c.contains("ok")) ? "good" : (c.contains("bad") || c.contains("no")) ? "bad" : "";
+    // ~ unele activitati scriu deja bifa in text, asa ca nu o mai pun inca o data
+    var areDeja = /^[✓✔✗✘]/.test(text);
+    var vrea = { "fbi-good": fel === "good" && !areDeja && text !== "", "fbi-bad": fel === "bad" && !areDeja && text !== "" };
+    for (var k in vrea) if (c.contains(k) !== vrea[k]) c.toggle(k, vrea[k]);
+    var semn = fel + "|" + text;
+    if (ultim.has(fb) && ultim.get(fb) !== semn && fel && text) {
+      c.remove("pop");
+      void fb.offsetWidth;
+      c.add("pop");
+    }
+    ultim.set(fb, semn);
+  }
+  var toate = act.querySelectorAll(".fb");
+  for (var i = 0; i < toate.length; i++) marcheaza(toate[i]);
+  if (window.MutationObserver) {
+    new MutationObserver(function (lista) {
+      lista.forEach(function (m) {
+        var t = m.target.nodeType === 1 ? m.target : m.target.parentNode;
+        var fb = t && t.closest ? t.closest(".fb") : null;
+        if (fb && act.contains(fb)) marcheaza(fb);
+      });
+    }).observe(act, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["class"] });
+  }
+
+  // ~ indiciile: incarc trusa si lista doar daca pagina nu le are deja pe ale ei
+  if (act.querySelector(".kit-hints")) return;
+  var cale = location.pathname.replace(/index\.html$/, "").replace(/\/$/, "").split("/").slice(-2).join("/");
+  function incarca(src, gata) {
+    var s = document.createElement("script");
+    s.src = radacina + src;
+    s.onload = gata;
+    document.head.appendChild(s);
+  }
+  function pune() {
+    var lista = window.INDICII && window.INDICII[cale];
+    if (!lista || !window.Kit) return;
+    lista.forEach(function (x) {
+      var dupa = x.at ? act.querySelector(x.at) : null;
+      var loc = document.createElement("div");
+      if (dupa) dupa.parentNode.insertBefore(loc, dupa.nextSibling);
+      else {
+        var jos = act.querySelector(".act-foot");
+        if (jos) act.insertBefore(loc, jos); else act.appendChild(loc);
+        loc.className = "kit-hints-end";
+      }
+      Kit.hints(loc).set(x.h);
+    });
+  }
+  function cuLista() { if (window.INDICII) pune(); else incarca("assets/js/hints.js", pune); }
+  if (window.Kit) cuLista(); else incarca("assets/js/kit.js", cuLista);
+})();

@@ -251,9 +251,9 @@ $('#ycheck').onclick=()=>{
  const xb=Q.x.toString(2).padStart(2,'0'),yb=Q.y.toString(2).padStart(2,'0');
  const r0=full(+xb[1],+yb[1],0),r1=full(+xb[0],+yb[0],r0.co),bin=(r1.co?'1':'')+r1.sum+r0.sum,binF=''+r1.co+r1.sum+r0.sum;
  const exp={ys0:r0.sum,yc0:r0.co,ycin:r0.co,ys1:r1.sum,yc1:r1.co};let bad=[];
- Object.entries(exp).forEach(([id,v])=>{const el=$('#'+id),ok=el.value.trim()===String(v);el.parentElement.className=ok?'ok':'no';if(!ok)bad.push(id)});
- const ub=$('#ybin').value.trim().replace(/^0+(?=.)/,''),okb=ub===bin.replace(/^0+(?=.)/,'');$('#ybin').parentElement.className='';
- const okd=$('#ydecin').value.trim()===String(Q.x+Q.y);
+ Object.entries(exp).forEach(([id,v])=>{const el=$('#'+id),t=el.value.trim(),ok=t!==''&&+t===v;el.parentElement.className=ok?'ok':'no';if(!ok)bad.push(id)});
+ const ub=$('#ybin').value.replace(/\s/g,'').replace(/^0+(?=.)/,''),okb=ub===bin.replace(/^0+(?=.)/,'');$('#ybin').parentElement.className='';
+ const dt=$('#ydecin').value.trim(),okd=dt!==''&&+dt===Q.x+Q.y;
  if(!bad.length&&okb&&okd)say($('#yfb'),`Correct. ${xb} + ${yb} = ${binF.replace(/^0(?=..)/,'')} in binary = ${Q.x+Q.y} in decimal. Press New sum for another.`,'good');
  else{let t='Not yet. ';if(bad.includes('ycin'))t+='The left-hand Carry in is the CARRY OUT of the right-hand adder. ';
   if(bad.length)t+='Check the red cells: count the 1s in each adder. ';

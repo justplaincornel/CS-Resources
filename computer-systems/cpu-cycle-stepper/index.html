@@ -217,7 +217,7 @@ function drawAsk(){
  const doStep=(ok,said)=>{const row=stepM(M1);R1.push(row);drawAll(row);
   if(ok===null)say($('#fb1'),row.what);
   else say($('#fb1'),(ok?'Yes — ':`Not quite: you said ${said}. `)+row.what,ok?'good':'bad')};
- if(q.kind==='num'){const go=()=>{const v=$('#pred').value.trim().toLowerCase();if(!v){$('#pred').focus();return}doStep(v===q.ans,v)};
+ if(q.kind==='num'){const go=()=>{const v=$('#pred').value.trim().toLowerCase();if(!v){$('#pred').focus();return}doStep(v===q.ans||(q.kind==='num'&&/^-?\d+$/.test(v)&&+v===+q.ans),v)};
   $('#go1').onclick=go;$('#pred').onkeydown=e=>{if(e.key==='Enter')go()};$('#skip1').onclick=()=>doStep(null)}
  else $$('#ask1 [data-o]').forEach(b=>b.onclick=()=>doStep(+b.dataset.o===q.ans,q.opts[+b.dataset.o]));
 }

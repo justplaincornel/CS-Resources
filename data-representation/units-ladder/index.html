@@ -194,7 +194,9 @@ function check(){
   var a=parseFloat($("ans").value.replace(/[, ]/g,""));
   if(isNaN(a)){$("qfb").className="fb bad";$("qfb").textContent="Type a number.";return;}
   qa++;
-  var ok=Math.abs(a-Q.ans)<=1e-9*Math.max(1,Math.abs(Q.ans));
+  // ~ daca rotunjesti corect la cateva zecimale, e tot corect
+  var dp=(($("ans").value.replace(/[, ]/g,"").split(".")[1]||"").match(/^\d*/)[0]).length;
+  var ok=Math.abs(a-Q.ans)<=1e-9*Math.max(1,Math.abs(Q.ans))||(dp>0&&Math.abs(a-Q.ans)<=0.5*Math.pow(10,-dp)+1e-12);
   if(ok) qr++;
   var up=Q.to>Q.from, how=[];
   for(var i=Q.from;up?i<Q.to:i>Q.to;i+=up?1:-1){var s=up?i+1:i; how.push((up?"÷ ":"× ")+(s===1?8:K).toLocaleString("en-GB"));}

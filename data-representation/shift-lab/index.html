@@ -176,7 +176,7 @@ function check(){
   var t=$("ans").value.trim();
   if(!/^\d+$/.test(t)){$("fb2").className="fb bad";$("fb2").textContent="Type a whole number.";return;}
   asked++;
-  var ok=+t===Q.ans, lost=Q.dir==="L"?(Q.x<<Q.n)>255:(Q.x%Math.pow(2,Q.n))!==0;
+  var ok=+t===Q.ans||(/^[01]{8}$/.test(t)&&parseInt(t,2)===Q.ans), lost=Q.dir==="L"?(Q.x<<Q.n)>255:(Q.x%Math.pow(2,Q.n))!==0;
   if(ok) right++;
   $("fb2").className="fb "+(ok?"good":"bad");
   $("fb2").textContent=(ok?"Correct! ":"Not this time. ")+"The answer is "+bin(Q.ans)+" = "+Q.ans+"."+(lost?(Q.dir==="L"?" A 1 fell off the left, so it is not simply doubled.":" A 1 fell off the right, so the remainder is lost."):"");

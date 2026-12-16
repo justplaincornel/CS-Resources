@@ -380,3 +380,8 @@ html.embed main > .panel.howto li::before{width:22px;height:22px;font-size:12px;
 html.embed .next-up,html.present .next-up{display:none}
 @media (max-width:640px){.next-up{grid-template-columns:1fr}.next-all{max-width:none}}
 .activity .fb.kit:empty{display:none}
+/* ~ iconita pusa de site.js pe raspunsurile activitatilor vechi */
+.activity .fb.fbi-good::before,.activity .fb.fbi-bad::before{display:inline-block;width:22px;height:22px;border-radius:50%;color:#fff;font:700 14px/22px var(--font);text-align:center;margin-right:8px;vertical-align:-1px}
+.activity .fb.fbi-good::before{content:"\2713";background:var(--good)}
+.activity .fb.fbi-bad::before{content:"\2715";background:var(--bad)}
+.activity .kit-hints-end{margin-top:14px}

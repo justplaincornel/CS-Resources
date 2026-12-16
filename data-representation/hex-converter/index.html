@@ -149,8 +149,8 @@ function bin8(n){return ("00000000"+n.toString(2)).slice(-8);}
 function newQ(){
   var n=rnd(256), k=rnd(4);
   if(k===0) Q={q:"Hex "+n.toString(16).toUpperCase()+" in denary?",a:String(n),norm:function(s){return String(parseInt(s,10));}};
-  else if(k===1) Q={q:"Denary "+n+" in hex?",a:n.toString(16).toUpperCase(),norm:function(s){return s.toUpperCase().replace(/^0+(?=.)/,"");}};
-  else if(k===2) Q={q:"Binary "+bin8(n)+" in hex?",a:n.toString(16).toUpperCase(),norm:function(s){return s.toUpperCase().replace(/^0+(?=.)/,"");}};
+  else if(k===1) Q={q:"Denary "+n+" in hex?",a:n.toString(16).toUpperCase(),norm:function(s){return s.toUpperCase().replace(/\s/g,"").replace(/^0X/,"").replace(/^0+(?=.)/,"");}};
+  else if(k===2) Q={q:"Binary "+bin8(n)+" in hex?",a:n.toString(16).toUpperCase(),norm:function(s){return s.toUpperCase().replace(/\s/g,"").replace(/^0X/,"").replace(/^0+(?=.)/,"");}};
   else Q={q:"Hex "+n.toString(16).toUpperCase().padStart(2,"0")+" in binary (8 bits)?",a:bin8(n),norm:function(s){return s.replace(/\s/g,"");}};
   $("rq").textContent=Q.q; $("ra").value="";
 }
