@@ -30,7 +30,7 @@ jobs:
         run: |
           # ~ copiez site-ul fara fisierele care tin doar de depozit
           mkdir _site
-          rsync -a --exclude '.git' --exclude '.github' --exclude 'CNAME' --exclude 'README.md' ./ _site/
+          tar --exclude='./.git' --exclude='./.github' --exclude='./_site' --exclude='./CNAME' --exclude='./README.md' -cf - . | tar -xf - -C _site
           # ~ scot CNAME ca previzualizarea sa nu revendice niciodata domeniul live
           rm -f _site/CNAME
           # ~ pun noindex pe fiecare pagina ca motoarele de cautare sa nu o indexeze
