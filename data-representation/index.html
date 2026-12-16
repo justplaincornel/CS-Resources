@@ -37,22 +37,42 @@
 </header>
 <main id="main">
 <p class="crumbs"><a href="../">Home</a></p>
-<div class="page-head tint-blue">
-  <span class="tile"><svg class="ico" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><rect x="7" y="7" width="3" height="3" rx=".6" fill="currentColor" stroke="none"/><rect x="14" y="7" width="3" height="3" rx=".6" fill="currentColor" stroke="none"/><rect x="10.5" y="10.5" width="3" height="3" rx=".6" fill="currentColor" stroke="none"/><rect x="7" y="14" width="3" height="3" rx=".6" fill="currentColor" stroke="none"/><rect x="14" y="14" width="3" height="3" rx=".6"/></svg></span>
-  <div>
-    <h1>Data representation</h1>
+<section class="strand-hero tint-blue" aria-labelledby="titlu">
+  <div class="sh-text">
+    <span class="tile"><svg class="ico" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><rect x="7" y="7" width="3" height="3" rx=".6" fill="currentColor" stroke="none"/><rect x="14" y="7" width="3" height="3" rx=".6" fill="currentColor" stroke="none"/><rect x="10.5" y="10.5" width="3" height="3" rx=".6" fill="currentColor" stroke="none"/><rect x="7" y="14" width="3" height="3" rx=".6" fill="currentColor" stroke="none"/><rect x="14" y="14" width="3" height="3" rx=".6"/></svg></span>
+    <h1 id="titlu">Data representation</h1>
     <p class="lead">Everything inside a computer is stored as 0s and 1s. Here I show you how numbers, text, pictures and sound become binary.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#activities">See all 14 activities</a>
+      <a class="btn btn-secondary" href="binary-and-ascii-trainer/">Start with Binary and ASCII Trainer</a>
+    </div>
   </div>
-</div>
-<div class="narrow intro">
-<p>A single 0 or 1 is called a bit. Eight bits make a byte. With more bits you can store more different values: every extra bit doubles them.</p>
-<p>Text is stored with a code such as ASCII, where every character has a number. Pictures are stored pixel by pixel, and sound is stored as samples taken many times a second. In every case, more detail means a bigger file.</p>
-<p>A colour can be written as a hex code, and a picture can often be made smaller with compression. Some compression, like run-length encoding, loses nothing; some, like JPEG, throws detail away.</p>
-<p>Computers also do arithmetic in binary. They add numbers column by column, and shifting the bits doubles or halves a number. Huffman coding is another way to make text smaller without losing anything.</p>
-<p>Hexadecimal is a short way to write binary: each hex digit stands for exactly four bits.</p>
-<p>The size of a picture depends on its width, height and colour depth. And with two's complement, binary can store negative numbers too.</p>
-</div>
-<h2 class="section-title">Activities <span class="count">14</span></h2>
+  <div class="sh-art"><svg class="art" viewBox="0 0 440 320" role="img" aria-label="A drawing of a byte, a small pixel picture and a sound wave"><circle class="tb" cx="250" cy="160" r="138"/><circle class="tb2" cx="392" cy="52" r="34"/><rect class="card" x="40" y="44" width="340" height="232" rx="16"/>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" text-anchor="middle" class="mut">
+<text x="83" y="80">128</text><text x="119" y="80">64</text><text x="155" y="80">32</text><text x="191" y="80">16</text><text x="227" y="80">8</text><text x="263" y="80">4</text><text x="299" y="80">2</text><text x="335" y="80">1</text></g>
+<g class="cells">
+<rect x="67" y="88" width="32" height="40" rx="6"/><rect class="on" x="103" y="88" width="32" height="40" rx="6"/><rect x="139" y="88" width="32" height="40" rx="6"/><rect x="175" y="88" width="32" height="40" rx="6"/><rect x="211" y="88" width="32" height="40" rx="6"/><rect x="247" y="88" width="32" height="40" rx="6"/><rect x="283" y="88" width="32" height="40" rx="6"/><rect class="on" x="319" y="88" width="32" height="40" rx="6"/></g>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="19" font-weight="700" text-anchor="middle">
+<text x="83" y="115" class="ink">0</text><text x="119" y="115" class="wt">1</text><text x="155" y="115" class="ink">0</text><text x="191" y="115" class="ink">0</text><text x="227" y="115" class="ink">0</text><text x="263" y="115" class="ink">0</text><text x="299" y="115" class="ink">0</text><text x="335" y="115" class="wt">1</text></g>
+<text x="209" y="150" text-anchor="middle" font-size="14" font-weight="700" class="ink">01000001 = 65 = "A"</text>
+<g class="px"><rect x="72" y="176" width="18" height="18"/><rect class="on" x="90" y="176" width="18" height="18"/><rect class="on" x="108" y="176" width="18" height="18"/><rect x="126" y="176" width="18" height="18"/>
+<rect class="on" x="72" y="194" width="18" height="18"/><rect x="90" y="194" width="18" height="18"/><rect x="108" y="194" width="18" height="18"/><rect class="on" x="126" y="194" width="18" height="18"/>
+<rect class="on" x="72" y="212" width="18" height="18"/><rect class="on" x="90" y="212" width="18" height="18"/><rect class="on" x="108" y="212" width="18" height="18"/><rect class="on" x="126" y="212" width="18" height="18"/>
+<rect class="on" x="72" y="230" width="18" height="18"/><rect x="90" y="230" width="18" height="18"/><rect x="108" y="230" width="18" height="18"/><rect class="on" x="126" y="230" width="18" height="18"/></g>
+<path class="s" d="M176 212c14-40 28-40 42 0s28 40 42 0 28-40 42 0 28 40 42 0" fill="none" stroke-width="3" stroke-linecap="round"/>
+<g class="dot"><circle cx="176" cy="212" r="4.5"/><circle cx="197" cy="182" r="4.5"/><circle cx="218" cy="212" r="4.5"/><circle cx="239" cy="242" r="4.5"/><circle cx="260" cy="212" r="4.5"/><circle cx="281" cy="182" r="4.5"/><circle cx="302" cy="212" r="4.5"/><circle cx="323" cy="242" r="4.5"/><circle cx="344" cy="212" r="4.5"/></g>
+</svg></div>
+</section>
+<h2 class="section-title">Key ideas</h2>
+<ul class="ideas tint-blue">
+  <li><span class="num" aria-hidden="true">1</span><h3>Bits and bytes</h3><p>A single 0 or 1 is called a bit. Eight bits make a byte. With more bits you can store more different values: every extra bit doubles them.</p></li>
+  <li><span class="num" aria-hidden="true">2</span><h3>Text, pictures and sound</h3><p>Text is stored with a code such as ASCII, where every character has a number. Pictures are stored pixel by pixel, and sound is stored as samples taken many times a second. In every case, more detail means a bigger file.</p></li>
+  <li><span class="num" aria-hidden="true">3</span><h3>Colours and compression</h3><p>A colour can be written as a hex code, and a picture can often be made smaller with compression. Some compression, like run-length encoding, loses nothing; some, like JPEG, throws detail away.</p></li>
+  <li><span class="num" aria-hidden="true">4</span><h3>Arithmetic in binary</h3><p>Computers also do arithmetic in binary. They add numbers column by column, and shifting the bits doubles or halves a number. Huffman coding is another way to make text smaller without losing anything.</p></li>
+  <li><span class="num" aria-hidden="true">5</span><h3>Hexadecimal</h3><p>Hexadecimal is a short way to write binary: each hex digit stands for exactly four bits.</p></li>
+  <li><span class="num" aria-hidden="true">6</span><h3>File size and negative numbers</h3><p>The size of a picture depends on its width, height and colour depth. And with two's complement, binary can store negative numbers too.</p></li>
+</ul>
+<h2 class="section-title" id="activities">Activities <span class="count">14</span></h2>
 <ul class="cards acts tint-blue">
   <li>
     <h3><a href="binary-and-ascii-trainer/">Binary and ASCII Trainer</a></h3>
